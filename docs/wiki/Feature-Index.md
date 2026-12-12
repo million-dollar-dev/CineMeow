@@ -32,6 +32,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000008  | Sweetbox Couple Seat Atomic Constraint Rule                   | `core/cinema`, `booking`, `client-frontend`, `admin-frontend` | 🟢 Live        | [Feature Specification](Feature-Sweetbox-Atomic-Seat-Constraint) |
 | CM-000010  | Concurrency Control: Pessimistic/Optimistic Locking & Race Tests | `booking-service`, `core/promotion`                          | 🔵 Planned     | [Concurrency Track](../roadmap/ROADMAP_CONCURRENCY_MASTERY) |
 | CM-000011  | Distributed Concurrency: Redis Redisson Lock for Seat Hold   | `booking-service`, `core/showtime`, `Redis`                   | 🔵 Planned     | [Concurrency Track](../roadmap/ROADMAP_CONCURRENCY_MASTERY) |
+| CM-000012  | Kafka Infrastructure & Core Event-Driven Booking Confirmation | `booking-service`, `notification-service`, `Kafka`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Infrastructure-And-Booking-Migration) |
 
 ### 2.2 Frontend
 
