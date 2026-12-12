@@ -515,14 +515,15 @@ flowchart TD
 Để không bị ngợp và đạt hiệu quả cao nhất, bạn hãy áp dụng quy tắc **"Làm từ trong ra ngoài"** dựa trên hiện trạng mã nguồn của CineMeow:
 
 ```text
-TUẦN 1: Tối ưu nội bộ Core Module (Thuật toán & Ràng buộc)
-├── Thực hành Bài 1.1: Single-Seat Gap Rule trong showtime-service.
-├── Thực hành Bài 1.2: Ràng buộc nguyên tử cho Ghế Đôi (Sweetbox).
-└── Thực hành Bài 1.3: Chống trùng lịch chiếu bằng PostgreSQL Exclusion Constraint.
+TUẦN 1: Tối ưu nội bộ Core Module (Thuật toán & Ràng buộc) - [ĐÃ HOÀN THÀNH 100%]
+├── [x] Bài 1.1: Single-Seat Gap Rule trong showtime-service & booking-service (Live: CM-000004).
+├── [x] Bài 1.2: Ràng buộc nguyên tử cho Ghế Đôi Sweetbox (Live: CM-000008).
+└── [x] Bài 1.3: Chống trùng lịch chiếu bằng PostgreSQL Exclusion Constraint (Live: CM-000007).
 
-TUẦN 2: Chinh phục Concurrency với Redis
-├── Thực hành Bài 2.4: Viết Redis Lua Script giữ ghế 10 phút.
-├── Thực hành Bài 2.3: Atomic Counter trừ số lượng Voucher.
+TUẦN 2: Chuyên đề Concurrency & Tranh chấp Dữ liệu (Xem chi tiết: docs/roadmap/ROADMAP_CONCURRENCY_MASTERY.md)
+├── Thực hành Bài 2.5: Concurrency Control - Pessimistic Lock chống Double Booking (CM-000010).
+├── Thực hành Bài 2.4: Viết Redis Distributed Lock (Redisson) giữ ghế 10 phút (CM-000011).
+├── Thực hành Bài 2.3: Atomic Counter / Optimistic Lock trừ số lượng Voucher.
 └── Thực hành Bài 2.1: JWT Token Blacklist khi Logout tại auth-service.
 
 TUẦN 3: Bảo vệ API Gateway & Giao tiếp REST an toàn
