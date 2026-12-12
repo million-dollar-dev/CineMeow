@@ -34,6 +34,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000011  | Distributed Concurrency: Redis Redisson Lock for Seat Hold   | `booking-service`, `core/showtime`, `Redis`                   | 🔵 Planned     | [Concurrency Track](../roadmap/ROADMAP_CONCURRENCY_MASTERY) |
 | CM-000012  | Kafka Infrastructure & Core Event-Driven Booking Confirmation | `booking-service`, `notification-service`, `Kafka`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Infrastructure-And-Booking-Migration) |
 | CM-000013  | Kafka Resilience: Retry Topics, DLT & Idempotent Consumer     | `booking-service`, `notification-service`, `Redis`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Retry-DLT-And-Idempotency) |
+| CM-000014  | Event-Driven Payment Choreography & Transactional Outbox      | `payment-service`, `booking-service`, `Kafka`                 | 🔵 Planned     | [Feature Specification](Feature-Kafka-Outbox-And-Payment-Events) |
 
 ### 2.2 Frontend
 
