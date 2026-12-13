@@ -36,6 +36,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000013  | Kafka Resilience: Retry Topics, DLT & Idempotent Consumer     | `booking-service`, `notification-service`, `Redis`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Retry-DLT-And-Idempotency) |
 | CM-000014  | Event-Driven Payment Choreography & Transactional Outbox      | `payment-service`, `booking-service`, `Kafka`                 | 🔵 Planned     | [Feature Specification](Feature-Kafka-Outbox-And-Payment-Events) |
 | CM-000015  | Kafka Multi-Consumer Fan-Out, Expiration & RabbitMQ Cleanup   | `booking-service`, `notification-service`, `Kafka`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Fanout-And-Booking-Lifecycle) |
+| CM-000016  | Full-Stack Docker Containerization & Orchestration Mastery    | `all-backend`, `all-frontend`, `Docker`, `Nginx`              | 🔵 Planned     | [Feature Specification](Feature-Docker-Containerization-Mastery) |
 
 ### 2.2 Frontend
 
