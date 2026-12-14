@@ -1,21 +1,21 @@
 package com.cinemeow.booking_service.service.impl;
 
 import com.cinemeow.booking_service.client.CinemaClient;
-import com.cinemeow.booking_service.client.NotificationClient;
-import com.cinemeow.booking_service.client.PaymentClient;
 import com.cinemeow.booking_service.client.ShowtimeClient;
+import com.cinemeow.booking_service.config.KafkaConfig;
 import com.cinemeow.booking_service.dto.request.BookingRequest;
 import com.cinemeow.booking_service.dto.request.FnbOrderRequest;
-import com.cinemeow.booking_service.dto.request.InitPaymentRequest;
 import com.cinemeow.booking_service.dto.request.SendMailRequest;
 import com.cinemeow.booking_service.dto.response.*;
-import com.cinemeow.booking_service.entity.*;
+import com.cinemeow.booking_service.entity.BookedFnbItem;
+import com.cinemeow.booking_service.entity.BookedSeat;
+import com.cinemeow.booking_service.entity.Booking;
+import com.cinemeow.booking_service.entity.Recipient;
 import com.cinemeow.booking_service.enums.BookingStatus;
-import com.cinemeow.booking_service.enums.PaymentMethod;
-import com.cinemeow.booking_service.enums.RoomType;
 import com.cinemeow.booking_service.enums.SeatStatus;
 import com.cinemeow.booking_service.enums.SeatType;
 import com.cinemeow.booking_service.enums.ShowtimeStatus;
+import com.cinemeow.booking_service.event.BookingConfirmedEvent;
 import com.cinemeow.booking_service.exception.AppException;
 import com.cinemeow.booking_service.exception.ErrorCode;
 import com.cinemeow.booking_service.mapper.BookingMapper;
@@ -24,7 +24,6 @@ import com.cinemeow.booking_service.repository.BookingRepository;
 import com.cinemeow.booking_service.repository.specification.BookingSpecificationBuilder;
 import com.cinemeow.booking_service.service.BookingService;
 import com.cinemeow.booking_service.service.QrService;
-import com.cinemeow.booking_service.service.TicketPriceService;
 import com.cinemeow.booking_service.validator.CoupleSeatValidator;
 import com.cinemeow.booking_service.validator.SeatGapValidator;
 import com.cinemeow.booking_service.validator.SeatPosition;
@@ -33,10 +32,10 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -57,8 +56,6 @@ public class BookingServiceImpl implements BookingService {
 
     BookingMapper bookingMapper;
 
-    RabbitTemplate rabbitTemplate;
-
     ShowtimeClient showtimeClient;
 
     CinemaClient cinemaClient;
@@ -66,6 +63,10 @@ public class BookingServiceImpl implements BookingService {
     SeatGapValidator seatGapValidator;
     
     CoupleSeatValidator coupleSeatValidator;
+
+    QrService qrService;
+
+    KafkaTemplate<String, Object> kafkaTemplate;
 
     @Override
     public List<ShowtimeSeatResponse> getShowtimeSeats(String showtimeId) {
@@ -275,50 +276,40 @@ public class BookingServiceImpl implements BookingService {
     public void confirmBooking(String bookingId) {
         var booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_EXISTED));
+
+        // 1. Cập nhật PAID + Sinh QR đồng bộ nhẹ ngay trong transaction
         booking.setStatus(BookingStatus.PAID);
+        String qrToken = qrService.generateQRCode(booking.getId());
+        String qrCodeUrl = qrService.generateQrImage(qrToken);
+        booking.setQrToken(qrToken);
+        booking.setQrCodeUrl(qrCodeUrl);
         bookingRepository.save(booking);
 
-        rabbitTemplate.convertAndSend(
-                "booking.exchange",
-                "qr.process",
-                booking
-        );
+        // 2. Lấy thông tin suất chiếu và đóng gói Domain Event
+        ShowtimeResponse showtime = showtimeClient.getById(booking.getShowtimeId()).getData();
+        List<String> seatLabels = booking.getSeats().stream()
+                .map(BookedSeat::getSeatLabel)
+                .toList();
 
-        sendEmailConfirm(bookingId);
-    }
-
-    private void sendEmailConfirm(String bookingId) {
-        BookingDetailResponse booking = getById(bookingId);
-
-        Recipient recipient = Recipient.builder()
-                .email(booking.getGuestInfo().getEmail())
-                .name(booking.getGuestInfo().getName())
+        BookingConfirmedEvent event = BookingConfirmedEvent.builder()
+                .eventId(UUID.randomUUID().toString())
+                .bookingId(booking.getId())
+                .recipientEmail(booking.getGuestInfo() != null ? booking.getGuestInfo().getEmail() : null)
+                .recipientName(booking.getGuestInfo() != null ? booking.getGuestInfo().getName() : null)
+                .movieTitle(showtime.getMovieTitle())
+                .cinemaName(showtime.getCinemaName())
+                .roomName(showtime.getRoomName())
+                .posterPath(showtime.getPosterPath())
+                .startTime(showtime.getStartTime())
+                .seatLabels(seatLabels)
+                .finalPrice(booking.getFinalPrice() != null ? booking.getFinalPrice().doubleValue() : 0.0)
+                .qrCodeUrl(qrCodeUrl)
+                .occurredAt(LocalDateTime.now())
                 .build();
 
-        Map<String, Object> data = new HashMap<>();
-        data.put("posterPath",  booking.getPosterPath());
-        data.put("movieTitle",  booking.getMovieTitle());
-        data.put("cinemaName",  booking.getCinemaName());
-        data.put("roomName",  booking.getRoomName());
-        data.put("startTime",  booking.getStartTime());
-        data.put("seats",  booking.getSeats()
-                .stream()
-                .map(s -> s.getSeatLabel())
-                .collect(Collectors.joining(", ")));
-        data.put("totalPrice",  booking.getFinalPrice());
-        data.put("qrCodeUrl", booking.getQrCodeUrl());
-        SendMailRequest sendMailRequest = SendMailRequest.builder()
-                .to(recipient)
-                .data(data)
-                .subject("Booking Confirmation")
-                .templateName("confirm-booking")
-                .build();
-
-        rabbitTemplate.convertAndSend(
-                "notification.exchange",
-                "email.send",
-                sendMailRequest);
-
+        // 3. Publish lên Kafka với key = bookingId (đảm bảo ordering theo booking)
+        kafkaTemplate.send(KafkaConfig.TOPIC_BOOKING_CONFIRMED, booking.getId(), event);
+        log.info("[Kafka] Published BookingConfirmedEvent for bookingId={}", booking.getId());
     }
 
     private BookingDetailResponse toDetailResponse(Booking booking) {

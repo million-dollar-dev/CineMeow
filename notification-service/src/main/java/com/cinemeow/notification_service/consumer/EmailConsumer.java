@@ -1,14 +1,18 @@
 package com.cinemeow.notification_service.consumer;
 
 import com.cinemeow.notification_service.dto.request.SendMailRequest;
+import com.cinemeow.notification_service.entity.Recipient;
+import com.cinemeow.notification_service.event.BookingConfirmedEvent;
 import com.cinemeow.notification_service.service.EmailService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.annotation.RabbitListener;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @Component
@@ -17,9 +21,37 @@ import org.springframework.stereotype.Component;
 public class EmailConsumer {
     EmailService emailService;
 
-    @RabbitListener(queues = "email.sending.queue")
-    public void sendEmail(SendMailRequest request) {
-        log.info("[RabbitMQ] Sending mail request to email service, {}", request.getTo());
-        emailService.sendMail(request);
+    @KafkaListener(topics = "booking.confirmed", groupId = "email-notification-group")
+    public void consumeBookingConfirmed(BookingConfirmedEvent event) {
+        log.info("[Kafka] Received BookingConfirmedEvent: eventId={}, bookingId={}", event.eventId(), event.bookingId());
+
+        if (event.recipientEmail() == null || event.recipientEmail().isBlank()) {
+            log.warn("[Kafka] Skip sending email because recipientEmail is empty for bookingId={}", event.bookingId());
+            return;
+        }
+
+        Recipient recipient = Recipient.builder()
+                .email(event.recipientEmail())
+                .name(event.recipientName())
+                .build();
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("posterPath", event.posterPath());
+        data.put("movieTitle", event.movieTitle());
+        data.put("cinemaName", event.cinemaName());
+        data.put("roomName", event.roomName());
+        data.put("startTime", event.startTime());
+        data.put("seats", event.seatLabels() != null ? String.join(", ", event.seatLabels()) : "");
+        data.put("totalPrice", event.finalPrice());
+        data.put("qrCodeUrl", event.qrCodeUrl());
+
+        SendMailRequest mailRequest = SendMailRequest.builder()
+                .to(recipient)
+                .data(data)
+                .subject("Booking Confirmation")
+                .templateName("confirm-booking")
+                .build();
+
+        emailService.sendMail(mailRequest);
     }
 }
