@@ -43,7 +43,7 @@ Mục tiêu là cung cấp một bản thiết kế chuẩn mực (Blue-print) g
 
 | In Scope | Out of Scope |
 | :--- | :--- |
-| • Luồng lấy sơ đồ ghế & đối chiếu trạng thái động.<br>• Thuật toán Single-Seat Gap Validation ở phía Server.<br>• Luồng Giữ ghế tạm thời (Seat Holding) với thời hạn TTL 10 phút.<br>• Server-side Pricing Engine (Showtime Price + Seat Type Surcharge + F&B + Promotion).<br>• Tích hợp thanh toán VNPay / PayPal & Xử lý Webhook IPN.<br>• Phát hành vé QR Code & Bắn email xác nhận bất đồng bộ (RabbitMQ).<br>• Cơ chế Auto-Release ghế khi hết hạn 10 phút hoặc huỷ đơn. | • Tính năng đổi vé / hoàn tiền sau khi đã thanh toán thành công (Refund policy).<br>• Tính năng chọn rạp tự động theo vị trí GPS của người dùng.<br>• Quét mã QR tại cổng soát vé rạp (Ticket Scanner App cho nhân viên - Phase sau). |
+| • Luồng lấy sơ đồ ghế & đối chiếu trạng thái động.<br>• Thuật toán Single-Seat Gap Validation ở phía Server.<br>• Luồng Giữ ghế tạm thời (Seat Holding) với thời hạn TTL 10 phút.<br>• Server-side Pricing Engine (Showtime Price + Seat Type Surcharge + F&B + Promotion).<br>• Tích hợp thanh toán VNPay / PayPal & Xử lý Webhook IPN.<br>• Sinh QR Code khi xác nhận đơn hàng (`PAID`) & bắn event `BookingConfirmedEvent` qua **Apache Kafka** để `notification-service` gửi email bất đồng bộ.<br>• Cơ chế Auto-Release ghế khi hết hạn 10 phút hoặc huỷ đơn. | • Tính năng đổi vé / hoàn tiền sau khi đã thanh toán thành công (Refund policy).<br>• Tính năng chọn rạp tự động theo vị trí GPS của người dùng.<br>• Quét mã QR tại cổng soát vé rạp (Ticket Scanner App cho nhân viên - Phase sau). |
 
 ---
 
@@ -72,7 +72,7 @@ sequenceDiagram
     participant Promo as promotion-service
     participant Payment as payment-service
     participant Gateway as VNPay / PayPal Gateway
-    participant MQ as RabbitMQ
+    participant Kafka as Apache Kafka
     participant Notif as notification-service
 
     %% BƯỚC 1: XEM SƠ ĐỒ GHẾ
@@ -122,22 +122,19 @@ sequenceDiagram
     User->>Gateway: Quét mã QR VNPay / Thẻ ngân hàng & Nhập OTP
 
     %% BƯỚC 5: XỬ LÝ KẾT QUẢ & PHÁT HÀNH VÉ
-    Note over Gateway, Notif: BƯỚC 5: Webhook IPN, Xác nhận vé & Phát hành QR Code
+    Note over Gateway, Notif: BƯỚC 5: Webhook IPN, Xác nhận vé, Sinh QR Code & Gửi Event Kafka
     Gateway-->>Payment: Webhook / IPN (vnp_ResponseCode = '00', txnRef = bookingId)
     Payment->>Payment: Xác thực chữ ký số (Checksum HMAC-SHA512)
     Payment->>Booking: POST /bookings/{id}/confirm
-    Booking->>Booking: UPDATE Booking status = 'PAID' (Idempotent)
-    Booking->>MQ: Gửi event 'booking.exchange' / 'qr.process'
-    Booking->>MQ: Gửi event 'notification.exchange' / 'email.send'
+    Booking->>Booking: UPDATE Booking status = 'PAID' & Sinh QR (qrToken, qrCodeUrl) (Idempotent)
+    Booking->>Kafka: Publish BookingConfirmedEvent (topic: booking.confirmed, key: bookingId, kèm qrCodeUrl)
     Gateway-->>FE: Redirect User về /payment-result?bookingId=...
     FE->>Booking: GET /bookings/{id} (Polling kết quả)
     Booking-->>FE: { status: 'PAID', qrCodeUrl, seats, ticketDetails }
     FE-->>User: Hiển thị Thẻ Vé Điện Tử (TicketCard) thành công!
 
-    par Xử lý ngầm (Asynchronous Workers)
-        MQ->>Booking: Worker sinh ảnh QR Code (lưu S3 / Base64)
-        MQ->>Notif: Worker gửi Email hóa đơn vé kèm mã QR cho khách
-    end
+    Kafka-->>Notif: Consume BookingConfirmedEvent (group: notification-email-group)
+    Notif->>Notif: Render template & Gửi Email hóa đơn vé kèm mã QR cho khách
 ```
 </details>
 
@@ -262,14 +259,15 @@ stateDiagram-v2
        - Đổi `Booking.status = 'FAILED'`.
        - Xóa hoặc nhả ghế tức thì để người khác có thể chọn lại.
 
-### Bước 6: Phát hành vé QR Code & Gửi Email (Asynchronous Fulfillment)
-- **Mục đích:** Sau khi đơn thành `PAID`, phát hành mã QR để khách vào rạp và gửi email hóa đơn.
-- **Backend xử lý bất đồng bộ qua RabbitMQ:**
-  1. Event `booking.exchange` $\rightarrow$ Queue `qr.process`:
-     - Payload mã hóa: `bookingCode` + `showtimeId` + `seatLabels` + chữ ký điện tử.
-     - Sinh ảnh QR Code và lưu URL vào `Booking.qr_code_url`.
-  2. Event `notification.exchange` $\rightarrow$ Queue `email.send`:
-     - Đẩy thông tin phim, suất chiếu, rạp, phòng, danh sách ghế, tổng tiền và đính kèm ảnh QR Code gửi đến email khách hàng (`guestInfo.email`).
+### Bước 6: Phát hành vé QR Code & Gửi Email (Asynchronous Fulfillment qua Kafka)
+- **Mục đích:** Sau khi đơn thành `PAID`, đảm bảo vé có sẵn QR Code trước khi phát sự kiện xác nhận cho `notification-service` gửi email hóa đơn.
+- **Backend xử lý theo mô hình 1-hop Domain Event (Phương án B):**
+  1. Trong `BookingServiceImpl.confirmBooking(bookingId)`:
+     - Sinh `qrToken` và `qrCodeUrl` ngay trong bước xác nhận đơn (`PAID`) và lưu xuống Database (`Booking`).
+     - Publish **1 domain event duy nhất** `BookingConfirmedEvent` (chứa thông tin phim, suất chiếu, rạp, phòng, danh sách ghế, tổng tiền, thông tin khách hàng và `qrCodeUrl`) lên Kafka topic `booking.confirmed` với message key = `bookingId`.
+  2. `notification-service` (`EmailConsumer`, `groupId = "notification-email-group"`):
+     - Lắng nghe topic `booking.confirmed`, render template Thymeleaf `confirm-booking` kèm `qrCodeUrl` và gọi Brevo API gửi email xác nhận cho khách hàng.
+     - Tránh hoàn toàn tình trạng Race Condition gửi email khi QR chưa được tạo xong.
 
 ### Bước 7: Trả kết quả trên giao diện Client (Payment Result Polling)
 - **Frontend xử lý tại [`PaymentResultPage.jsx`](file:///e:/Workspace/LEARN/springboot_projects/CineMeow/frontend/client-frontend/src/pages/PaymentResultPage.jsx):**

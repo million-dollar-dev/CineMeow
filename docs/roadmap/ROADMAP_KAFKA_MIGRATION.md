@@ -41,7 +41,7 @@ Việc chia nhỏ quá trình di cư sang **Apache Kafka** thành **4 Feature Sp
 
 ```mermaid
 flowchart TD
-    F1["CM-000012: Kafka Infra & Core Booking Migration\n(KRaft, Kafka UI, Topic, Producer/Consumer, Ordering Key, Fix Race Condition)"]
+    F1["CM-000012: Kafka Infra & Core Booking Migration\n(Topic booking.confirmed, Event DTO, Key Ordering, Sync QR -> Async Email)"]
     F2["CM-000013: Resilience, Retry Topics, DLT & Idempotency\n(Manual Ack, Poison Pill, @RetryableTopic, @DltHandler, Dedup)"]
     F3["CM-000014: Payment Choreography & Transactional Outbox\n(Decouple PaymentFacade, Outbox Table, SKIP LOCKED, acks=all)"]
     F4["CM-000015: Multi-Consumer Fan-Out, Expiration & Cleanup\n(Analytics Group, Offset Replay CLI, Seat Expiration, Xóa RabbitMQ)"]
