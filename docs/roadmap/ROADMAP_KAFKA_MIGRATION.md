@@ -41,10 +41,10 @@ Việc chia nhỏ quá trình di cư sang **Apache Kafka** thành **4 Feature Sp
 
 ```mermaid
 flowchart TD
-    F1["CM-000012: Kafka Infra & Core Booking Migration\n(Topic booking.confirmed, Event DTO, Key Ordering, Sync QR -> Async Email)"]
+    F1["CM-000012: Kafka Infra, Core Migration & Remove RabbitMQ\n(Topic booking.confirmed, Event DTO, Key Ordering, Sync QR -> Email, Remove AMQP)"]
     F2["CM-000013: Resilience, Retry Topics, DLT & Idempotency\n(Manual Ack, Poison Pill, @RetryableTopic, @DltHandler, Dedup)"]
     F3["CM-000014: Payment Choreography & Transactional Outbox\n(Decouple PaymentFacade, Outbox Table, SKIP LOCKED, acks=all)"]
-    F4["CM-000015: Multi-Consumer Fan-Out, Expiration & Cleanup\n(Analytics Group, Offset Replay CLI, Seat Expiration, Xóa RabbitMQ)"]
+    F4["CM-000015: Multi-Consumer Fan-Out, Expiration & Replay\n(Analytics Group, Offset Replay CLI, Seat Expiration)"]
 
     F1 --> F2 --> F3 --> F4
 ```
@@ -53,10 +53,10 @@ flowchart TD
 
 | Thứ tự | Feature ID | Tên Feature | Kiến thức Kafka trọng tâm | Trạng thái | Tài liệu chi tiết |
 | :---: | :---: | :--- | :--- | :---: | :--- |
-| **1** | **CM-000012** | Kafka Infrastructure & Core Booking Migration | Docker KRaft, Kafka UI, `KafkaTemplate`, `@KafkaListener`, Partitions, Key Ordering, JSON Header Trap | 🔵 Planned | [Feature Spec](../wiki/Feature-Kafka-Infrastructure-And-Booking-Migration.md) |
+| **1** | **CM-000012** | Kafka Infrastructure, Core Migration & Remove RabbitMQ | Kafka KRaft/CLI, `KafkaTemplate`, `@KafkaListener`, Partitions, Key Ordering, JSON Header Trap, Gỡ bỏ AMQP | 🔵 Planned | [Feature Spec](../wiki/Feature-Kafka-Infrastructure-And-Booking-Migration.md) |
 | **2** | **CM-000013** | Kafka Retry Topics, DLT & Idempotent Consumer | `AckMode.MANUAL_IMMEDIATE`, `ErrorHandlingDeserializer`, `@RetryableTopic`, `@DltHandler`, Idempotency | 🔵 Planned | [Feature Spec](../wiki/Feature-Kafka-Retry-DLT-And-Idempotency.md) |
 | **3** | **CM-000014** | Payment Choreography & Transactional Outbox | Dual-Write Problem, Transactional Outbox (`SKIP LOCKED`), `acks=all`, `enable.idempotence=true` | 🔵 Planned | [Feature Spec](../wiki/Feature-Kafka-Outbox-And-Payment-Events.md) |
-| **4** | **CM-000015** | Multi-Consumer Fan-Out & RabbitMQ Cleanup | Multiple Consumer Groups, Consumer Lag, Offset Replay CLI, Lifecycle Events, Decommission AMQP | 🔵 Planned | [Feature Spec](../wiki/Feature-Kafka-Fanout-And-Booking-Lifecycle.md) |
+| **4** | **CM-000015** | Multi-Consumer Fan-Out, Expiration & Replay | Multiple Consumer Groups, Consumer Lag, Offset Replay CLI, Lifecycle Events | 🔵 Planned | [Feature Spec](../wiki/Feature-Kafka-Fanout-And-Booking-Lifecycle.md) |
 
 ---
 

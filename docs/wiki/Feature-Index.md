@@ -32,10 +32,10 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000008  | Sweetbox Couple Seat Atomic Constraint Rule                   | `core/cinema`, `booking`, `client-frontend`, `admin-frontend` | 🟢 Live        | [Feature Specification](Feature-Sweetbox-Atomic-Seat-Constraint) |
 | CM-000010  | Concurrency Control: Pessimistic/Optimistic Locking & Race Tests | `booking-service`, `core/promotion`                          | 🔵 Planned     | [Concurrency Track](../roadmap/ROADMAP_CONCURRENCY_MASTERY) |
 | CM-000011  | Distributed Concurrency: Redis Redisson Lock for Seat Hold   | `booking-service`, `core/showtime`, `Redis`                   | 🔵 Planned     | [Concurrency Track](../roadmap/ROADMAP_CONCURRENCY_MASTERY) |
-| CM-000012  | Kafka Infrastructure & Core Event-Driven Booking Confirmation | `booking-service`, `notification-service`, `Kafka`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Infrastructure-And-Booking-Migration) |
+| CM-000012  | Kafka Infra, Booking Event Migration & Remove RabbitMQ        | `booking-service`, `notification-service`, `Kafka`            | 🟡 In Progress | [Feature Specification](Feature-Kafka-Infrastructure-And-Booking-Migration) |
 | CM-000013  | Kafka Resilience: Retry Topics, DLT & Idempotent Consumer     | `booking-service`, `notification-service`, `Redis`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Retry-DLT-And-Idempotency) |
 | CM-000014  | Event-Driven Payment Choreography & Transactional Outbox      | `payment-service`, `booking-service`, `Kafka`                 | 🔵 Planned     | [Feature Specification](Feature-Kafka-Outbox-And-Payment-Events) |
-| CM-000015  | Kafka Multi-Consumer Fan-Out, Expiration & RabbitMQ Cleanup   | `booking-service`, `notification-service`, `Kafka`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Fanout-And-Booking-Lifecycle) |
+| CM-000015  | Kafka Multi-Consumer Fan-Out, Expiration & Event Replay       | `booking-service`, `notification-service`, `Kafka`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Fanout-And-Booking-Lifecycle) |
 | CM-000016  | Full-Stack Docker Containerization & Orchestration Mastery    | `all-backend`, `all-frontend`, `Docker`, `Nginx`              | 🔵 Planned     | [Feature Specification](Feature-Docker-Containerization-Mastery) |
 
 ### 2.2 Frontend

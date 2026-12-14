@@ -39,7 +39,7 @@ Qua phân tích mã nguồn hiện tại trong [`BookingServiceImpl.java`](file:
 
 | In Scope | Out of Scope (Deferred to CM-000013..15) |
 | :--- | :--- |
-| • Hỗ trợ cấu hình Docker `docker-compose.kafka.yml` (hoặc dùng Kafka container sẵn có `localhost:9092`).<br>• Thêm `spring-kafka` vào `booking-service` và `notification-service`.<br>• Chuẩn hóa Event Contract: `BookingConfirmedEvent` (đã chứa sẵn `qrCodeUrl` & thông tin vé).<br>• Tạo Kafka Topic `booking.confirmed` (`3 partitions`) qua `TopicBuilder`.<br>• Sinh `qrToken` & `qrCodeUrl` đồng bộ nhẹ ngay trong `confirmBooking()`, sau đó bắn 1 event `BookingConfirmedEvent` lên Kafka.<br>• Chuyển `EmailConsumer` (`notification-service`) sang `@KafkaListener`. | • Non-blocking Retry Topics & Dead Letter Topic (DLT) $\rightarrow$ **CM-000013**.<br>• Idempotent Consumer & Manual Acknowledgment $\rightarrow$ **CM-000013**.<br>• Chuyển `PaymentFacade` sang Kafka + Outbox Pattern + Consumer bên `booking-service` $\rightarrow$ **CM-000014**.<br>• Multi-consumer Analytics & gỡ bỏ hoàn toàn RabbitMQ $\rightarrow$ **CM-000015**. |
+| • Hỗ trợ cấu hình Docker `docker-compose.kafka.yml` (hoặc dùng Kafka container sẵn có `localhost:9092`).<br>• Thêm `spring-kafka` vào `booking-service` và `notification-service`.<br>• Chuẩn hóa Event Contract: `BookingConfirmedEvent` (đã chứa sẵn `qrCodeUrl` & thông tin vé).<br>• Tạo Kafka Topic `booking.confirmed` (`3 partitions`) qua `TopicBuilder`.<br>• Sinh `qrToken` & `qrCodeUrl` đồng bộ nhẹ ngay trong `confirmBooking()`, sau đó bắn 1 event `BookingConfirmedEvent` lên Kafka.<br>• Chuyển `EmailConsumer` (`notification-service`) sang `@KafkaListener`.<br>• **Gỡ bỏ hoàn toàn RabbitMQ** (`spring-boot-starter-amqp`, `RabbitMQConfig.java`, `QrProcessingConsumer.java`, `spring.rabbitmq.*`, `RabbitTemplate`) khỏi toàn bộ hệ thống. | • Non-blocking Retry Topics & Dead Letter Topic (DLT) $\rightarrow$ **CM-000013**.<br>• Idempotent Consumer & Manual Acknowledgment $\rightarrow$ **CM-000013**.<br>• Chuyển `PaymentFacade` sang Kafka + Outbox Pattern + Consumer bên `booking-service` $\rightarrow$ **CM-000014**.<br>• Multi-consumer Analytics, Offset Replay & Booking Expiration $\rightarrow$ **CM-000015**. |
 
 ---
 
@@ -100,15 +100,18 @@ sequenceDiagram
 - **Infrastructure:**
   - Dùng container Kafka sẵn có (`my-kafka` trên `localhost:9092`) hoặc `docker-compose.kafka.yml` (`apache/kafka` KRaft mode + Kafka UI).
 - **`booking-service`:**
-  - `pom.xml`: Thêm dependency `org.springframework.kafka:spring-kafka` và `spring-kafka-test`.
-  - `config/KafkaConfig.java`: Khai báo `NewTopic` cho `booking.confirmed`, `ProducerFactory<String, Object>`, `KafkaTemplate<String, Object>` (và sẵn `ConsumerFactory` chuẩn bị cho `payment.events` ở `CM-000014`).
+  - `pom.xml`: Thêm dependency `org.springframework.kafka:spring-kafka` và `spring-kafka-test`; **xóa `spring-boot-starter-amqp`**.
+  - `application.yaml`: Thêm `spring.kafka.bootstrap-servers`; **xóa block `spring.rabbitmq`**.
+  - `config/KafkaConfig.java`: Khai báo `NewTopic` cho `booking.confirmed`, `ProducerFactory<String, Object>`, `KafkaTemplate<String, Object>` (và sẵn `ConsumerFactory` chuẩn bị cho `payment.events` ở `CM-000014`); **xóa `config/RabbitMQConfig.java`**.
   - `event/BookingConfirmedEvent.java`: Tạo Domain Event DTO.
-  - `BookingServiceImpl.java`: Trong `confirmBooking`, sinh `qrToken` & `qrCodeUrl`, lưu `Booking`, sau đó bắn `BookingConfirmedEvent` qua `KafkaTemplate.send("booking.confirmed", booking.getId(), event)`.
+  - `BookingServiceImpl.java`: Xóa `RabbitTemplate`, trong `confirmBooking` sinh `qrToken` & `qrCodeUrl`, lưu `Booking`, sau đó bắn `BookingConfirmedEvent` qua `KafkaTemplate.send("booking.confirmed", booking.getId(), event)`.
+  - `consumer/QrProcessingConsumer.java`: **Xóa file** (không còn dùng vì đã gộp bước sinh QR nhẹ vào `confirmBooking()`).
 - **`notification-service`:**
-  - `pom.xml`: Thêm dependency `org.springframework.kafka:spring-kafka` và `spring-kafka-test`.
-  - `config/KafkaConfig.java`: Cấu hình `ConsumerFactory` (`groupId = "notification-email-group"`, `auto-offset-reset = "earliest"`, `spring.json.use.type.headers = false`, `spring.json.value.default.type = "com.cinemeow.notification_service.event.BookingConfirmedEvent"`).
+  - `pom.xml`: Thêm dependency `org.springframework.kafka:spring-kafka` và `spring-kafka-test`; **xóa `spring-boot-starter-amqp`**.
+  - `application.yaml` & `application-local.yaml`: Thêm `spring.kafka.bootstrap-servers`; **xóa block `spring.rabbitmq`**.
+  - `config/KafkaConfig.java`: Cấu hình `ConsumerFactory` (`groupId = "email-notification-group"`, `auto-offset-reset = "earliest"`, `spring.json.use.type.headers = false`, `spring.json.value.default.type = "com.cinemeow.notification_service.event.BookingConfirmedEvent"`); **xóa `config/RabbitMQConfig.java`**.
   - `event/BookingConfirmedEvent.java`: Tạo Event DTO tương ứng phía consumer.
-  - `EmailConsumer.java`: Chuyển sang `@KafkaListener(topics = "booking.confirmed", groupId = "notification-email-group")`.
+  - `EmailConsumer.java`: Chuyển sang `@KafkaListener(topics = "booking.confirmed", groupId = "email-notification-group")`, xóa toàn bộ import `org.springframework.amqp.*`.
 
 > [!IMPORTANT]
 > **Kinh nghiệm thực chiến công ty (`Type Headers` Trap):**
@@ -132,7 +135,12 @@ sequenceDiagram
 - [ ] Thêm `spring-kafka` vào `notification-service/pom.xml` và cấu hình `KafkaConfig.java` / `application.yaml`.
 - [ ] Tạo `BookingConfirmedEvent` tương ứng và cập nhật `EmailConsumer` dùng `@KafkaListener`.
 
-### Phase 4: Verification & Testing
+### Phase 4: Remove RabbitMQ Completely
+- [ ] Xóa `RabbitMQConfig.java` và `QrProcessingConsumer.java` trong `booking-service`.
+- [ ] Xóa `RabbitMQConfig.java` trong `notification-service`.
+- [ ] Gỡ `spring-boot-starter-amqp` khỏi `pom.xml` và xóa `spring.rabbitmq` khỏi `application*.yaml` ở cả 2 services.
+
+### Phase 5: Verification & Testing
 - [ ] Viết Unit / EmbeddedKafka test (`@EmbeddedKafka`) cho producer và consumer.
 - [ ] Test End-to-End qua Kafka CLI / Kafka UI: Quan sát message key, partition distribution, offset tăng và email nhận được chứa đủ `qrCodeUrl`.
 
@@ -150,8 +158,9 @@ sequenceDiagram
 
 ## 7. Definition of Done (DoD)
 
-- [ ] `docker-compose.kafka.yml` chạy ổn định, xem được topics và messages trên Kafka UI.
+- [ ] Kết nối Kafka container (`localhost:9092`) hoạt động ổn định, topic `booking.confirmed` có 3 partitions.
 - [ ] `booking-service` và `notification-service` giao tiếp thành công qua Kafka topic `booking.confirmed`.
 - [ ] Email gửi ra chứa đầy đủ `qrCodeUrl` hợp lệ (không còn bị `null` do race condition).
+- [ ] Không còn bất kỳ class, cấu hình, hoặc dependency `spring-boot-starter-amqp` (RabbitMQ) nào trong toàn bộ hệ thống.
 - [ ] Viết ít nhất 1 test tích hợp dùng `@EmbeddedKafka` pass 100%.
 - [ ] Cập nhật trạng thái `CM-000012` trong `docs/wiki/Feature-Index.md` sang `🟢 Live`.

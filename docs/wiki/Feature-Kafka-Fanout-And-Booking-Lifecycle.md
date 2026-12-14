@@ -1,9 +1,9 @@
-# Feature: Kafka Multi-Consumer Fan-Out, Booking Expiration & RabbitMQ Decommission
+# Feature: Kafka Multi-Consumer Fan-Out, Booking Expiration & Event Replay
 
 | Metadata | Details |
 | :--- | :--- |
 | **Feature ID** | CM-000015 |
-| **Category** | Architecture / Pub-Sub Fan-Out / Technical Debt Cleanup |
+| **Category** | Architecture / Pub-Sub Fan-Out / Event Replay |
 | **Target Services** | `booking-service`, `notification-service`, `core/showtime-service` (optional WebSocket sync) |
 | **Status** | 🔵 Planned |
 | **Priority** | P2 - Medium |
@@ -15,10 +15,10 @@
 ## 1. Overview
 
 ### 1.1 Purpose
-Hoàn tất quá trình chuyển đổi 100% từ RabbitMQ sang Kafka bằng cách:
-1. Khai thác sức mạnh cốt lõi làm nên tên tuổi của **Apache Kafka** (khác biệt hoàn toàn với RabbitMQ): **Multi-Consumer Group Fan-Out** (nhiều nhóm consumer độc lập cùng đọc một log stream sự kiện cho nhiều mục đích khác nhau mà không làm mất message của nhau) và **Event Replay**.
+Nâng cấp kiến trúc Kafka lên mức độ khai thác triệt để thế mạnh **Event Streaming** so với message queue truyền thống:
+1. Khai thác **Multi-Consumer Group Fan-Out** (nhiều nhóm consumer độc lập cùng đọc một log stream sự kiện cho nhiều mục đích khác nhau mà không làm mất message của nhau) và **Event Replay**.
 2. Xử lý luồng hết hạn giữ chỗ (`booking.expired`) theo hướng sự kiện.
-3. Gỡ bỏ hoàn toàn mã nguồn, cấu hình và dependency của RabbitMQ (`spring-boot-starter-amqp`, `RabbitMQConfig.java`).
+*(Lưu ý: Việc gỡ bỏ RabbitMQ khỏi `booking-service` và `notification-service` đã được thực hiện trọn vẹn ngay tại `CM-000012`.)*
 
 ### 1.2 Why This Completes Your Kafka Learning Curve
 Ở RabbitMQ, một message nằm trong Queue sau khi được 1 consumer `ACK` là biến mất. Để phân phát cho nhiều nghiệp vụ khác nhau (gửi mail + thống kê doanh thu + audit log), bạn phải cấu hình nhiều Queue bind vào Exchange.
@@ -35,7 +35,7 @@ Hoàn tất quá trình chuyển đổi 100% từ RabbitMQ sang Kafka bằng cá
 - Thực hành thiết kế **Multi-Consumer Group Fan-Out** trên cùng 1 Kafka Topic.
 - Hiểu rõ cách hoạt động của **Consumer Lag**, **Offset Reset** (`kafka-consumer-groups --reset-offsets --to-earliest`), và **Log Retention**.
 - Thực hành xử lý **Booking Expiration / Seat Release Event** bất đồng bộ (chuẩn bị nền tảng đồng bộ sơ đồ ghế Real-time qua WebSocket).
-- Dọn sạch toàn bộ di sản RabbitMQ khỏi codebase (`booking-service`, `notification-service`).
+- Cập nhật đồng bộ toàn bộ tài liệu kiến trúc của dự án.
 
 ---
 
@@ -43,7 +43,7 @@ Hoàn tất quá trình chuyển đổi 100% từ RabbitMQ sang Kafka bằng cá
 
 | In Scope | Out of Scope |
 | :--- | :--- |
-| • Tạo topic hợp nhất `booking.lifecycle.events` (hoặc tái sử dụng `booking.confirmed`) với 2+ Consumer Groups độc lập.<br>• Xây dựng **Real-time Ticket & Revenue Analytics Consumer** (`booking-analytics-group`) thống kê số vé & doanh thu theo phim/suất chiếu.<br>• Xây dựng Scheduled Job quét các booking `PENDING_PAYMENT` quá hạn 10 phút $\rightarrow$ chuyển `EXPIRED` và bắn event `BookingExpiredEvent` lên Kafka.<br>• Gỡ bỏ `spring-boot-starter-amqp`, `RabbitMQConfig.java`, `spring.rabbitmq` properties khỏi `booking-service` và `notification-service`.<br>• Cập nhật tài liệu kiến trúc `Feature-Ticket-Booking-Workflow.md` & `Home.md`. | • Triển khai Kafka Streams / KSQLDB phức tạp (có thể tự mở rộng thêm).<br>• Tích hợp Confluent Schema Registry (Avro/Protobuf). |
+| • Tạo topic hợp nhất `booking.lifecycle.events` (hoặc tái sử dụng `booking.confirmed`) với 2+ Consumer Groups độc lập.<br>• Xây dựng **Real-time Ticket & Revenue Analytics Consumer** (`booking-analytics-group`) thống kê số vé & doanh thu theo phim/suất chiếu.<br>• Xây dựng Scheduled Job quét các booking `PENDING_PAYMENT` quá hạn 10 phút $\rightarrow$ chuyển `EXPIRED` và bắn event `BookingExpiredEvent` lên Kafka.<br>• Cập nhật tài liệu kiến trúc `Home.md` (nếu cần). | • Triển khai Kafka Streams / KSQLDB phức tạp (có thể tự mở rộng thêm).<br>• Tích hợp Confluent Schema Registry (Avro/Protobuf). |
 
 ---
 
@@ -95,35 +95,9 @@ Trong quá trình thực hành feature này, bạn sẽ thao tác trực tiếp 
    kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group booking-analytics-group --topic booking.lifecycle.events --reset-offsets --to-earliest --execute
    ```
 
-### 4.4 Danh sách RabbitMQ Legacy cần dọn dẹp (Decommission Checklist)
-- **`booking-service`:**
-  - Xóa `spring-boot-starter-amqp` khỏi `booking-service/pom.xml`.
-  - Xóa `config/RabbitMQConfig.java`.
-  - Xóa cấu hình `spring.rabbitmq` trong `booking-service/src/main/resources/application.yaml`.
-  - Xóa toàn bộ `RabbitTemplate` import và `QrProcessingConsumer.java` (nếu không còn dùng).
-- **`notification-service`:**
-  - Xóa `spring-boot-starter-amqp` khỏi `notification-service/pom.xml`.
-  - Xóa `config/RabbitMQConfig.java`.
-  - Xóa cấu hình `spring.rabbitmq` trong `application.yaml` và `application-local.yaml`.
-  - Xóa import `org.springframework.amqp.*` trong `EmailConsumer.java`.
-
----
-
-## 5. Implementation Roadmap
-
-### Phase 1: Multi-Consumer Analytics & Lifecycle Events
-- [ ] Tạo topic `booking.lifecycle.events` (`BOOKING_PAID`, `BOOKING_EXPIRED`, `BOOKING_CANCELLED`).
-- [ ] Tạo bảng/entity `MovieBookingStatistics` (hoặc Redis hash) và `BookingAnalyticsConsumer` dùng `groupId = "booking-analytics-group"`.
-- [ ] Tạo `BookingExpirationScheduler` quét các đơn `PENDING_PAYMENT` quá 10 phút, chuyển `EXPIRED` và publish `BookingExpiredEvent`.
-
 ### Phase 2: Kafka CLI & Replay Lab
 - [ ] Chạy thử đặt nhiều vé, kiểm tra dữ liệu trong `MovieBookingStatistics`.
 - [ ] Xóa dữ liệu bảng thống kê, dùng `kafka-consumer-groups --reset-offsets --to-earliest` để replay toàn bộ events và chứng minh số liệu thống kê được khôi phục chính xác 100%.
-
-### Phase 3: RabbitMQ Decommission
-- [ ] Gỡ bỏ toàn bộ dependency, config và annotations của RabbitMQ trong `booking-service` và `notification-service`.
-- [ ] Compile và chạy toàn bộ test suite (`./mvnw.cmd test-compile` / `test`) xác nhận không còn tham chiếu AMQP nào.
-- [ ] Cập nhật `Feature-Ticket-Booking-Workflow.md` thay RabbitMQ thành Apache Kafka.
 
 ---
 
@@ -131,7 +105,6 @@ Trong quá trình thực hành feature này, bạn sẽ thao tác trực tiếp 
 
 | Risk Description | Severity | Mitigation Strategy |
 | :--- | :---: | :--- |
-| Gỡ bỏ RabbitMQ quá sớm khi các flow mới chưa chạy ổn định | Medium | Chỉ thực hiện Phase 3 sau khi `CM-000012`, `CM-000013` và `CM-000014` đã được test End-to-End thành công. |
 | Khi Replay offset trên `booking-analytics-group`, có thể làm cộng dồn sai số liệu nếu không reset/idempotent | High | Áp dụng cơ chế Idempotent (`eventId`) hoặc rebuild từ bảng thống kê sạch khi thực hiện Replay. |
 
 ---
@@ -141,5 +114,4 @@ Trong quá trình thực hành feature này, bạn sẽ thao tác trực tiếp 
 - [ ] Có ít nhất 2 Consumer Groups độc lập cùng đọc từ 1 Kafka topic mà không ảnh hưởng lẫn nhau.
 - [ ] Thực hành thành công bài tập **Event Replay** khôi phục dữ liệu thống kê từ offset `0`.
 - [ ] Đơn `PENDING_PAYMENT` quá 10 phút tự động chuyển `EXPIRED` và phát event lên Kafka.
-- [ ] Không còn bất kỳ class, config, hoặc dependency `spring-boot-starter-amqp` nào trong codebase.
 - [ ] Cập nhật trạng thái `CM-000015` trong `docs/wiki/Feature-Index.md` sang `🟢 Live`.
