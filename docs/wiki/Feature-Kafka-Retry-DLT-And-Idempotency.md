@@ -40,7 +40,7 @@ Trong hệ thống Kafka ở công ty, việc lắng nghe message không chỉ d
 
 | In Scope | Out of Scope |
 | :--- | :--- |
-| • Cấu hình `ErrorHandlingDeserializer` cho Consumer.<br>• Triển khai `@RetryableTopic` + Exponential Backoff + `@DltHandler` cho `EmailConsumer` và `QrProcessingConsumer`.<br>• Phân loại Exception: Retryable (`FeignException`, transient I/O) vs Non-Retryable (`SerializationException`, `IllegalArgumentException`, `BookingNotExisted`).<br>• Triển khai Idempotent Consumer lưu `processed_events` (DB trong `booking-service` & Redis/DB trong `notification-service`).<br>• Chuyển sang `AckMode.MANUAL_IMMEDIATE`. | • Transactional Outbox Pattern phía Producer $\rightarrow$ **CM-000014**.<br>• Giao diện Admin replay DLT messages thủ công (Phase sau). |
+| • Cấu hình `ErrorHandlingDeserializer` cho Consumer.<br>• Triển khai `@RetryableTopic` + Exponential Backoff + `@DltHandler` cho `EmailConsumer` (và sẵn sàng áp dụng cho `PaymentEventConsumer` ở CM-000014).<br>• Phân loại Exception: Retryable (`FeignException`, transient I/O) vs Non-Retryable (`SerializationException`, `IllegalArgumentException`, `BookingNotExisted`).<br>• Triển khai Idempotent Consumer lưu `processed_events` (DB trong `booking-service` cho `CM-000014` & Redis/DB trong `notification-service`).<br>• Chuyển sang `AckMode.MANUAL_IMMEDIATE`. | • Transactional Outbox Pattern phía Producer $\rightarrow$ **CM-000014**.<br>• Giao diện Admin replay DLT messages thủ công (Phase sau). |
 
 ---
 
@@ -50,7 +50,7 @@ Trong hệ thống Kafka ở công ty, việc lắng nghe message không chỉ d
 
 ```mermaid
 flowchart LR
-    T["Topic Chính\nbooking.qr-generated"] -->|1. Consume Fail| R0["Retry Topic 0\n...-retry-0 (delay 5s)"]
+    T["Topic Chính\nbooking.confirmed"] -->|1. Consume Fail| R0["Retry Topic 0\n...-retry-0 (delay 5s)"]
     R0 -->|2. Fail| R1["Retry Topic 1\n...-retry-1 (delay 15s)"]
     R1 -->|3. Fail| R2["Retry Topic 2\n...-retry-2 (delay 60s)"]
     R2 -->|4. Max Attempts Exhausted| DLT["Dead Letter Topic\n...-dlt"]
@@ -69,9 +69,9 @@ flowchart LR
     dltStrategy = DltStrategy.FAIL_ON_ERROR,
     exclude = {IllegalArgumentException.class, NullPointerException.class}
 )
-@KafkaListener(topics = "booking.qr-generated", groupId = "notification-email-group")
-public void consumeQrGenerated(
-        TicketQrGeneratedEvent event,
+@KafkaListener(topics = "booking.confirmed", groupId = "notification-email-group")
+public void consumeBookingConfirmed(
+        BookingConfirmedEvent event,
         @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,
         Acknowledgment ack) {
     // 1. Check Idempotency
@@ -81,11 +81,11 @@ public void consumeQrGenerated(
 
 @DltHandler
 public void handleDlt(
-        TicketQrGeneratedEvent event,
+        BookingConfirmedEvent event,
         @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,
         @Header(KafkaHeaders.EXCEPTION_MESSAGE) String errorMessage) {
     log.error("[Kafka-DLT] Failed permanently on topic {}: bookingId={}, error={}",
-            topic, event.getBookingId(), errorMessage);
+            topic, event.bookingId(), errorMessage);
     // Lưu thông tin lỗi để Alert/Replay
 }
 ```
@@ -102,10 +102,10 @@ CREATE TABLE processed_events (
     processed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 ```
-Khi `QrProcessingConsumer` nhận event:
-1. Thực hiện trong 1 `@Transactional`: kiểm tra `existsByEventId(event.getEventId())` (hoặc `INSERT ... ON CONFLICT DO NOTHING`).
+Khi Consumer bên `booking-service` (ví dụ `PaymentEventConsumer` ở `CM-000014`) nhận event:
+1. Thực hiện trong 1 `@Transactional`: kiểm tra `existsByEventId(event.eventId())` (hoặc `INSERT ... ON CONFLICT DO NOTHING`).
 2. Nếu đã tồn tại $\rightarrow$ Log skip, gọi `ack.acknowledge()` và return ngay.
-3. Nếu chưa tồn tại $\rightarrow$ Sinh QR, lưu `Booking`, ghi nhận `eventId` vào `processed_events`.
+3. Nếu chưa tồn tại $\rightarrow$ Xử lý nghiệp vụ `Booking`, ghi nhận `eventId` vào `processed_events`.
 
 #### B. Tại `notification-service` (Redis Deduplication hoặc H2/PostgreSQL)
 Vì `notification-service` hiện không sử dụng RDBMS (`pom.xml` không có JPA/PostgreSQL), sử dụng **Redis `SETNX`** với TTL 7 ngày:
@@ -130,7 +130,6 @@ Cấu hình Consumer Factory để khi nhận JSON hỏng (không parse được
 
 ### Phase 2: Retry Topics & DLT
 - [ ] Áp dụng `@RetryableTopic` và `@DltHandler` cho `EmailConsumer` (`notification-service`).
-- [ ] Áp dụng `@RetryableTopic` và `@DltHandler` cho `QrProcessingConsumer` (`booking-service`).
 - [ ] Phân loại rõ danh sách Exception được phép retry (`AppException` khi Brevo lỗi 5xx / timeout) và không retry (dữ liệu invalid).
 
 ### Phase 3: Idempotent Consumer
@@ -139,7 +138,7 @@ Cấu hình Consumer Factory để khi nhận JSON hỏng (không parse được
 
 ### Phase 4: Resilience Testing
 - [ ] Viết test `@EmbeddedKafka` giả lập BrevoClient lỗi 2 lần đầu và thành công ở lần retry thứ 3.
-- [ ] Viết test giả lập lỗi 4 lần liên tiếp $\rightarrow$ verify message rơi đúng vào topic `booking.qr-generated-dlt` và `@DltHandler` được gọi.
+- [ ] Viết test giả lập lỗi 4 lần liên tiếp $\rightarrow$ verify message rơi đúng vào topic `booking.confirmed-dlt` và `@DltHandler` được gọi.
 - [ ] Viết test gửi trùng `eventId` 2 lần $\rightarrow$ verify `emailService.sendMail()` chỉ được gọi **đúng 1 lần**.
 
 ---

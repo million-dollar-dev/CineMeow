@@ -43,7 +43,7 @@ Hoàn tất quá trình chuyển đổi 100% từ RabbitMQ sang Kafka bằng cá
 
 | In Scope | Out of Scope |
 | :--- | :--- |
-| • Tạo topic hợp nhất `booking.lifecycle.events` (hoặc tái sử dụng `booking.qr-generated`) với 2+ Consumer Groups độc lập.<br>• Xây dựng **Real-time Ticket & Revenue Analytics Consumer** (`booking-analytics-group`) thống kê số vé & doanh thu theo phim/suất chiếu.<br>• Xây dựng Scheduled Job quét các booking `PENDING_PAYMENT` quá hạn 10 phút $\rightarrow$ chuyển `EXPIRED` và bắn event `BookingExpiredEvent` lên Kafka.<br>• Gỡ bỏ `spring-boot-starter-amqp`, `RabbitMQConfig.java`, `spring.rabbitmq` properties khỏi `booking-service` và `notification-service`.<br>• Cập nhật tài liệu kiến trúc `Feature-Ticket-Booking-Workflow.md` & `Home.md`. | • Triển khai Kafka Streams / KSQLDB phức tạp (có thể tự mở rộng thêm).<br>• Tích hợp Confluent Schema Registry (Avro/Protobuf). |
+| • Tạo topic hợp nhất `booking.lifecycle.events` (hoặc tái sử dụng `booking.confirmed`) với 2+ Consumer Groups độc lập.<br>• Xây dựng **Real-time Ticket & Revenue Analytics Consumer** (`booking-analytics-group`) thống kê số vé & doanh thu theo phim/suất chiếu.<br>• Xây dựng Scheduled Job quét các booking `PENDING_PAYMENT` quá hạn 10 phút $\rightarrow$ chuyển `EXPIRED` và bắn event `BookingExpiredEvent` lên Kafka.<br>• Gỡ bỏ `spring-boot-starter-amqp`, `RabbitMQConfig.java`, `spring.rabbitmq` properties khỏi `booking-service` và `notification-service`.<br>• Cập nhật tài liệu kiến trúc `Feature-Ticket-Booking-Workflow.md` & `Home.md`. | • Triển khai Kafka Streams / KSQLDB phức tạp (có thể tự mở rộng thêm).<br>• Tích hợp Confluent Schema Registry (Avro/Protobuf). |
 
 ---
 
@@ -100,7 +100,7 @@ Trong quá trình thực hành feature này, bạn sẽ thao tác trực tiếp 
   - Xóa `spring-boot-starter-amqp` khỏi `booking-service/pom.xml`.
   - Xóa `config/RabbitMQConfig.java`.
   - Xóa cấu hình `spring.rabbitmq` trong `booking-service/src/main/resources/application.yaml`.
-  - Xóa toàn bộ `RabbitTemplate` import và usage trong `BookingServiceImpl.java` và `QrProcessingConsumer.java`.
+  - Xóa toàn bộ `RabbitTemplate` import và `QrProcessingConsumer.java` (nếu không còn dùng).
 - **`notification-service`:**
   - Xóa `spring-boot-starter-amqp` khỏi `notification-service/pom.xml`.
   - Xóa `config/RabbitMQConfig.java`.
