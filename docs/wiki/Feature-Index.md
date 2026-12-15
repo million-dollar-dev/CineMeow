@@ -37,6 +37,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000014  | Event-Driven Payment Choreography & Transactional Outbox      | `payment-service`, `booking-service`, `Kafka`                 | 🔵 Planned     | [Feature Specification](Feature-Kafka-Outbox-And-Payment-Events) |
 | CM-000015  | Kafka Multi-Consumer Fan-Out, Expiration & Event Replay       | `booking-service`, `notification-service`, `Kafka`            | 🔵 Planned     | [Feature Specification](Feature-Kafka-Fanout-And-Booking-Lifecycle) |
 | CM-000016  | Full-Stack Docker Containerization & Orchestration Mastery    | `all-backend`, `all-frontend`, `Docker`, `Nginx`              | 🔵 Planned     | [Feature Specification](Feature-Docker-Containerization-Mastery) |
+| CM-000017  | Pluggable Notification Strategy Pattern & Email Failover      | `notification-service`                                        | 🔵 Planned     | [Feature Specification](Feature-Pluggable-Notification-Strategy-Failover) |
 
 ### 2.2 Frontend
 
