@@ -6,21 +6,21 @@ server:
 spring:
   application:
     name: booking-service
+
   datasource:
     url: jdbc:postgresql://localhost:5432/cinemeow_booking
     username: postgres
     password: sa123
     driver-class-name: org.postgresql.Driver
+
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
     show-sql: true
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+
+  kafka:
+    bootstrap-servers: localhost:9092
 
 springdoc:
   api-docs:
@@ -43,9 +43,8 @@ app:
     secret-key: Kdx2vu8GOXH6lZnpmYwdtICtOIYxSS+jJH+yDB0PZvUH2gMVxyxDGoVqL3hBNTfv
     verify-url: https://cinemeow.vn/booking/verify?token=
   services:
-    showtime-service: http://localhost:8083/showtime
-    cinema-service: http://localhost:8084/cinema
-    movie-service: http://localhost:8082/movie
+    showtime-service: http://localhost:8090/showtime
+    cinema-service: http://localhost:8090/cinema
+    movie-service: http://localhost:8090/movie
     payment-service: http://localhost:8086/payment
     notification-service: http://localhost:8087/notification
-
