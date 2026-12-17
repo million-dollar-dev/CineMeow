@@ -40,6 +40,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000017  | Pluggable Notification Strategy Pattern & Email Failover      | `notification-service`                                        | 🔵 Planned     | [Feature Specification](Feature-Pluggable-Notification-Strategy-Failover) |
 | CM-000018  | Movie Review & Moderation Core Module (`core/review-service`) | `core/review`, `core-app`, `api-gateway`, `booking`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Review-Management-Module) |
 | CM-000019  | Editorial Content & Cinema Blog Module (`core/content-service`) | `core/content`, `core-app`, `api-gateway`, `movie`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Content-Article-Management-Module) |
+| CM-000020  | Autonomous Transaction Service (Financial Ledger & Audit)     | `transaction-service`, `payment`, `booking`, `api-gateway`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Autonomous-Transaction-Service) |
 
 ### 2.2 Frontend
 
