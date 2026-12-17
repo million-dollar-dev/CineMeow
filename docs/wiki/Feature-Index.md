@@ -39,6 +39,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000016  | Full-Stack Docker Containerization & Orchestration Mastery    | `all-backend`, `all-frontend`, `Docker`, `Nginx`              | 🔵 Planned     | [Feature Specification](Feature-Docker-Containerization-Mastery) |
 | CM-000017  | Pluggable Notification Strategy Pattern & Email Failover      | `notification-service`                                        | 🔵 Planned     | [Feature Specification](Feature-Pluggable-Notification-Strategy-Failover) |
 | CM-000018  | Movie Review & Moderation Core Module (`core/review-service`) | `core/review`, `core-app`, `api-gateway`, `booking`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Review-Management-Module) |
+| CM-000019  | Editorial Content & Cinema Blog Module (`core/content-service`) | `core/content`, `core-app`, `api-gateway`, `movie`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Content-Article-Management-Module) |
 
 ### 2.2 Frontend
 
