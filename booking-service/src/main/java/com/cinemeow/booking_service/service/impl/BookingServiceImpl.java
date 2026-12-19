@@ -312,6 +312,27 @@ public class BookingServiceImpl implements BookingService {
         log.info("[Kafka] Published BookingConfirmedEvent for bookingId={}", booking.getId());
     }
 
+    @Override
+    public boolean hasWatchedMovie(String userId, String movieId) {
+        if (userId == null || userId.isBlank() || movieId == null || movieId.isBlank()) {
+            return false;
+        }
+        List<Booking> paidBookings = bookingRepository.findByUserIdAndStatus(userId, BookingStatus.PAID);
+        for (Booking booking : paidBookings) {
+            try {
+                BaseResponse<ShowtimeResponse> showtimeRes = showtimeClient.getById(booking.getShowtimeId());
+                ShowtimeResponse showtime = showtimeRes != null ? showtimeRes.getData() : null;
+                if (showtime != null && movieId.equals(showtime.getMovieId())) {
+                    return true;
+                }
+            } catch (Exception ex) {
+                log.warn("Failed to resolve showtime {} while verifying watched movie: {}",
+                        booking.getShowtimeId(), ex.getMessage());
+            }
+        }
+        return false;
+    }
+
     private BookingDetailResponse toDetailResponse(Booking booking) {
         String showtimeId = booking.getShowtimeId();
         ShowtimeResponse showtime = showtimeClient.getById(showtimeId).getData();

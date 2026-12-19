@@ -44,7 +44,13 @@ public enum ErrorCode implements BaseErrorCode {
     PROFILE_NOT_FOUND(1001, "Profile is not found", HttpStatus.NOT_FOUND),
 
     // --- Promotion Service ---
-    PROMOTION_NOT_EXISTED(1001, "Promotion not existed", HttpStatus.NOT_FOUND)
+    PROMOTION_NOT_EXISTED(1001, "Promotion not existed", HttpStatus.NOT_FOUND),
+
+    // --- Review Service ---
+    REVIEW_NOT_EXISTED(4061, "Review not existed", HttpStatus.NOT_FOUND),
+    REVIEW_ALREADY_EXISTS(4062, "Bạn đã đánh giá bộ phim này rồi", HttpStatus.CONFLICT),
+    REVIEW_UNAUTHORIZED(4063, "Bạn không có quyền chỉnh sửa hoặc xóa đánh giá này", HttpStatus.FORBIDDEN),
+    REVIEW_INVALID_STATUS(4064, "Trạng thái kiểm duyệt không hợp lệ", HttpStatus.BAD_REQUEST)
     ;
 
     int code;

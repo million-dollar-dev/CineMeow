@@ -80,6 +80,14 @@ public class GlobalExceptionHandler {
                         .build();
                 return ResponseEntity.status(ErrorCode.SHOWTIME_OVERLAPPED.getStatusCode()).body(baseResponse);
             }
+            if (msg.contains("uq_reviews_user_movie")) {
+                BaseResponse<?> baseResponse = BaseResponse.builder()
+                        .status("Error")
+                        .code(ErrorCode.REVIEW_ALREADY_EXISTS.getCode())
+                        .message(ErrorCode.REVIEW_ALREADY_EXISTS.getMessage())
+                        .build();
+                return ResponseEntity.status(ErrorCode.REVIEW_ALREADY_EXISTS.getStatusCode()).body(baseResponse);
+            }
         }
         BaseResponse<?> baseResponse = BaseResponse.builder()
                 .status("Error")

@@ -52,6 +52,9 @@ openapi:
 app:
   showtime:
     transition-buffer-minutes: ${SHOWTIME_TRANSITION_BUFFER_MINUTES:15}
+  review:
+    auto-approve-clean: ${REVIEW_AUTO_APPROVE_CLEAN:false}
   services:
     cinema-service: http://localhost:8090/cinema
     movie-service: http://localhost:8090/movie
+    booking-service: ${BOOKING_SERVICE_URL:http://localhost:8085/booking}

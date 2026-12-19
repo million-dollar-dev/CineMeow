@@ -79,5 +79,6 @@ async function callLogoutAPI(refreshToken, api) {
 export const rootApi = createApi({
     reducerPath: 'api',
     baseQuery: customBaseQuery,
+    tagTypes: ['Review'],
     endpoints: () => ({}),
 });
