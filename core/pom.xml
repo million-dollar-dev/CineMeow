@@ -23,6 +23,7 @@
         <module>movie-service</module>
         <module>profile-service</module>
         <module>promotion-service</module>
+        <module>review-service</module>
         <module>showtime-service</module>
         <module>core-app</module>
     </modules>
