@@ -48,5 +48,6 @@ const customBaseQuery = async (args, api, extraOptions) => {
 export const rootApi = createApi({
     reducerPath: 'api',
     baseQuery: customBaseQuery,
+    tagTypes: ['Review'],
     endpoints: () => ({}),
 });

@@ -10,6 +10,7 @@ import { useLogout } from "../hooks/useLogout.js";
 // Material UI Icons
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import MovieOutlinedIcon from "@mui/icons-material/MovieOutlined";
+import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CameraOutdoorOutlinedIcon from "@mui/icons-material/CameraOutdoorOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
@@ -42,6 +43,11 @@ const menuGroups = [
                 label: "Kho phim",
                 path: "/movies",
                 Icon: MovieOutlinedIcon,
+            },
+            {
+                label: "Đánh giá & Bình luận",
+                path: "/reviews",
+                Icon: RateReviewOutlinedIcon,
             },
             {
                 label: "Suất chiếu",

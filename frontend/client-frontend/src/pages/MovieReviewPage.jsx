@@ -26,9 +26,19 @@ import {
     faVolumeUp 
 } from "@fortawesome/free-solid-svg-icons";
 import { MOVIE_REVIEWS_DATA, getMovieEditorialData } from "../data/reviewData.js";
+import { useGetMovieQuery } from "../services/movieService.js";
+import { useGetMovieRatingSummaryQuery, useGetCommunityHighlightsQuery } from "../services/reviewService.js";
 
 const MovieReviewPage = () => {
     const { movieId } = useParams();
+    const { data: backendMovie, isLoading: isBackendLoading } = useGetMovieQuery(movieId, {
+        skip: !movieId,
+    });
+    const { data: ratingSummary } = useGetMovieRatingSummaryQuery(movieId, {
+        skip: !movieId,
+    });
+    const { data: highlightsData } = useGetCommunityHighlightsQuery({ pageNo: 0, pageSize: 6 });
+
     const [movieInfo, setMovieInfo] = useState(null);
     const [isExpanded, setIsExpanded] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -47,14 +57,35 @@ const MovieReviewPage = () => {
 
     // Editorial and criteria data
     const editorial = useMemo(() => {
-        return getMovieEditorialData(matchedLocalReview || movieInfo || { movieId });
-    }, [matchedLocalReview, movieInfo, movieId]);
+        return getMovieEditorialData(matchedLocalReview || backendMovie || movieInfo || { movieId });
+    }, [matchedLocalReview, backendMovie, movieInfo, movieId]);
 
-    // Fetch TMDB data with robust fallback
+    // Sync backend movie first; only fall back to TMDB if movieId is numeric and backend unavailable
     useEffect(() => {
-        setIsLoading(true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (backendMovie) {
+            setMovieInfo({
+                title: backendMovie.title,
+                original_title: backendMovie.subtitle,
+                poster_path: backendMovie.posterPath,
+                backdrop_path: backendMovie.backdropPath,
+                release_date: backendMovie.releaseDate,
+                vote_average: ratingSummary?.averageRating || 9.0,
+                overview: backendMovie.overview,
+                genres: backendMovie.genres || [],
+                runtime: backendMovie.duration || 120
+            });
+            setIsLoading(false);
+            return;
+        }
+        if (isBackendLoading) return;
 
+        if (!/^\d+$/.test(String(movieId || ""))) {
+            setIsLoading(false);
+            return;
+        }
+
+        setIsLoading(true);
         fetch(`https://api.themoviedb.org/3/movie/${movieId}?language=vi-VN`, {
             method: "GET",
             headers: {
@@ -99,7 +130,7 @@ const MovieReviewPage = () => {
             }
         })
         .finally(() => setIsLoading(false));
-    }, [movieId, matchedLocalReview]);
+    }, [movieId, matchedLocalReview, backendMovie, isBackendLoading, ratingSummary]);
 
     const handleCopyLink = () => {
         navigator.clipboard?.writeText(window.location.href);
@@ -114,7 +145,10 @@ const MovieReviewPage = () => {
     // Consolidated attributes
     const title = movieInfo?.title || matchedLocalReview?.title || "Đánh Giá Phim";
     const originalTitle = movieInfo?.original_title || matchedLocalReview?.originalTitle || "";
-    const ratingScore = matchedLocalReview?.rating || (movieInfo?.vote_average ? Number(movieInfo.vote_average.toFixed(1)) : 9.2);
+    const ratingScore =
+        ratingSummary?.totalReviews > 0
+            ? Number(ratingSummary.averageRating)
+            : matchedLocalReview?.rating || (movieInfo?.vote_average ? Number(Number(movieInfo.vote_average).toFixed(1)) : 0);
     const releaseDate = movieInfo?.release_date || matchedLocalReview?.releaseYear || "2024";
     const durationText = editorial?.duration || (movieInfo?.runtime ? `${movieInfo.runtime} phút` : matchedLocalReview?.duration || "130 phút");
     const ageRating = editorial?.ageRating ? editorial.ageRating.split(" - ")[0] : "T16";
@@ -138,9 +172,25 @@ const MovieReviewPage = () => {
     ].filter(Boolean);
 
     // Other related reviews (exclude current)
-    const otherMovieReviews = MOVIE_REVIEWS_DATA.filter(r => 
-        String(r.movieId) !== String(movieId) && String(r.id) !== String(movieId)
-    ).slice(0, 3);
+    const otherMovieReviews = useMemo(() => {
+        const backendItems = highlightsData?.items || [];
+        if (backendItems.length > 0) {
+            return backendItems
+                .filter(r => String(r.movieId) !== String(movieId))
+                .slice(0, 3)
+                .map(r => ({
+                    id: r.movieId,
+                    movieId: r.movieId,
+                    title: r.title,
+                    poster: r.posterPath,
+                    rating: r.averageRating,
+                    consensus: r.featuredReview?.content || r.subtitle || "Khám phá đánh giá từ cộng đồng CineMeow.",
+                }));
+        }
+        return MOVIE_REVIEWS_DATA.filter(r =>
+            String(r.movieId) !== String(movieId) && String(r.id) !== String(movieId)
+        ).slice(0, 3);
+    }, [highlightsData, movieId]);
 
     return (
         <div className="min-h-screen bg-[#0B0B14] text-slate-100 pt-24 pb-20 selection:bg-violet-600 selection:text-white">
@@ -514,9 +564,8 @@ const MovieReviewPage = () => {
                             <ReviewList 
                                 movieId={movieId}
                                 movieTitle={title}
-                                initialReviews={matchedLocalReview?.recentComments || []}
                                 overallRating={ratingScore}
-                                totalReviewsCount={matchedLocalReview?.commentsCount || "1.8K"}
+                                totalReviewsCount={ratingSummary?.totalReviews ?? matchedLocalReview?.commentsCount ?? 0}
                             />
                         </div>
 
