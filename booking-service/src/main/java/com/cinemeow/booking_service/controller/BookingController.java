@@ -69,4 +69,14 @@ public class BookingController {
     public void confirmBooking(@PathVariable String id) {
         bookingService.confirmBooking(id);
     }
+
+    @GetMapping("/internal/has-watched")
+    public BaseResponse<Boolean> hasWatchedMovie(
+            @RequestParam String userId,
+            @RequestParam String movieId
+    ) {
+        return BaseResponse.<Boolean>builder()
+                .data(bookingService.hasWatchedMovie(userId, movieId))
+                .build();
+    }
 }
