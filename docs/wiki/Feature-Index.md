@@ -42,6 +42,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000019  | Editorial Content & Cinema Blog Module (`core/content-service`) | `core/content`, `core-app`, `api-gateway`, `movie`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Content-Article-Management-Module) |
 | CM-000020  | Autonomous Transaction Service (Financial Ledger & Audit)     | `transaction-service`, `payment`, `booking`, `api-gateway`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Autonomous-Transaction-Service) |
 | CM-000021  | Autonomous Analytics Service (Event-Driven BI & Dashboard)    | `analytics-service`, `booking`, `payment`, `transaction`, `showtime`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Autonomous-Analytics-Service) |
+| CM-000022  | Dynamic App Settings & Event-Driven Hot Reload (`core/setting`) | `core/setting`, `core-app`, `api-gateway`, `booking`, `payment`, `notification`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Dynamic-App-Settings-Hot-Reload) |
 
 ### 2.2 Frontend
 
