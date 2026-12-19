@@ -5,7 +5,7 @@
 | **Feature ID** | CM-000018 |
 | **Category** | Core Business Domain / Content & Moderation / New Module |
 | **Target Services** | `core/review-service` (New), `core/core-app`, `api-gateway`, `booking-service`, `frontend/client-frontend`, `frontend/admin-frontend` |
-| **Status** | 🔵 Planned |
+| **Status** | 🟡 In Progress (Implemented & Unit Tested; Pending Live E2E Runtime) |
 | **Priority** | P1 - High |
 | **Author / Tech Lead** | Core Engineering Team |
 
@@ -194,23 +194,24 @@ stateDiagram-v2
 ## 5. Implementation Roadmap
 
 ### Phase 1: Maven Module & Database Schema
-- [ ] Tạo module `core/review-service` (`pom.xml`, package `com.cinemeow.review_service`) và đăng ký vào `core/pom.xml`, `core/core-app/pom.xml`.
-- [ ] Bổ sung path prefix `/review` vào `CoreWebMvcConfig.java` và route `/api/v1/review/**` vào `GatewayRoutesConfig.java`.
-- [ ] Viết Flyway migration `V6__create_reviews_table.sql` trong `core/core-app`.
-- [ ] Bổ sung các mã lỗi review (`REVIEW_NOT_EXISTED`, `REVIEW_ALREADY_EXISTS`, `REVIEW_UNAUTHORIZED`) vào `core/common/ErrorCode.java`.
+- [x] Tạo module `core/review-service` (`pom.xml`, package `com.cinemeow.review_service`) và đăng ký vào `core/pom.xml`, `core/core-app/pom.xml`.
+- [x] Bổ sung path prefix `/review` vào `CoreWebMvcConfig.java` và route `/api/v1/review/**` vào `GatewayRoutesConfig.java`.
+- [x] Viết Flyway migration `V6__create_reviews_table.sql` trong `core/core-app`.
+- [x] Bổ sung các mã lỗi review (`REVIEW_NOT_EXISTED`, `REVIEW_ALREADY_EXISTS`, `REVIEW_UNAUTHORIZED`, `REVIEW_INVALID_STATUS`) vào `core/common/ErrorCode.java`.
 
 ### Phase 2: Backend Core Logic & Moderation
-- [ ] Xây dựng Entities (`Review`, `ReviewLike`, `MovieRatingSummary`), Repositories (kèm `JpaSpecificationExecutor` cho Admin search/filter), MapStruct Mappers.
-- [ ] Implement `ReviewServiceImpl` (CRUD, Toggle Like, Tính lại `MovieRatingSummary`, Keyword Profanity Filter, Redis Cache).
-- [ ] Tích hợp kiểm tra `verifiedTicket` từ `booking-service` (qua Feign hoặc RestClient).
-- [ ] Xây dựng `ReviewController` và `AdminReviewController` kèm validation & Swagger annotations.
+- [x] Xây dựng Entities (`Review`, `ReviewLike`, `MovieRatingSummary`), Repositories (kèm `JpaSpecificationExecutor` cho Admin search/filter), MapStruct Mappers.
+- [x] Implement `ReviewServiceImpl` (CRUD, Toggle Like, Tính lại `MovieRatingSummary`, `ProfanityFilter`, Redis Cache).
+- [x] Tích hợp kiểm tra `verifiedTicket` từ `booking-service` (`GET /bookings/internal/has-watched` qua `RestClient` với timeout 1.5s & fallback an toàn).
+- [x] Xây dựng `ReviewController` và `AdminReviewController` kèm validation & Swagger annotations.
 
 ### Phase 3: Unit & Integration Testing
-- [ ] Viết Unit Tests cho `ReviewServiceImpl`: chặn duplicate review, tính toán chính xác `averageRating` khi duyệt/ẩn/xóa, toggle like idempotent.
+- [x] Viết Unit Tests (`ReviewServiceImplTest`) cho: chặn duplicate review, tính toán chính xác `averageRating` khi duyệt/ẩn/xóa, kiểm duyệt trạng thái, toggle like idempotent, kiểm tra từ khóa nhạy cảm.
 
 ### Phase 4: Frontend Integration (`client-frontend` & `admin-frontend`)
-- [ ] Tạo `frontend/client-frontend/src/services/reviewService.js` (RTK Query) thay thế dần mock data ở `ReviewPage.jsx`, `MovieReviewPage.jsx`, `ReviewList.jsx`, `WriteReviewModal.jsx`.
-- [ ] Tạo `frontend/admin-frontend/src/services/reviewService.js` và màn hình `ReviewManagementPage` (bảng lọc review chờ duyệt, nút Duyệt / Từ chối / Ẩn, modal xem chi tiết & ghi chú kiểm duyệt).
+- [x] Tạo `frontend/client-frontend/src/services/reviewService.js` (RTK Query) và tích hợp API vào `ReviewPage.jsx`, `MovieReviewPage.jsx`, `ReviewList.jsx`, `ReviewItem.jsx`, `ReviewCard.jsx`, `ReviewHeroSpotlight.jsx`, `WriteReviewModal.jsx`.
+- [x] Tạo `frontend/admin-frontend/src/services/reviewService.js` và màn hình `ReviewManagementPage.jsx` (KPI `StatCard`, bộ lọc trạng thái/verified, nút Duyệt / Từ chối / Ẩn / Khôi phục / Xóa, modal chi tiết & ghi chú kiểm duyệt).
+- [x] Cập nhật danh sách API Review & Moderation vào `docs/CineMeow_API_Collection.json`.
 
 ---
 
