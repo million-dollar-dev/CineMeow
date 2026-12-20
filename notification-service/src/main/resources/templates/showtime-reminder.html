@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/email-layout :: emailHead(${subject != null ? subject : 'Nhắc lịch chiếu phim - CineMeow'})}"></head>
+<body style="margin:0; padding:0; background-color:#010101; color:#f4f4f5;">
+<div th:replace="~{fragments/email-layout :: preheader(${'Suất chiếu ' + (movieTitle ?: '') + ' sắp bắt đầu'})}"></div>
+
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#010101;">
+    <tr>
+        <td align="center" style="padding:24px 12px;">
+            <table class="email-container" role="presentation" cellspacing="0" cellpadding="0" border="0" width="680"
+                   style="max-width:680px; width:100%; background-color:#07070b; border:1px solid #27272a; border-radius:20px; overflow:hidden;">
+
+                <tr th:replace="~{fragments/email-layout :: emailHeader}"></tr>
+
+                <tr th:replace="~{fragments/email-layout :: emailHeading('Suất chiếu sắp bắt đầu (còn 60 phút)', ${!#strings.isEmpty(bookingCode) ? 'Mã vé #' + bookingCode : ''})}"></tr>
+
+                <tr>
+                    <td class="mobile-pad" style="padding:10px 24px 20px;">
+                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%"
+                               style="background-color:#16161a; border:1px solid #27272a; border-radius:14px;">
+                            <tr>
+                                <td style="padding:16px;">
+                                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                        <tr>
+                                            <td class="stack-col" valign="middle" style="padding-right:12px;">
+                                                <div style="font-size:15px; font-weight:700; color:#ffffff; margin-bottom:6px;"
+                                                     th:text="${movieTitle ?: 'Tên phim'}">Tên phim</div>
+                                                <div style="font-size:13px; color:#a1a1aa; line-height:1.6;">
+                                                    <strong style="color:#fbbf24;" th:text="${startTimeFormatted ?: (startTime ?: '')}">19:30</strong><br />
+                                                    <span th:text="${cinemaName ?: 'CineMeow'}">CineMeow</span>
+                                                    &nbsp;&bull;&nbsp;
+                                                    <span th:text="${roomName ?: 'Phòng chiếu'}">Phòng chiếu</span><br />
+                                                    Ghế: <strong style="color:#a78bfa;" th:text="${seats ?: '-'}">H1, H2</strong>
+                                                </div>
+                                            </td>
+                                            <td th:if="${!#strings.isEmpty(qrCodeUrl)}" class="stack-col" width="116" align="right" valign="middle">
+                                                <table role="presentation" cellspacing="0" cellpadding="0" border="0"
+                                                       style="background-color:#ffffff; border-radius:10px;">
+                                                    <tr>
+                                                        <td style="padding:6px;">
+                                                            <img th:src="${qrCodeUrl}" alt="QR Code" width="96" height="96"
+                                                                 style="display:block; width:96px; height:96px;" />
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <tr th:replace="~{fragments/email-layout :: ctaButton('Mở vé của tôi', ${myTicketsUrl ?: 'https://cinemeow.vn/my-tickets'})}"></tr>
+
+                <tr th:replace="~{fragments/email-layout :: emailFooter}"></tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

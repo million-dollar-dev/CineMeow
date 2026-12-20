@@ -43,6 +43,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000020  | Autonomous Transaction Service (Financial Ledger & Audit)     | `transaction-service`, `payment`, `booking`, `api-gateway`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Autonomous-Transaction-Service) |
 | CM-000021  | Autonomous Analytics Service (Event-Driven BI & Dashboard)    | `analytics-service`, `booking`, `payment`, `transaction`, `showtime`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Autonomous-Analytics-Service) |
 | CM-000022  | Dynamic App Settings & Event-Driven Hot Reload (`core/setting`) | `core/setting`, `core-app`, `api-gateway`, `booking`, `payment`, `notification`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Dynamic-App-Settings-Hot-Reload) |
+| CM-000023  | Email Template System Refactoring & Shared Layout Fragments   | `notification-service`, `booking-service`, `auth-service`     | 🟢 Live        | [Feature Specification](Feature-Email-Template-System-Refactoring) |
 
 ### 2.2 Frontend
 
