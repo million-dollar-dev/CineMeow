@@ -17,6 +17,7 @@ import com.cinemeow.auth_service.mapper.UserMapper;
 import com.cinemeow.auth_service.repository.ActiveTokenRepository;
 import com.cinemeow.auth_service.repository.RoleRepository;
 import com.cinemeow.auth_service.repository.UserRepository;
+import com.cinemeow.auth_service.service.TxService;
 import com.cinemeow.auth_service.service.UserService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,7 @@ public class UserServiceImpl implements UserService {
     ActiveTokenRepository activeTokenRepository;
     PasswordEncoder passwordEncoder;
     ProfileClient profileClient;
+    TxService txService;
     @NonFinal
     @Value("${app.verify-url}")
     String verifyUrl;
@@ -64,9 +66,10 @@ public class UserServiceImpl implements UserService {
                 .build();
 
         try {
-            userRepository.save(user);
-
-            activeTokenRepository.save(activeToken);
+            txService.run(() -> {
+                userRepository.save(user);
+                activeTokenRepository.save(activeToken);
+            });
 
             UserProfileRequest profileRequest = UserProfileRequest.builder()
                     .userId(user.getId())

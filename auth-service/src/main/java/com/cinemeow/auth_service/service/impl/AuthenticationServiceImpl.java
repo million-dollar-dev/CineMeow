@@ -17,6 +17,7 @@ import com.cinemeow.auth_service.repository.RefreshTokenRepository;
 import com.cinemeow.auth_service.repository.UserRepository;
 import com.cinemeow.auth_service.service.AuthenticationService;
 import com.cinemeow.auth_service.service.JwtService;
+import com.cinemeow.auth_service.service.TxService;
 import com.nimbusds.jwt.SignedJWT;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
@@ -50,6 +51,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     PasswordEncoder passwordEncoder;
 
     HttpServletRequest httpServletRequest;
+
+    TxService txService;
 
     @NonFinal
     @Value("${jwt.refresh-token-validity}")
@@ -88,7 +91,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public void logout(LogoutRequest request) {
-        refreshTokenRepository.deleteByToken(request.getToken());
+        txService.run(() -> refreshTokenRepository.deleteByToken(request.getToken()));
     }
 
     public AuthenticationResponse refreshToken(RefreshRequest request) {
@@ -132,40 +135,42 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public AuthenticationResponse verifyAccount(String token) {
-        ActiveToken activeToken = activeTokenRepository.findByToken(token)
-                .orElseThrow(() -> new AppException(ErrorCode.TOKEN_NOT_FOUND));
-        GuardUtils.checkConditionAndRaise(
-                activeToken.getUsed() || activeToken.getExpiryDate().isBefore(LocalDateTime.now()),
-                ErrorCode.ACTIVE_CODE_INVALID
-        );
-
-        User user = activeToken.getUser();
-        user.setActive(true);
-        userRepository.save(user);
-
-        activeToken.setUsed(true);
-        activeTokenRepository.save(activeToken);
-
-        String accessToken = jwtService.generateAccessToken(user);
-        String refreshToken = jwtService.generateRefreshToken(user);
-
         String deviceInfo = httpServletRequest.getHeader("User-Agent");
 
-        RefreshToken entity = RefreshToken.builder()
-                .user(user)
-                .token(refreshToken)
-                .expiryDate(Instant.now().plus(REFRESH_TOKEN_VALIDITY, ChronoUnit.SECONDS))
-                .revoked(false)
-                .deviceInfo(deviceInfo)
-                .build();
+        return txService.execute(() -> {
+            ActiveToken activeToken = activeTokenRepository.findByToken(token)
+                    .orElseThrow(() -> new AppException(ErrorCode.TOKEN_NOT_FOUND));
+            GuardUtils.checkConditionAndRaise(
+                    activeToken.getUsed() || activeToken.getExpiryDate().isBefore(LocalDateTime.now()),
+                    ErrorCode.ACTIVE_CODE_INVALID
+            );
 
-        refreshTokenRepository.save(entity);
+            User user = activeToken.getUser();
+            user.setActive(true);
+            userRepository.save(user);
 
-        return AuthenticationResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .authenticated(true)
-                .build();
+            activeToken.setUsed(true);
+            activeTokenRepository.save(activeToken);
+
+            String accessToken = jwtService.generateAccessToken(user);
+            String refreshToken = jwtService.generateRefreshToken(user);
+
+            RefreshToken entity = RefreshToken.builder()
+                    .user(user)
+                    .token(refreshToken)
+                    .expiryDate(Instant.now().plus(REFRESH_TOKEN_VALIDITY, ChronoUnit.SECONDS))
+                    .revoked(false)
+                    .deviceInfo(deviceInfo)
+                    .build();
+
+            refreshTokenRepository.save(entity);
+
+            return AuthenticationResponse.builder()
+                    .accessToken(accessToken)
+                    .refreshToken(refreshToken)
+                    .authenticated(true)
+                    .build();
+        });
     }
 
     private String extractUsername(SignedJWT signedJWT) {
