@@ -25,6 +25,7 @@ import com.cinemeow.booking_service.repository.BookingRepository;
 import com.cinemeow.booking_service.repository.specification.BookingSpecificationBuilder;
 import com.cinemeow.booking_service.service.BookingService;
 import com.cinemeow.booking_service.service.QrService;
+import com.cinemeow.booking_service.service.TxService;
 import com.cinemeow.booking_service.validator.CoupleSeatValidator;
 import com.cinemeow.booking_service.validator.SeatGapValidator;
 import com.cinemeow.booking_service.validator.SeatPosition;
@@ -68,6 +69,8 @@ public class BookingServiceImpl implements BookingService {
     QrService qrService;
 
     KafkaTemplate<String, Object> kafkaTemplate;
+
+    TxService txService;
 
     @Override
     public List<ShowtimeSeatResponse> getShowtimeSeats(String showtimeId) {
@@ -127,73 +130,73 @@ public class BookingServiceImpl implements BookingService {
 
         coupleSeatValidator.validateCoupleSeats(request.getSeatIds(), physicalSeatMap);
 
-        LocalDateTime expireThreshold = LocalDateTime.now().minusMinutes(10);
-        List<BookedSeat> activeBookedSeats = bookedSeatRepository.findActiveBookedSeatsByShowtime(request.getShowtimeId(), expireThreshold);
-        Map<Long, SeatStatus> occupiedSeatMap = new HashMap<>();
-        for (BookedSeat bs : activeBookedSeats) {
-            SeatStatus status = (bs.getBooking().getStatus() == BookingStatus.PAID)
-                    ? SeatStatus.BOOKED
-                    : SeatStatus.LOCKED;
-            occupiedSeatMap.put(bs.getSeatId(), status);
-        }
+        return txService.execute(() -> {
+            LocalDateTime expireThreshold = LocalDateTime.now().minusMinutes(10);
+            List<BookedSeat> activeBookedSeats = bookedSeatRepository.findActiveBookedSeatsByShowtime(request.getShowtimeId(), expireThreshold);
+            Map<Long, SeatStatus> occupiedSeatMap = new HashMap<>();
+            for (BookedSeat bs : activeBookedSeats) {
+                SeatStatus status = (bs.getBooking().getStatus() == BookingStatus.PAID)
+                        ? SeatStatus.BOOKED
+                        : SeatStatus.LOCKED;
+                occupiedSeatMap.put(bs.getSeatId(), status);
+            }
 
-        for (Long seatId : request.getSeatIds()) {
-            GuardUtils.checkConditionAndRaise(
-                    occupiedSeatMap.containsKey(seatId),
-                    ErrorCode.INVALID_SEAT,
-                    () -> "Seat " + seatId + " is already reserved or booked"
-            );
-        }
+            for (Long seatId : request.getSeatIds()) {
+                GuardUtils.checkConditionAndRaise(
+                        occupiedSeatMap.containsKey(seatId),
+                        ErrorCode.INVALID_SEAT,
+                        () -> "Seat " + seatId + " is already reserved or booked"
+                );
+            }
 
-        List<SeatPosition> roomPositions = roomSeats.stream()
-                .map(s -> SeatPosition.builder()
-                        .seatId(s.getId())
-                        .label(s.getLabel())
-                        .rowIndex(s.getRowIndex())
-                        .colIndex(s.getColIndex())
-                        .type(s.getType())
-                        .status(occupiedSeatMap.getOrDefault(s.getId(), SeatStatus.AVAILABLE))
-                        .build())
-                .toList();
+            List<SeatPosition> roomPositions = roomSeats.stream()
+                    .map(s -> SeatPosition.builder()
+                            .seatId(s.getId())
+                            .label(s.getLabel())
+                            .rowIndex(s.getRowIndex())
+                            .colIndex(s.getColIndex())
+                            .type(s.getType())
+                            .status(occupiedSeatMap.getOrDefault(s.getId(), SeatStatus.AVAILABLE))
+                            .build())
+                    .toList();
 
-        seatGapValidator.validate(roomPositions, new HashSet<>(request.getSeatIds()));
+            seatGapValidator.validate(roomPositions, new HashSet<>(request.getSeatIds()));
 
-        Booking booking = bookingMapper.toBooking(request);
-        booking.setStatus(BookingStatus.PENDING_PAYMENT);
+            Booking booking = bookingMapper.toBooking(request);
+            booking.setStatus(BookingStatus.PENDING_PAYMENT);
 
-        for (Long seatId : request.getSeatIds()) {
-            SeatResponse seat = physicalSeatMap.get(seatId);
-            BookedSeat bookedSeat = BookedSeat.builder()
-                    .booking(booking)
-                    .seatId(seat.getId())
-                    .seatLabel(seat.getLabel())
-                    .seatType(seat.getType())
-                    .build();
-
-            booking.getSeats().add(bookedSeat);
-        }
-
-        List<FnbOrderRequest> fnbItems = request.getFnbItems();
-        if (fnbItems != null) {
-            fnbItems.forEach(item -> {
-                BookedFnbItem bookedFnbItem = BookedFnbItem.builder()
+            for (Long seatId : request.getSeatIds()) {
+                SeatResponse seat = physicalSeatMap.get(seatId);
+                BookedSeat bookedSeat = BookedSeat.builder()
                         .booking(booking)
-                        .fnbItemId(item.getFnbItemId())
-                        .fnbName(item.getName())
-                        .quantity(item.getQuantity())
-                        .unitPrice(item.getUnitPrice())
-                        .totalPrice(item.getUnitPrice()
-                                .multiply(BigDecimal.valueOf(item.getQuantity())))
+                        .seatId(seat.getId())
+                        .seatLabel(seat.getLabel())
+                        .seatType(seat.getType())
                         .build();
-                booking.getFnbItems().add(bookedFnbItem);
-            });
-        }
 
-        bookingRepository.save(booking);
+                booking.getSeats().add(bookedSeat);
+            }
 
-        BookingResponse response = bookingMapper.toBookingResponse(booking);
+            List<FnbOrderRequest> fnbItems = request.getFnbItems();
+            if (fnbItems != null) {
+                fnbItems.forEach(item -> {
+                    BookedFnbItem bookedFnbItem = BookedFnbItem.builder()
+                            .booking(booking)
+                            .fnbItemId(item.getFnbItemId())
+                            .fnbName(item.getName())
+                            .quantity(item.getQuantity())
+                            .unitPrice(item.getUnitPrice())
+                            .totalPrice(item.getUnitPrice()
+                                    .multiply(BigDecimal.valueOf(item.getQuantity())))
+                            .build();
+                    booking.getFnbItems().add(bookedFnbItem);
+                });
+            }
 
-        return response;
+            bookingRepository.save(booking);
+
+            return bookingMapper.toBookingResponse(booking);
+        });
     }
 
     @Override
@@ -278,25 +281,32 @@ public class BookingServiceImpl implements BookingService {
         bookingRepository.save(booking);
     }
 
-    @Transactional
     @Override
     public void confirmBooking(String bookingId) {
-        var booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_EXISTED));
+        // 1. Cập nhật PAID + Sinh QR trong DB transaction ngắn gọn, tránh giữ DB connection khi gọi Feign/Kafka
+        record ConfirmedSnapshot(Booking booking, List<String> seatLabels) {}
 
-        // 1. Cập nhật PAID + Sinh QR đồng bộ nhẹ ngay trong transaction
-        booking.setStatus(BookingStatus.PAID);
-        String qrToken = qrService.generateQRCode(booking.getId());
-        String qrCodeUrl = qrService.generateQrImage(qrToken);
-        booking.setQrToken(qrToken);
-        booking.setQrCodeUrl(qrCodeUrl);
-        bookingRepository.save(booking);
+        ConfirmedSnapshot snapshot = txService.execute(() -> {
+            var booking = bookingRepository.findById(bookingId)
+                    .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_EXISTED));
 
-        // 2. Lấy thông tin suất chiếu và đóng gói Domain Event
+            booking.setStatus(BookingStatus.PAID);
+            String qrToken = qrService.generateQRCode(booking.getId());
+            String qrCodeUrl = qrService.generateQrImage(qrToken);
+            booking.setQrToken(qrToken);
+            booking.setQrCodeUrl(qrCodeUrl);
+            bookingRepository.save(booking);
+
+            List<String> seatLabels = booking.getSeats().stream()
+                    .map(BookedSeat::getSeatLabel)
+                    .toList();
+            return new ConfirmedSnapshot(booking, seatLabels);
+        });
+
+        Booking booking = snapshot.booking();
+
+        // 2. Lấy thông tin suất chiếu và đóng gói Domain Event ngoài transaction DB
         ShowtimeResponse showtime = showtimeClient.getById(booking.getShowtimeId()).getData();
-        List<String> seatLabels = booking.getSeats().stream()
-                .map(BookedSeat::getSeatLabel)
-                .toList();
 
         BookingConfirmedEvent event = BookingConfirmedEvent.builder()
                 .eventId(UUID.randomUUID().toString())
@@ -308,9 +318,9 @@ public class BookingServiceImpl implements BookingService {
                 .roomName(showtime.getRoomName())
                 .posterPath(showtime.getPosterPath())
                 .startTime(showtime.getStartTime())
-                .seatLabels(seatLabels)
+                .seatLabels(snapshot.seatLabels())
                 .finalPrice(booking.getFinalPrice() != null ? booking.getFinalPrice().doubleValue() : 0.0)
-                .qrCodeUrl(qrCodeUrl)
+                .qrCodeUrl(booking.getQrCodeUrl())
                 .occurredAt(LocalDateTime.now())
                 .build();
 
