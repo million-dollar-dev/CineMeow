@@ -11,6 +11,7 @@ import com.cinemeow.auth_service.entity.RefreshToken;
 import com.cinemeow.auth_service.entity.User;
 import com.cinemeow.auth_service.exception.AppException;
 import com.cinemeow.auth_service.exception.ErrorCode;
+import com.cinemeow.auth_service.util.GuardUtils;
 import com.cinemeow.auth_service.repository.ActiveTokenRepository;
 import com.cinemeow.auth_service.repository.RefreshTokenRepository;
 import com.cinemeow.auth_service.repository.UserRepository;
@@ -58,10 +59,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         var user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        if (!user.isActive() ||
-                !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
-        }
+        GuardUtils.checkConditionAndRaise(
+                !user.isActive() || !passwordEncoder.matches(request.getPassword(), user.getPassword()),
+                ErrorCode.UNAUTHENTICATED
+        );
 
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
@@ -133,10 +134,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     public AuthenticationResponse verifyAccount(String token) {
         ActiveToken activeToken = activeTokenRepository.findByToken(token)
                 .orElseThrow(() -> new AppException(ErrorCode.TOKEN_NOT_FOUND));
-        if (activeToken.getUsed()
-                || activeToken.getExpiryDate().isBefore(LocalDateTime.now())) {
-            throw new AppException(ErrorCode.ACTIVE_CODE_INVALID);
-        }
+        GuardUtils.checkConditionAndRaise(
+                activeToken.getUsed() || activeToken.getExpiryDate().isBefore(LocalDateTime.now()),
+                ErrorCode.ACTIVE_CODE_INVALID
+        );
 
         User user = activeToken.getUser();
         user.setActive(true);
