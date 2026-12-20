@@ -2,8 +2,8 @@ package com.cinemeow.booking_service.validator;
 
 import com.cinemeow.booking_service.dto.response.SeatResponse;
 import com.cinemeow.booking_service.enums.SeatType;
-import com.cinemeow.booking_service.exception.AppException;
 import com.cinemeow.booking_service.exception.ErrorCode;
+import com.cinemeow.booking_service.util.GuardUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
@@ -36,23 +36,23 @@ public class CoupleSeatValidator {
 
             if (seat.getType() == SeatType.COUPLE) {
                 Long pairSeatId = seat.getPairSeatId();
-                if (pairSeatId == null) {
-                    throw new AppException(
-                            ErrorCode.INVALID_SEAT,
-                            "Sweetbox seat " + seat.getLabel() + " is misconfigured (missing pair reference)"
-                    );
-                }
+                GuardUtils.checkConditionAndRaise(
+                        pairSeatId == null,
+                        ErrorCode.INVALID_SEAT,
+                        () -> "Sweetbox seat " + seat.getLabel() + " is misconfigured (missing pair reference)"
+                );
 
-                if (!selectedSeatSet.contains(pairSeatId)) {
-                    SeatResponse pairSeat = physicalSeatMap.get(pairSeatId);
-                    String pairLabel = (pairSeat != null && pairSeat.getLabel() != null)
-                            ? pairSeat.getLabel()
-                            : String.valueOf(pairSeatId);
-                    throw new AppException(
-                            ErrorCode.SEAT_COUPLE_PAIR_INCOMPLETE,
-                            "Ghế đôi " + seat.getLabel() + " bắt buộc phải đặt cùng ghế " + pairLabel
-                    );
-                }
+                GuardUtils.checkConditionAndRaise(
+                        !selectedSeatSet.contains(pairSeatId),
+                        ErrorCode.SEAT_COUPLE_PAIR_INCOMPLETE,
+                        () -> {
+                            SeatResponse pairSeat = physicalSeatMap.get(pairSeatId);
+                            String pairLabel = (pairSeat != null && pairSeat.getLabel() != null)
+                                    ? pairSeat.getLabel()
+                                    : String.valueOf(pairSeatId);
+                            return "Ghế đôi " + seat.getLabel() + " bắt buộc phải đặt cùng ghế " + pairLabel;
+                        }
+                );
             }
         }
     }

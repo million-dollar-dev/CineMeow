@@ -10,6 +10,7 @@ import com.cinemeow.showtime_service.entity.Showtime;
 import com.cinemeow.showtime_service.enums.ShowtimeStatus;
 import com.cinemeow.common.exception.AppException;
 import com.cinemeow.common.exception.ErrorCode;
+import com.cinemeow.common.util.GuardUtils;
 import com.cinemeow.showtime_service.mapper.ShowtimeMapper;
 import com.cinemeow.showtime_service.repository.ShowtimeRepository;
 import com.cinemeow.showtime_service.repository.specification.ShowtimeSpecificationBuilder;
@@ -72,16 +73,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
         LocalDateTime effectiveEndTime = request.getEndTime().plusMinutes(bufferMinutes);
 
         // Layer 1: Application-level check
-        Optional<Showtime> conflict = showtimeRepository.findConflictingShowtime(
-                request.getRoomId(),
-                request.getStartTime(),
-                effectiveEndTime,
-                ShowtimeStatus.CANCELLED.name(),
-                null
-        );
-        if (conflict.isPresent()) {
-            throw new AppException(ErrorCode.SHOWTIME_OVERLAPPED);
-        }
+        ensureNoOverlap(request.getRoomId(), request.getStartTime(), effectiveEndTime, null);
 
         var showtime = showtimeMapper.toShowtime(request);
         showtime.setTransitionBufferMinutes(bufferMinutes);
@@ -131,16 +123,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
         LocalDateTime effectiveEndTime = request.getEndTime().plusMinutes(bufferMinutes);
 
         // Layer 1: Application-level check (excluding current showtime id)
-        Optional<Showtime> conflict = showtimeRepository.findConflictingShowtime(
-                request.getRoomId(),
-                request.getStartTime(),
-                effectiveEndTime,
-                ShowtimeStatus.CANCELLED.name(),
-                id
-        );
-        if (conflict.isPresent()) {
-            throw new AppException(ErrorCode.SHOWTIME_OVERLAPPED);
-        }
+        ensureNoOverlap(request.getRoomId(), request.getStartTime(), effectiveEndTime, id);
 
         showtimeMapper.update(showtime, request);
         showtime.setTransitionBufferMinutes(bufferMinutes);
@@ -202,6 +185,22 @@ public class ShowtimeServiceImpl implements ShowtimeService {
         return showtimePage.stream()
                 .map(this::buildFullShowtimeResponse)
                 .toList();
+    }
+
+    private void ensureNoOverlap(
+            String roomId,
+            LocalDateTime startTime,
+            LocalDateTime effectiveEndTime,
+            String excludeShowtimeId
+    ) {
+        Optional<Showtime> conflict = showtimeRepository.findConflictingShowtime(
+                roomId,
+                startTime,
+                effectiveEndTime,
+                ShowtimeStatus.CANCELLED.name(),
+                excludeShowtimeId
+        );
+        GuardUtils.checkConditionAndRaise(conflict.isPresent(), ErrorCode.SHOWTIME_OVERLAPPED);
     }
 
     private ShowtimeResponse buildFullShowtimeResponse(Showtime showtime) {

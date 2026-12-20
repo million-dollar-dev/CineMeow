@@ -14,6 +14,7 @@ import com.cinemeow.payment_service.exception.ErrorCode;
 import com.cinemeow.payment_service.service.CryptoService;
 import com.cinemeow.payment_service.service.PaymentService;
 import com.cinemeow.payment_service.util.DateUtil;
+import com.cinemeow.payment_service.util.GuardUtils;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -102,12 +103,12 @@ public class VNPayService implements PaymentService {
 
     @Override
     public PaymentCallbackResponse handleCallback(Map<String, String> params) {
-        if (!verifyIpn(params)) {
-            throw new AppException(ErrorCode.VNPAY_SIGNING_FAILED);
-        }
+        GuardUtils.checkConditionAndRaise(!verifyIpn(params), ErrorCode.VNPAY_SIGNING_FAILED);
 
-        String txnRef = params.get(VNPayParams.TXN_REF);
-        if (txnRef == null) throw new AppException(ErrorCode.INVALID_PAYMENT_REQUEST);
+        String txnRef = GuardUtils.requireNonNull(
+                params.get(VNPayParams.TXN_REF),
+                ErrorCode.INVALID_PAYMENT_REQUEST
+        );
 
         String responseCode = params.get("vnp_ResponseCode");
 

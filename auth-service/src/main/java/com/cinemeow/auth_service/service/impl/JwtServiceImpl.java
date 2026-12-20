@@ -3,6 +3,7 @@ package com.cinemeow.auth_service.service.impl;
 import com.cinemeow.auth_service.entity.User;
 import com.cinemeow.auth_service.exception.AppException;
 import com.cinemeow.auth_service.exception.ErrorCode;
+import com.cinemeow.auth_service.util.GuardUtils;
 import com.cinemeow.auth_service.service.JwtService;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -86,19 +87,13 @@ public class JwtServiceImpl implements JwtService {
             JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes());
             SignedJWT signedJWT = SignedJWT.parse(token);
 
-            if (!signedJWT.verify(verifier)) {
-                throw new AppException(ErrorCode.UNAUTHENTICATED);
-            }
+            GuardUtils.checkConditionAndRaise(!signedJWT.verify(verifier), ErrorCode.UNAUTHENTICATED);
 
             Date expiry = signedJWT.getJWTClaimsSet().getExpirationTime();
-            if (expiry.before(new Date())) {
-                throw new AppException(ErrorCode.UNAUTHENTICATED);
-            }
+            GuardUtils.checkConditionAndRaise(expiry.before(new Date()), ErrorCode.UNAUTHENTICATED);
 
             String type = signedJWT.getJWTClaimsSet().getStringClaim("type");
-            if (!expectedType.equals(type)) {
-                throw new AppException(ErrorCode.INVALID_JWT);
-            }
+            GuardUtils.checkConditionAndRaise(!expectedType.equals(type), ErrorCode.INVALID_JWT);
 
             return signedJWT;
         } catch (Exception e) {

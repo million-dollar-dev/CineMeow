@@ -2,6 +2,7 @@ package com.cinemeow.review_service.service.impl;
 
 import com.cinemeow.common.exception.AppException;
 import com.cinemeow.common.exception.ErrorCode;
+import com.cinemeow.common.util.GuardUtils;
 import com.cinemeow.movie_service.entity.Genre;
 import com.cinemeow.movie_service.entity.Movie;
 import com.cinemeow.movie_service.enums.Status;
@@ -69,18 +70,17 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public ReviewResponse createReview(CreateReviewRequest request) {
-        if (request.getUserId() == null || request.getUserId().isBlank()) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
-        }
+        String userId = GuardUtils.requireNotBlank(request.getUserId(), ErrorCode.UNAUTHENTICATED);
 
         Movie movie = movieRepository.findById(request.getMovieId())
                 .orElseThrow(() -> new AppException(ErrorCode.MOVIE_NOT_FOUND));
 
-        if (reviewRepository.existsByUserIdAndMovieId(request.getUserId(), request.getMovieId())) {
-            throw new AppException(ErrorCode.REVIEW_ALREADY_EXISTS);
-        }
+        GuardUtils.checkConditionAndRaise(
+                reviewRepository.existsByUserIdAndMovieId(userId, request.getMovieId()),
+                ErrorCode.REVIEW_ALREADY_EXISTS
+        );
 
-        boolean verifiedTicket = bookingVerificationClient.hasWatchedMovie(request.getUserId(), request.getMovieId());
+        boolean verifiedTicket = bookingVerificationClient.hasWatchedMovie(userId, request.getMovieId());
         List<String> flaggedKeywords = profanityFilter.findFlaggedKeywords(request.getTitle(), request.getContent());
 
         boolean clean = flaggedKeywords.isEmpty();
@@ -89,7 +89,7 @@ public class ReviewServiceImpl implements ReviewService {
 
         Review review = Review.builder()
                 .movieId(request.getMovieId())
-                .userId(request.getUserId().trim())
+                .userId(userId)
                 .reviewerName(request.getReviewerName().trim())
                 .reviewerAvatar(trimToNull(request.getReviewerAvatar()))
                 .rating(normalizeRating(request.getRating()))
@@ -118,9 +118,10 @@ public class ReviewServiceImpl implements ReviewService {
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new AppException(ErrorCode.REVIEW_NOT_EXISTED));
 
-        if (!review.getUserId().equals(effectiveUserId)) {
-            throw new AppException(ErrorCode.REVIEW_UNAUTHORIZED);
-        }
+        GuardUtils.checkConditionAndRaise(
+                !review.getUserId().equals(effectiveUserId),
+                ErrorCode.REVIEW_UNAUTHORIZED
+        );
 
         boolean wasApproved = review.getStatus() == ReviewStatus.APPROVED;
         List<String> flaggedKeywords = profanityFilter.findFlaggedKeywords(request.getTitle(), request.getContent());
@@ -149,15 +150,14 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public void deleteReview(String reviewId, String currentUserId) {
-        if (currentUserId == null || currentUserId.isBlank()) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
-        }
+        String userId = GuardUtils.requireNotBlank(currentUserId, ErrorCode.UNAUTHENTICATED);
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new AppException(ErrorCode.REVIEW_NOT_EXISTED));
 
-        if (!review.getUserId().equals(currentUserId)) {
-            throw new AppException(ErrorCode.REVIEW_UNAUTHORIZED);
-        }
+        GuardUtils.checkConditionAndRaise(
+                !review.getUserId().equals(userId),
+                ErrorCode.REVIEW_UNAUTHORIZED
+        );
 
         boolean wasApproved = review.getStatus() == ReviewStatus.APPROVED;
         String movieId = review.getMovieId();
@@ -171,13 +171,11 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public ToggleLikeResponse toggleLike(String reviewId, String currentUserId) {
-        if (currentUserId == null || currentUserId.isBlank()) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
-        }
+        String userId = GuardUtils.requireNotBlank(currentUserId, ErrorCode.UNAUTHENTICATED);
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new AppException(ErrorCode.REVIEW_NOT_EXISTED));
 
-        ReviewLikeId likeId = new ReviewLikeId(reviewId, currentUserId);
+        ReviewLikeId likeId = new ReviewLikeId(reviewId, userId);
         boolean alreadyLiked = reviewLikeRepository.existsById(likeId);
 
         int updatedLikes;
@@ -473,32 +471,21 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     private ReviewStatus resolveTargetStatus(ReviewStatus currentStatus, ModerationAction action) {
-        if (action == null) {
-            throw new AppException(ErrorCode.REVIEW_INVALID_STATUS);
-        }
-        return switch (action) {
-            case APPROVE -> {
-                if (currentStatus != ReviewStatus.PENDING) {
-                    throw new AppException(ErrorCode.REVIEW_INVALID_STATUS);
-                }
-                yield ReviewStatus.APPROVED;
-            }
-            case REJECT -> {
-                if (currentStatus != ReviewStatus.PENDING) {
-                    throw new AppException(ErrorCode.REVIEW_INVALID_STATUS);
-                }
-                yield ReviewStatus.REJECTED;
+        ModerationAction validAction = GuardUtils.requireNonNull(action, ErrorCode.REVIEW_INVALID_STATUS);
+        return switch (validAction) {
+            case APPROVE, REJECT -> {
+                GuardUtils.checkConditionAndRaise(currentStatus != ReviewStatus.PENDING, ErrorCode.REVIEW_INVALID_STATUS);
+                yield validAction == ModerationAction.APPROVE ? ReviewStatus.APPROVED : ReviewStatus.REJECTED;
             }
             case HIDE -> {
-                if (currentStatus != ReviewStatus.APPROVED) {
-                    throw new AppException(ErrorCode.REVIEW_INVALID_STATUS);
-                }
+                GuardUtils.checkConditionAndRaise(currentStatus != ReviewStatus.APPROVED, ErrorCode.REVIEW_INVALID_STATUS);
                 yield ReviewStatus.HIDDEN;
             }
             case RESTORE -> {
-                if (currentStatus != ReviewStatus.HIDDEN && currentStatus != ReviewStatus.REJECTED) {
-                    throw new AppException(ErrorCode.REVIEW_INVALID_STATUS);
-                }
+                GuardUtils.checkConditionAndRaise(
+                        currentStatus != ReviewStatus.HIDDEN && currentStatus != ReviewStatus.REJECTED,
+                        ErrorCode.REVIEW_INVALID_STATUS
+                );
                 yield ReviewStatus.APPROVED;
             }
         };
@@ -618,10 +605,7 @@ public class ReviewServiceImpl implements ReviewService {
 
     private String resolveUserId(String headerUserId, String requestUserId) {
         String resolved = (headerUserId != null && !headerUserId.isBlank()) ? headerUserId : requestUserId;
-        if (resolved == null || resolved.isBlank()) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
-        }
-        return resolved.trim();
+        return GuardUtils.requireNotBlank(resolved, ErrorCode.UNAUTHENTICATED);
     }
 
     private String trimToNull(String value) {

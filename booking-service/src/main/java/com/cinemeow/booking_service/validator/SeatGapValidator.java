@@ -2,8 +2,8 @@ package com.cinemeow.booking_service.validator;
 
 import com.cinemeow.booking_service.enums.SeatStatus;
 import com.cinemeow.booking_service.enums.SeatType;
-import com.cinemeow.booking_service.exception.AppException;
 import com.cinemeow.booking_service.exception.ErrorCode;
+import com.cinemeow.booking_service.util.GuardUtils;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -82,14 +82,16 @@ public class SeatGapValidator {
      */
     public void validate(List<SeatPosition> allSeatsInRoom, Set<Long> selectedSeatIds) {
         GapValidationResult result = check(allSeatsInRoom, selectedSeatIds);
-        if (!result.isValid()) {
-            String seatLabel = result.getViolatedSeatLabel() != null
-                    ? result.getViolatedSeatLabel()
-                    : ("Row " + result.getRowIndex() + ", Col " + result.getColIndex());
-
-            throw new AppException(ErrorCode.SEAT_SINGLE_GAP_VIOLATED,
-                    "Cannot leave a single isolated empty seat (" + seatLabel + ")");
-        }
+        GuardUtils.checkConditionAndRaise(
+                !result.isValid(),
+                ErrorCode.SEAT_SINGLE_GAP_VIOLATED,
+                () -> {
+                    String seatLabel = result.getViolatedSeatLabel() != null
+                            ? result.getViolatedSeatLabel()
+                            : ("Row " + result.getRowIndex() + ", Col " + result.getColIndex());
+                    return "Cannot leave a single isolated empty seat (" + seatLabel + ")";
+                }
+        );
     }
 
     /**
