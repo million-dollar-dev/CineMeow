@@ -18,7 +18,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -42,8 +44,16 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public EmailResponse sendMail(SendMailRequest request) {
+        String resolvedSubject = templateService.resolveSubject(
+                request.getTemplateName(), request.getSubject());
+
+        Map<String, Object> templateData = request.getData() != null
+                ? new HashMap<>(request.getData())
+                : new HashMap<>();
+        templateData.putIfAbsent("subject", resolvedSubject);
+
         String htmlContent = templateService.buildEmailTemplate(
-                request.getTemplateName(), request.getData());
+                request.getTemplateName(), templateData);
 
         BrevoEmailRequest brevoRequest = BrevoEmailRequest.builder()
                 .sender(Sender.builder()
@@ -51,7 +61,7 @@ public class EmailServiceImpl implements EmailService {
                         .email(senderEmail)
                         .build())
                 .to(List.of(request.getTo()))
-                .subject(request.getSubject())
+                .subject(resolvedSubject)
                 .htmlContent(htmlContent)
                 .build();
         try {

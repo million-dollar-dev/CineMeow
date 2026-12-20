@@ -34,3 +34,14 @@ brevo:
   api-key: ${BREVO_API_KEY}
   sender-email: hoangtunqs134@gmail.com
   sender-name: Cinemeow
+
+app:
+  mail:
+    brand:
+      name: CineMeow
+      hotline: 1900 6868
+      support-email: support@cinemeow.vn
+      website-url: https://cinemeow.vn
+      website-label: cinemeow.vn
+      my-tickets-url: https://cinemeow.vn/my-tickets
+      transactions-url: https://cinemeow.vn/profile/transactions

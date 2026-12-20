@@ -1,109 +1,159 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Vé xem phim của bạn - CineMeow</title>
-    <style>
-        /* Reset cơ bản */
-        body, table, td, p, a { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 0; }
-        img { border: 0; display: block; }
-        body { background-color: #010101; color: #fffffe; }
-        a { color: #7f5af0; text-decoration: none; }
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:replace="~{fragments/email-layout :: emailHead(${subject != null ? subject : 'Vé điện tử CineMeow'})}"></head>
+<body style="margin:0; padding:0; background-color:#010101; color:#f4f4f5;">
+<div th:replace="~{fragments/email-layout :: preheader(${'Vé điện tử ' + (movieTitle ?: '') + ' - ' + (cinemaName ?: 'CineMeow')})}"></div>
 
-        /* Responsive */
-        @media only screen and (max-width: 600px) {
-            .container { width: 100% !important; }
-            .stack-column,
-            .stack-column-cell { display: block !important; width: 100% !important; }
-            .center-on-mobile { text-align: center !important; }
-        }
-    </style>
-</head>
-
-<body>
-<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+<table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color:#010101;">
     <tr>
-        <td align="center" style="padding: 40px 10px;">
-            <table class="container" width="700" cellpadding="0" cellspacing="0" border="0" style="max-width:700px; background-color:#16161a; border-radius:24px; overflow:hidden; box-shadow:0 0 10px rgba(0,0,0,0.4);">
-                <tr>
-                    <td style="padding: 30px; text-align: center;">
-                        <div style="width:64px; height:64px; background:rgba(127,90,240,0.2); color:#7f5af0; border-radius:50%; font-size:32px; line-height:64px; display:inline-block;">✓</div>
-                        <h2 style="font-size:28px; font-weight:800; color:#fffffe; margin:16px 0 8px;">Thanh toán thành công</h2>
-                        <p style="color:#94a1b2;">Cảm ơn bạn đã đặt vé! Dưới đây là thông tin vé xem phim của bạn.</p>
-                    </td>
-                </tr>
+        <td align="center" style="padding:24px 12px;">
+            <table class="email-container" role="presentation" cellspacing="0" cellpadding="0" border="0" width="680"
+                   style="max-width:680px; width:100%; background-color:#07070b; border:1px solid #27272a; border-radius:20px; overflow:hidden;">
 
-                <!-- Vé -->
+                <!-- Header -->
+                <tr th:replace="~{fragments/email-layout :: emailHeader}"></tr>
+
+                <!-- Ticket Card replicated from client-frontend TicketCard.jsx -->
                 <tr>
-                    <td style="padding: 0 20px 20px;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <td class="mobile-pad" style="padding:20px;">
+                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%"
+                               style="background-color:#121218; border:1px solid #27272a; border-radius:20px; overflow:hidden;">
                             <tr>
-                                <!-- Poster -->
-                                <td class="stack-column-cell" width="35%" align="center" style="background-color:#16161a; padding:16px;">
-                                    <img th:if="${posterPath}" th:src="${posterPath}" th:alt="${movieTitle}" width="180" height="240" style="border-radius:8px; object-fit:cover;">
-                                    <div th:if="${posterPath == null}" style="color:#94a1b2;">Poster</div>
-                                </td>
+                                <!-- Left: Ticket Body -->
+                                <td class="stack-col" valign="top" style="padding:20px;">
+                                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                        <tr>
+                                            <!-- Poster -->
+                                            <td class="stack-col ticket-poster-wrap" width="134" valign="top" style="width:134px; padding-right:16px;">
+                                                <img th:if="${!#strings.isEmpty(posterPath)}"
+                                                     th:src="${posterPath}"
+                                                     th:alt="${movieTitle ?: 'Movie Poster'}"
+                                                     width="118" height="168"
+                                                     style="display:block; width:118px; height:168px; border-radius:14px; border:1px solid #27272a; object-fit:cover; background-color:#18181b;" />
+                                                <table th:if="${#strings.isEmpty(posterPath)}" role="presentation" cellspacing="0" cellpadding="0" border="0" width="118" height="168"
+                                                       style="width:118px; height:168px; border-radius:14px; border:1px solid #27272a; background-color:#2e1065;">
+                                                    <tr>
+                                                        <td valign="top" style="padding:10px;">
+                                                            <span style="display:inline-block; font-size:10px; font-weight:700; color:#ffffff; background-color:#09090b; padding:2px 6px; border-radius:5px;">IMAX</span>
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td valign="bottom" style="padding:10px; font-size:12px; font-weight:700; line-height:1.25; color:#ffffff;"
+                                                            th:text="${movieTitle ?: 'CineMeow'}">CineMeow</td>
+                                                    </tr>
+                                                </table>
+                                            </td>
 
-                                <!-- Nội dung -->
-                                <td class="stack-column-cell" width="45%" valign="top" style="padding:24px; border-left:1px dashed #2a2a2a;">
-                                    <h3 th:text="${movieTitle}" style="color:#7f5af0; font-size:20px; margin-bottom:8px;"></h3>
-                                    <p style="color:#94a1b2; font-size:14px; margin-bottom:12px;">
-                                        <span th:text="${cinemaName}"></span> — Phòng <strong th:text="${roomName}" style="color:#fffffe;"></strong>
-                                    </p>
-                                    <table role="presentation" width="100%" cellpadding="2" cellspacing="0" border="0" style="font-size:14px;">
-                                        <tr>
-                                            <td style="color:#94a1b2;">Suất chiếu:</td>
-                                            <td th:text="${startTime}" style="font-weight:600; color:#fffffe;"></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="color:#94a1b2;">Ghế:</td>
-                                            <td th:text="${seats}" style="font-weight:600; color:#fffffe;"></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="color:#94a1b2;">Tổng tiền:</td>
-                                            <td th:text="${totalPrice}" style="font-weight:700; color:#7f5af0;"></td>
+                                            <!-- Ticket Details -->
+                                            <td class="stack-col" valign="top">
+                                                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin-bottom:8px;">
+                                                    <tr>
+                                                        <td align="left" valign="middle">
+                                                            <span style="display:inline-block; font-size:10px; font-weight:700; letter-spacing:0.8px; text-transform:uppercase; color:#a78bfa; background-color:#1e1638; border:1px solid #4c3691; padding:3px 9px; border-radius:999px;">CineMeow Ticket</span>
+                                                        </td>
+                                                        <td align="right" valign="middle"
+                                                            style="font-size:11px; font-family:monospace; color:#a1a1aa; font-weight:600;"
+                                                            th:text="'#' + ${bookingCode ?: 'BK-TICKET'}">#BK-TICKET</td>
+                                                    </tr>
+                                                </table>
+
+                                                <div style="font-size:18px; font-weight:800; line-height:1.3; color:#ffffff;"
+                                                     th:text="${movieTitle ?: 'Tên phim'}">Tên phim</div>
+
+                                                <div style="font-size:12px; color:#a1a1aa; margin-top:4px;">
+                                                    <span th:text="${cinemaName ?: 'CineMeow'}">CineMeow</span>
+                                                    &nbsp;&bull;&nbsp;
+                                                    <strong style="color:#e4e4e7; font-weight:600;" th:text="${roomName ?: 'Phòng chiếu'}">Phòng chiếu</strong>
+                                                </div>
+
+                                                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%"
+                                                       style="margin-top:12px; padding-top:10px; border-top:1px solid #27272a; font-size:12px;">
+                                                    <tr>
+                                                        <td width="58%" valign="top" style="padding:10px 8px 8px 0;">
+                                                            <div style="font-size:11px; color:#71717a;">Suất chiếu</div>
+                                                            <div style="color:#ffffff; font-weight:600; margin-top:2px;"
+                                                                 th:text="${startTimeFormatted ?: (startTime ?: 'Đang cập nhật')}">19:30</div>
+                                                        </td>
+                                                        <td width="42%" valign="top" style="padding:10px 0 8px 0;">
+                                                            <div style="font-size:11px; color:#71717a;">
+                                                                Ghế<span th:if="${seatCount != null}" th:text="' (' + ${seatCount} + ')'"></span>
+                                                            </div>
+                                                            <div style="color:#a78bfa; font-weight:700; margin-top:2px;"
+                                                                 th:text="${seats ?: '-'}">H1, H2</div>
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr th:if="${fnbDisplayItems != null and !#lists.isEmpty(fnbDisplayItems)}">
+                                                        <td colspan="2" style="padding:2px 0 10px;">
+                                                            <div style="font-size:11px; color:#71717a; margin-bottom:5px;">Bắp &amp; Nước kèm theo</div>
+                                                            <span th:each="fnbLabel : ${fnbDisplayItems}"
+                                                                  th:text="${fnbLabel}"
+                                                                  style="display:inline-block; font-size:11px; padding:2px 8px; margin:0 6px 4px 0; border-radius:6px; background-color:#27272a; border:1px solid #3f3f46; color:#d4d4e8;">Combo</span>
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <td colspan="2" style="padding-top:8px; border-top:1px solid #27272a;">
+                                                            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                                                <tr>
+                                                                    <td align="left" style="color:#a1a1aa; font-size:12px;">Tổng thanh toán:</td>
+                                                                    <td align="right" style="font-size:16px; font-weight:800; color:#a78bfa;"
+                                                                        th:text="${totalPriceFormatted ?: (totalPrice ?: '0 ₫')}">295.000 ₫</td>
+                                                                </tr>
+                                                            </table>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
                                         </tr>
                                     </table>
                                 </td>
 
-                                <!-- QR -->
-                                <td class="stack-column-cell center-on-mobile" width="20%" valign="middle" style="background-color:#242629; padding:20px; border-left:1px dashed #fffffe;">
-                                    <img th:src="${qrCodeUrl}" alt="QR Code" width="80" height="80" style="background:#fff; padding:6px; border-radius:8px;">
-                                    <p style="font-size:12px; color:#94a1b2; margin-top:6px;">Quét để vào rạp</p>
+                                <!-- Right: Perforated Stub matching TicketCard.jsx -->
+                                <td class="stack-col ticket-stub" width="215" align="center" valign="middle"
+                                    style="width:215px; padding:20px 16px; background-color:#09090b; border-left:2px dashed #3f3f46; text-align:center;">
+                                    <div style="margin-bottom:12px;">
+                                        <span style="display:inline-block; font-size:10px; font-weight:700; color:#34d399; background-color:#06392c; border:1px solid #047857; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.6px;">
+                                            &#10003; Đã Thanh Toán
+                                        </span>
+                                    </div>
+
+                                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center"
+                                           style="background-color:#ffffff; border-radius:14px; margin:0 auto;">
+                                        <tr>
+                                            <td style="padding:8px;">
+                                                <img th:if="${!#strings.isEmpty(qrCodeUrl)}"
+                                                     th:src="${qrCodeUrl}"
+                                                     alt="Mã QR Check-in"
+                                                     width="104" height="104"
+                                                     style="display:block; width:104px; height:104px;" />
+                                                <div th:if="${#strings.isEmpty(qrCodeUrl)}"
+                                                     style="width:104px; height:104px; line-height:104px; font-size:11px; font-weight:700; color:#111827; text-align:center;">
+                                                    MÃ QR VÉ
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <div style="margin-top:10px;">
+                                        <div style="font-size:11px; font-weight:700; color:#ffffff; letter-spacing:1px; text-transform:uppercase;">Mã QR Check-in</div>
+                                        <div style="font-size:11px; color:#a1a1aa; margin-top:2px;">Quét mã tại cửa phòng chiếu</div>
+                                    </div>
+
+                                    <div style="margin-top:12px; padding-top:8px; border-top:1px solid #18181b; font-size:10px; color:#71717a; letter-spacing:1.2px; text-transform:uppercase;">
+                                        CineMeow E-Pass
+                                    </div>
                                 </td>
                             </tr>
                         </table>
                     </td>
                 </tr>
 
-                <!-- Nút về trang chủ -->
-                <tr>
-                    <td align="center" style="padding: 20px;">
-                        <a th:href="@{https://cinemeow.vn}" style="background-color:#7f5af0; color:#ffffff; padding:12px 24px; border-radius:12px; font-weight:600; display:inline-block;">Đến trang chủ</a>
-                    </td>
-                </tr>
+                <!-- CTA Button -->
+                <tr th:replace="~{fragments/email-layout :: ctaButton('Xem vé của tôi', ${myTicketsUrl ?: 'https://cinemeow.vn/my-tickets'})}"></tr>
 
-                <!-- Cảm ơn & hỗ trợ -->
-                <tr>
-                    <td align="center" style="padding: 30px;">
-                        <h3 style="color:#7f5af0; margin-bottom:8px;">Cảm ơn bạn đã lựa chọn CineMeow!</h3>
-                        <p style="color:#94a1b2; font-size:14px; line-height:1.6; max-width:480px; margin:0 auto 16px;">
-                            Chúng tôi hy vọng bạn sẽ có trải nghiệm tuyệt vời khi xem phim.
-                            Nếu bạn cần hỗ trợ, đội ngũ của chúng tôi luôn sẵn sàng giúp bạn bất cứ lúc nào.
-                        </p>
-                        <table role="presentation" cellpadding="6" cellspacing="0" border="0" style="background-color:#16161a; border:1px solid #2a2a2a; border-radius:12px; margin:auto;">
-                            <tr><td style="color:#94a1b2;">☎️ Hotline: <a href="tel:19001001">1900 1001</a></td></tr>
-                            <tr><td style="color:#94a1b2;">📧 Email: <a href="mailto:support@cinemeow.vn">support@cinemeow.vn</a></td></tr>
-                            <tr><td style="color:#94a1b2;">🌐 Website: <a href="https://cinemeow.vn">cinemeow.vn</a></td></tr>
-                        </table>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td align="center" style="padding:20px; color:#94a1b2; font-size:12px;">
-                        © 2025 CineMeow. All rights reserved.
-                    </td>
-                </tr>
+                <!-- Minimal Footer -->
+                <tr th:replace="~{fragments/email-layout :: emailFooter}"></tr>
             </table>
         </td>
     </tr>

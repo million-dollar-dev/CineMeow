@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head th:fragment="emailHead(pageTitle)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title th:text="${pageTitle}">CineMeow Notification</title>
+    <style type="text/css">
+        body, table, td, p, a, span, div, h1, h2, h3 {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #010101;
+            color: #f4f4f5;
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        table, td {
+            border-collapse: collapse;
+            mso-table-lspace: 0pt;
+            mso-table-rspace: 0pt;
+        }
+        img {
+            border: 0;
+            outline: none;
+            text-decoration: none;
+            -ms-interpolation-mode: bicubic;
+        }
+        a {
+            color: #a78bfa;
+            text-decoration: none;
+        }
+        @media only screen and (max-width: 640px) {
+            .email-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                border-radius: 16px !important;
+            }
+            .stack-col {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            .ticket-stub {
+                width: 100% !important;
+                border-left: none !important;
+                border-top: 2px dashed #3f3f46 !important;
+            }
+            .ticket-poster-wrap {
+                padding-bottom: 14px !important;
+            }
+            .mobile-pad {
+                padding: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hidden inbox preview snippet -->
+<div th:fragment="preheader(text)"
+     style="display:none;font-size:1px;color:#010101;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;"
+     th:text="${text}">
+    Thông báo từ CineMeow
+</div>
+
+<!-- Synced Header matching client-frontend Header.jsx -->
+<tr th:fragment="emailHeader">
+    <td style="padding: 16px 24px; background-color: #121218; border-bottom: 1px solid #27272a;">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+            <tr>
+                <td valign="middle">
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                        <tr>
+                            <td width="38" height="38" align="center" valign="middle"
+                                style="width:38px; height:38px; background-color:#7f5af0; border-radius:14px; text-align:center; vertical-align:middle;">
+                                <svg width="20" height="20" viewBox="0 0 576 512" fill="#ffffff" xmlns="http://www.w3.org/2000/svg" style="display:block; margin:auto;">
+                                    <path d="M320 192l17.1 0c22.1 38.3 63.5 64 110.9 64c11 0 21.8-1.4 32-4v4c0 30.9-25.1 56-56 56l-24 0c-13.3 0-24 10.7-24 24s10.7 24 24 24l24 0c57.4 0 104-46.6 104-104V235.1c11.6-7.7 21.8-17.2 30.4-28.1l.4-.5c1.1-1.4 2.1-2.8 3.1-4.3c6.4-9.5 10.1-21 10.1-33.4c0-33.1-26.9-60-60-60c-16 0-30.5 6.2-41.2 16.4l-14.5 13.8c-1.7-17.6-9.1-34.5-21.9-47.4l-32-32c-10-10-25.9-11.2-37.3-2.9l-22.2 16.1c-10.2-1.8-20.8-2.8-31.7-2.8c-44.9 0-86.4 16.7-118 44.3C144.6 112 96 168.7 96 236.4V328c0 22.1-17.9 40-40 40H40c-13.3 0-24 10.7-24 24s10.7 24 24 24H56c48.6 0 88-39.4 88-88v-24.2c16.5 9.1 35.1 15 54.9 16.9L192 432c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32l0-80h96l0 80c0 17.7 14.3 32 32 32h32c17.7 0 32-14.3 32-32V252c-22.1 14-48.3 22-76.4 22c-38.4 0-73.3-15.1-99.1-39.6L320 192zm96-64a16 16 0 1 1 32 0 16 16 0 1 1 -32 0zm64-16a16 16 0 1 1 0 32 16 16 0 1 1 0-32z"/>
+                                </svg>
+                            </td>
+                            <td style="padding-left: 10px;" valign="middle">
+                                <div style="font-size:19px; font-weight:800; line-height:1.1; color:#ffffff; letter-spacing:-0.3px;">
+                                    Cine<span style="color:#7f5af0;">Meow</span>
+                                </div>
+                                <div style="font-size:9px; font-weight:600; letter-spacing:1.4px; text-transform:uppercase; color:#94a1b2; margin-top:2px;">
+                                    Cinema Ticketing
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </td>
+</tr>
+
+<!-- Concise Heading + Optional Subtitle -->
+<tr th:fragment="emailHeading(heading, subtitle)">
+    <td style="padding: 20px 24px 8px;">
+        <h2 style="margin:0; font-size:19px; font-weight:700; line-height:1.35; color:#ffffff;"
+            th:text="${heading}">Tiêu đề</h2>
+        <p th:if="${subtitle != null and !#strings.isEmpty(subtitle)}"
+           style="margin:4px 0 0; font-size:13px; line-height:1.5; color:#a1a1aa;"
+           th:text="${subtitle}">Mô tả ngắn</p>
+    </td>
+</tr>
+
+<!-- Email-Safe CTA Button -->
+<tr th:fragment="ctaButton(label, url)">
+    <td align="center" style="padding: 0 24px 22px;">
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+            <tr>
+                <td align="center" style="border-radius:10px; background-color:#7f5af0;">
+                    <a th:href="${url}"
+                       style="display:inline-block; background-color:#7f5af0; color:#ffffff; text-decoration:none; font-size:13px; font-weight:700; padding:11px 22px; border-radius:10px;"
+                       th:text="${label}">Mở ngay</a>
+                </td>
+            </tr>
+        </table>
+    </td>
+</tr>
+
+<!-- Minimal Footer -->
+<tr th:fragment="emailFooter">
+    <td align="center" style="padding: 14px 20px; background-color: #121218; border-top: 1px solid #27272a; font-size: 11px; line-height: 1.6; color: #94a1b2;">
+        <div>
+            <a th:href="'tel:' + ${#strings.replace(brandHotline ?: '1900 6868', ' ', '')}"
+               th:text="${brandHotline ?: '1900 6868'}"
+               style="color:#a78bfa; text-decoration:none;">1900 6868</a>
+            &nbsp;&bull;&nbsp;
+            <a th:href="'mailto:' + ${brandEmail ?: 'support@cinemeow.vn'}"
+               th:text="${brandEmail ?: 'support@cinemeow.vn'}"
+               style="color:#a78bfa; text-decoration:none;">support@cinemeow.vn</a>
+            &nbsp;&bull;&nbsp;
+            <a th:href="${brandWebsite ?: 'https://cinemeow.vn'}"
+               th:text="${brandWebsiteLabel ?: 'cinemeow.vn'}"
+               style="color:#a78bfa; text-decoration:none;">cinemeow.vn</a>
+        </div>
+        <div style="color:#71717a; margin-top:2px;">
+            &copy; <span th:text="${currentYear ?: 2026}">2026</span>
+            <span th:text="${brandName ?: 'CineMeow'}">CineMeow</span>
+        </div>
+    </td>
+</tr>
+
+</body>
+</html>
