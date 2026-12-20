@@ -4,6 +4,7 @@ import com.cinemeow.cinema_service.dto.response.RoomResponse;
 import com.cinemeow.cinema_service.service.RoomService;
 import com.cinemeow.common.exception.AppException;
 import com.cinemeow.common.exception.ErrorCode;
+import com.cinemeow.common.service.TxService;
 import com.cinemeow.movie_service.dto.response.MovieResponse;
 import com.cinemeow.movie_service.service.MovieService;
 import com.cinemeow.showtime_service.dto.request.ShowtimeRequest;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -45,6 +47,9 @@ class ShowtimeCollisionTest {
 
     @Mock
     private RoomService roomService;
+
+    @Spy
+    private TxService txService = new TxService();
 
     @InjectMocks
     private ShowtimeServiceImpl showtimeService;

@@ -11,6 +11,7 @@ import com.cinemeow.payment_service.enums.PaymentMethod;
 import com.cinemeow.payment_service.factory.PaymentServiceFactory;
 import com.cinemeow.payment_service.repository.PaymentRepository;
 import com.cinemeow.payment_service.service.PaymentService;
+import com.cinemeow.payment_service.service.TxService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -29,20 +30,23 @@ public class PaymentFacade {
     PaymentServiceFactory factory;
     PaymentRepository paymentRepository;
     BookingClient bookingClient;
+    TxService txService;
 
     public InitPaymentResponse createPayment(InitPaymentRequest request) {
         PaymentService service = factory.getService(request.getPaymentMethod());
         InitPaymentResponse response = service.createPayment(request);
 
-        Payment payment = Payment.builder()
-                .bookingId(request.getBookingId())
-                .amount(request.getAmount())
-                .method(request.getPaymentMethod())
-                .status("PENDING")
-                .build();
-        paymentRepository.save(payment);
+        Payment savedPayment = txService.execute(() -> {
+            Payment payment = Payment.builder()
+                    .bookingId(request.getBookingId())
+                    .amount(request.getAmount())
+                    .method(request.getPaymentMethod())
+                    .status("PENDING")
+                    .build();
+            return paymentRepository.save(payment);
+        });
 
-        bookingClient.updatePayment(request.getBookingId(), payment.getId());
+        bookingClient.updatePayment(request.getBookingId(), savedPayment.getId());
 
         return response;
     }
@@ -52,10 +56,10 @@ public class PaymentFacade {
         PaymentService service = factory.getService(method);
         PaymentCallbackResponse response = service.handleCallback(params);
 
-        paymentRepository.updateStatusByBookingId(
+        txService.run(() -> paymentRepository.updateStatusByBookingId(
                 response.getBookingId(),
                 response.isSuccess() ? "SUCCESS" : "FAILED"
-        );
+        ));
         // update booking status
         log.info("[Booking confirm]: {}", response.getBookingId());
 

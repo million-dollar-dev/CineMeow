@@ -10,6 +10,7 @@ import com.cinemeow.showtime_service.entity.Showtime;
 import com.cinemeow.showtime_service.enums.ShowtimeStatus;
 import com.cinemeow.common.exception.AppException;
 import com.cinemeow.common.exception.ErrorCode;
+import com.cinemeow.common.service.TxService;
 import com.cinemeow.common.util.GuardUtils;
 import com.cinemeow.showtime_service.mapper.ShowtimeMapper;
 import com.cinemeow.showtime_service.repository.ShowtimeRepository;
@@ -51,6 +52,8 @@ public class ShowtimeServiceImpl implements ShowtimeService {
 
     RoomService roomService;
 
+    TxService txService;
+
     @NonFinal
     @Value("${app.showtime.transition-buffer-minutes:15}")
     int defaultBufferMinutes = 15;
@@ -67,27 +70,28 @@ public class ShowtimeServiceImpl implements ShowtimeService {
             @CacheEvict(value = "showtimes", allEntries = true),
             @CacheEvict(value = "showtime_search", allEntries = true)
     })
-    @Transactional
     public ShowtimeResponse create(ShowtimeRequest request) {
         int bufferMinutes = getEffectiveBufferMinutes(request);
         LocalDateTime effectiveEndTime = request.getEndTime().plusMinutes(bufferMinutes);
 
-        // Layer 1: Application-level check
-        ensureNoOverlap(request.getRoomId(), request.getStartTime(), effectiveEndTime, null);
+        Showtime saved = txService.execute(() -> {
+            // Layer 1: Application-level check
+            ensureNoOverlap(request.getRoomId(), request.getStartTime(), effectiveEndTime, null);
 
-        var showtime = showtimeMapper.toShowtime(request);
-        showtime.setTransitionBufferMinutes(bufferMinutes);
-        showtime.setEffectiveEndTime(effectiveEndTime);
+            var showtime = showtimeMapper.toShowtime(request);
+            showtime.setTransitionBufferMinutes(bufferMinutes);
+            showtime.setEffectiveEndTime(effectiveEndTime);
 
-        // Layer 2: Save to DB (PostgreSQL Exclusion Constraint protects against concurrent race conditions)
-        try {
-            showtimeRepository.save(showtime);
-        } catch (DataIntegrityViolationException ex) {
-            throw new AppException(ErrorCode.SHOWTIME_OVERLAPPED);
-        }
+            // Layer 2: Save to DB (PostgreSQL Exclusion Constraint protects against concurrent race conditions)
+            try {
+                showtimeRepository.save(showtime);
+                return showtime;
+            } catch (DataIntegrityViolationException ex) {
+                throw new AppException(ErrorCode.SHOWTIME_OVERLAPPED);
+            }
+        });
 
-        var response = buildFullShowtimeResponse(showtime);
-        return response;
+        return buildFullShowtimeResponse(saved);
     }
 
     @Override
@@ -114,29 +118,30 @@ public class ShowtimeServiceImpl implements ShowtimeService {
             @CacheEvict(value = "showtime_search", allEntries = true),
             @CacheEvict(value = "showtime", key = "#id")
     })
-    @Transactional
     public ShowtimeResponse updateById(String id, ShowtimeRequest request) {
-        var showtime = showtimeRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.SHOWTIME_NOT_EXISTED));
-
         int bufferMinutes = getEffectiveBufferMinutes(request);
         LocalDateTime effectiveEndTime = request.getEndTime().plusMinutes(bufferMinutes);
 
-        // Layer 1: Application-level check (excluding current showtime id)
-        ensureNoOverlap(request.getRoomId(), request.getStartTime(), effectiveEndTime, id);
+        Showtime saved = txService.execute(() -> {
+            var showtime = showtimeRepository.findById(id)
+                    .orElseThrow(() -> new AppException(ErrorCode.SHOWTIME_NOT_EXISTED));
 
-        showtimeMapper.update(showtime, request);
-        showtime.setTransitionBufferMinutes(bufferMinutes);
-        showtime.setEffectiveEndTime(effectiveEndTime);
+            // Layer 1: Application-level check (excluding current showtime id)
+            ensureNoOverlap(request.getRoomId(), request.getStartTime(), effectiveEndTime, id);
 
-        try {
-            showtimeRepository.save(showtime);
-        } catch (DataIntegrityViolationException ex) {
-            throw new AppException(ErrorCode.SHOWTIME_OVERLAPPED);
-        }
+            showtimeMapper.update(showtime, request);
+            showtime.setTransitionBufferMinutes(bufferMinutes);
+            showtime.setEffectiveEndTime(effectiveEndTime);
 
-        var response = buildFullShowtimeResponse(showtime);
-        return response;
+            try {
+                showtimeRepository.save(showtime);
+                return showtime;
+            } catch (DataIntegrityViolationException ex) {
+                throw new AppException(ErrorCode.SHOWTIME_OVERLAPPED);
+            }
+        });
+
+        return buildFullShowtimeResponse(saved);
     }
 
     @Override

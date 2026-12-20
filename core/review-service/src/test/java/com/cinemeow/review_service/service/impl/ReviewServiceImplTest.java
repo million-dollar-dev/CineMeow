@@ -2,6 +2,7 @@ package com.cinemeow.review_service.service.impl;
 
 import com.cinemeow.common.exception.AppException;
 import com.cinemeow.common.exception.ErrorCode;
+import com.cinemeow.common.service.TxService;
 import com.cinemeow.movie_service.entity.Movie;
 import com.cinemeow.movie_service.enums.MovieRating;
 import com.cinemeow.movie_service.enums.Status;
@@ -87,7 +88,8 @@ class ReviewServiceImplTest {
                 bookingVerificationClient,
                 profanityFilter,
                 reviewMapper,
-                cacheManagerProvider
+                cacheManagerProvider,
+                new TxService()
         );
 
         sampleMovie = Movie.builder()
