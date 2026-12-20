@@ -2,6 +2,7 @@ package com.cinemeow.review_service.service.impl;
 
 import com.cinemeow.common.exception.AppException;
 import com.cinemeow.common.exception.ErrorCode;
+import com.cinemeow.common.service.TxService;
 import com.cinemeow.common.util.GuardUtils;
 import com.cinemeow.movie_service.entity.Genre;
 import com.cinemeow.movie_service.entity.Movie;
@@ -59,6 +60,7 @@ public class ReviewServiceImpl implements ReviewService {
     private final ProfanityFilter profanityFilter;
     private final ReviewMapper reviewMapper;
     private final ObjectProvider<CacheManager> cacheManagerProvider;
+    private final TxService txService;
 
     @Value("${app.review.auto-approve-clean:false}")
     private boolean autoApproveClean = false;
@@ -68,18 +70,10 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    @Transactional
     public ReviewResponse createReview(CreateReviewRequest request) {
         String userId = GuardUtils.requireNotBlank(request.getUserId(), ErrorCode.UNAUTHENTICATED);
 
-        Movie movie = movieRepository.findById(request.getMovieId())
-                .orElseThrow(() -> new AppException(ErrorCode.MOVIE_NOT_FOUND));
-
-        GuardUtils.checkConditionAndRaise(
-                reviewRepository.existsByUserIdAndMovieId(userId, request.getMovieId()),
-                ErrorCode.REVIEW_ALREADY_EXISTS
-        );
-
+        // External HTTP check runs outside DB transaction so connections are never held during network I/O
         boolean verifiedTicket = bookingVerificationClient.hasWatchedMovie(userId, request.getMovieId());
         List<String> flaggedKeywords = profanityFilter.findFlaggedKeywords(request.getTitle(), request.getContent());
 
@@ -87,28 +81,38 @@ public class ReviewServiceImpl implements ReviewService {
         ReviewStatus initialStatus = (autoApproveClean && clean) ? ReviewStatus.APPROVED : ReviewStatus.PENDING;
         String autoNote = clean ? null : "Auto-flagged keywords: " + String.join(", ", flaggedKeywords);
 
-        Review review = Review.builder()
-                .movieId(request.getMovieId())
-                .userId(userId)
-                .reviewerName(request.getReviewerName().trim())
-                .reviewerAvatar(trimToNull(request.getReviewerAvatar()))
-                .rating(normalizeRating(request.getRating()))
-                .title(trimToNull(request.getTitle()))
-                .content(request.getContent().trim())
-                .tags(sanitizeTags(request.getTags()))
-                .verifiedTicket(verifiedTicket)
-                .likesCount(0)
-                .status(initialStatus)
-                .moderationNote(autoNote)
-                .build();
+        return txService.execute(() -> {
+            Movie movie = movieRepository.findById(request.getMovieId())
+                    .orElseThrow(() -> new AppException(ErrorCode.MOVIE_NOT_FOUND));
 
-        Review saved = reviewRepository.save(review);
+            GuardUtils.checkConditionAndRaise(
+                    reviewRepository.existsByUserIdAndMovieId(userId, request.getMovieId()),
+                    ErrorCode.REVIEW_ALREADY_EXISTS
+            );
 
-        if (initialStatus == ReviewStatus.APPROVED) {
-            recalculateSummaryAndEvict(saved.getMovieId());
-        }
+            Review review = Review.builder()
+                    .movieId(request.getMovieId())
+                    .userId(userId)
+                    .reviewerName(request.getReviewerName().trim())
+                    .reviewerAvatar(trimToNull(request.getReviewerAvatar()))
+                    .rating(normalizeRating(request.getRating()))
+                    .title(trimToNull(request.getTitle()))
+                    .content(request.getContent().trim())
+                    .tags(sanitizeTags(request.getTags()))
+                    .verifiedTicket(verifiedTicket)
+                    .likesCount(0)
+                    .status(initialStatus)
+                    .moderationNote(autoNote)
+                    .build();
 
-        return enrichSingleResponse(saved, movie, false);
+            Review saved = reviewRepository.save(review);
+
+            if (initialStatus == ReviewStatus.APPROVED) {
+                recalculateSummaryAndEvict(saved.getMovieId());
+            }
+
+            return enrichSingleResponse(saved, movie, false);
+        });
     }
 
     @Override
