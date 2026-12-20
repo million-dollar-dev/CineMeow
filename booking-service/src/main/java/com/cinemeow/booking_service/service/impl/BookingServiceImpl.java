@@ -18,6 +18,7 @@ import com.cinemeow.booking_service.enums.ShowtimeStatus;
 import com.cinemeow.booking_service.event.BookingConfirmedEvent;
 import com.cinemeow.booking_service.exception.AppException;
 import com.cinemeow.booking_service.exception.ErrorCode;
+import com.cinemeow.booking_service.util.GuardUtils;
 import com.cinemeow.booking_service.mapper.BookingMapper;
 import com.cinemeow.booking_service.repository.BookedSeatRepository;
 import com.cinemeow.booking_service.repository.BookingRepository;
@@ -101,13 +102,16 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponse create(BookingRequest request) {
         ShowtimeResponse showtime = showtimeClient.getById(request.getShowtimeId()).getData();
 
-        if (showtime == null || showtime.getStatus() != ShowtimeStatus.AVAILABLE)
-            throw new AppException(ErrorCode.SHOWTIME_NOT_AVAILABLE);
+        GuardUtils.checkConditionAndRaise(
+                showtime == null || showtime.getStatus() != ShowtimeStatus.AVAILABLE,
+                ErrorCode.SHOWTIME_NOT_AVAILABLE
+        );
 
         BaseResponse<SeatMapResponse> seatMapResponse = cinemaClient.getSeatMap(showtime.getRoomId());
-        if (seatMapResponse == null || seatMapResponse.getData() == null || seatMapResponse.getData().getSeats() == null) {
-            throw new AppException(ErrorCode.ROOM_NOT_EXISTED);
-        }
+        GuardUtils.checkConditionAndRaise(
+                seatMapResponse == null || seatMapResponse.getData() == null || seatMapResponse.getData().getSeats() == null,
+                ErrorCode.ROOM_NOT_EXISTED
+        );
 
         List<SeatResponse> roomSeats = seatMapResponse.getData().getSeats();
         Map<Long, SeatResponse> physicalSeatMap = roomSeats.stream()
@@ -115,9 +119,10 @@ public class BookingServiceImpl implements BookingService {
 
         for (Long seatId : request.getSeatIds()) {
             SeatResponse seat = physicalSeatMap.get(seatId);
-            if (seat == null || seat.getType() == SeatType.EMPTY) {
-                throw new AppException(ErrorCode.INVALID_SEAT);
-            }
+            GuardUtils.checkConditionAndRaise(
+                    seat == null || seat.getType() == SeatType.EMPTY,
+                    ErrorCode.INVALID_SEAT
+            );
         }
 
         coupleSeatValidator.validateCoupleSeats(request.getSeatIds(), physicalSeatMap);
@@ -133,9 +138,11 @@ public class BookingServiceImpl implements BookingService {
         }
 
         for (Long seatId : request.getSeatIds()) {
-            if (occupiedSeatMap.containsKey(seatId)) {
-                throw new AppException(ErrorCode.INVALID_SEAT, "Seat " + seatId + " is already reserved or booked");
-            }
+            GuardUtils.checkConditionAndRaise(
+                    occupiedSeatMap.containsKey(seatId),
+                    ErrorCode.INVALID_SEAT,
+                    () -> "Seat " + seatId + " is already reserved or booked"
+            );
         }
 
         List<SeatPosition> roomPositions = roomSeats.stream()
