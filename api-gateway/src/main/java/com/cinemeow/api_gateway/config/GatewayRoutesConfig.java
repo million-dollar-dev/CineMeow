@@ -42,6 +42,9 @@ public class GatewayRoutesConfig {
     @Value("${app.services.promotion-service:http://localhost:8090}")
     String promotionUrl;
 
+    @Value("${app.services.review-service:http://localhost:8090}")
+    String reviewUrl;
+
     @Bean
     public RouteLocator customRouteLocator(RouteLocatorBuilder builder) {
         return builder.routes()
@@ -89,6 +92,11 @@ public class GatewayRoutesConfig {
                         .path(apiPrefix + "/promotion/**")
                         .filters(f -> f.stripPrefix(2))
                         .uri(promotionUrl))
+
+                .route("review-service", r -> r
+                        .path(apiPrefix + "/review/**")
+                        .filters(f -> f.stripPrefix(2))
+                        .uri(reviewUrl))
 
                 .build();
     }

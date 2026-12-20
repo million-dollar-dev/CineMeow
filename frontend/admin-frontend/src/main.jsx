@@ -13,6 +13,7 @@ import {persistor} from "./redux/store.js";
 import ProtectedLayout from "./pages/ProtectedLayout.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import MovieManagementPage from "./pages/MovieManagementPage.jsx";
+import ReviewManagementPage from "./pages/ReviewManagementPage.jsx";
 import BrandManagementPage from "./pages/BrandManagementPage.jsx";
 import CinemaManagementPage from "./pages/CinemaManagementPage.jsx";
 import ShowtimePage from "./pages/ShowtimePage.jsx";
@@ -46,6 +47,10 @@ const router = createBrowserRouter([
                     {
                         path: "/movies",
                         element: <MovieManagementPage/>
+                    },
+                    {
+                        path: "/reviews",
+                        element: <ReviewManagementPage/>
                     },
                     {
                         path: "/brands",

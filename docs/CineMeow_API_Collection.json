@@ -2161,6 +2161,35 @@
               }
             }
           }
+        },
+        {
+          "name": "Check User Watched Movie (Internal)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/bookings/internal/has-watched?userId=USER_ID_HERE&movieId=MOVIE_ID_HERE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "bookings",
+                "internal",
+                "has-watched"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "USER_ID_HERE"
+                },
+                {
+                  "key": "movieId",
+                  "value": "MOVIE_ID_HERE"
+                }
+              ]
+            }
+          }
         }
       ]
     },
@@ -2229,6 +2258,462 @@
                 "payments",
                 "vnpay",
                 "ipn?vnp_ResponseCode=00&vnp_TxnRef=BOOKING_ID_HERE&vnp_Amount=16000000"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Movie Reviews & Moderation (Core)",
+      "item": [
+        {
+          "name": "Get Approved Movie Reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/review/reviews/movies/MOVIE_ID_HERE?sortBy=newest&pageNo=0&pageSize=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "reviews",
+                "movies",
+                "MOVIE_ID_HERE"
+              ],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "newest",
+                  "description": "newest | highest | most_liked"
+                },
+                {
+                  "key": "verifiedOnly",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "minRating",
+                  "value": "9.0",
+                  "disabled": true
+                },
+                {
+                  "key": "userId",
+                  "value": "USER_ID_HERE",
+                  "disabled": true
+                },
+                {
+                  "key": "pageNo",
+                  "value": "0"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Movie Rating Summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/review/reviews/movies/MOVIE_ID_HERE/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "reviews",
+                "movies",
+                "MOVIE_ID_HERE",
+                "summary"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Community Review Highlights",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/review/reviews/highlights?category=all&pageNo=0&pageSize=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "reviews",
+                "highlights"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "all",
+                  "description": "all | now-playing | top-rated | most-discussed"
+                },
+                {
+                  "key": "keyword",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "pageNo",
+                  "value": "0"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "12"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Movie Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "USER_ID_HERE"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "reviews"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movieId\": \"MOVIE_ID_HERE\",\n  \"userId\": \"USER_ID_HERE\",\n  \"reviewerName\": \"Nguyen Hoang Tuan\",\n  \"rating\": 9.5,\n  \"title\": \"Hình ảnh và âm thanh IMAX quá xuất sắc\",\n  \"content\": \"Trải nghiệm cực kỳ mãn nhãn, phần âm thanh Dolby Atmos sống động từ đầu đến cuối phim.\",\n  \"tags\": [\"Đáng tiền vé\", \"Kỹ xảo mãn nhãn\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Own Review",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "USER_ID_HERE"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review/reviews/REVIEW_ID_HERE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "reviews",
+                "REVIEW_ID_HERE"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"USER_ID_HERE\",\n  \"rating\": 9.0,\n  \"title\": \"Cập nhật đánh giá sau khi xem lại lần 2\",\n  \"content\": \"Cốt truyện vẫn cực kỳ cuốn hút và nhiều chi tiết ẩn tinh tế.\",\n  \"tags\": [\"Đáng tiền vé\", \"Plot twist bất ngờ\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Own Review",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "USER_ID_HERE"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review/reviews/REVIEW_ID_HERE?userId=USER_ID_HERE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "reviews",
+                "REVIEW_ID_HERE"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "USER_ID_HERE"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toggle Like Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-User-Id",
+                "value": "USER_ID_HERE"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review/reviews/REVIEW_ID_HERE/like?userId=USER_ID_HERE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "reviews",
+                "REVIEW_ID_HERE",
+                "like"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "USER_ID_HERE"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Search & Filter Reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/review/admin/reviews?status=PENDING&pageNo=0&pageSize=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "admin",
+                "reviews"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "PENDING | APPROVED | REJECTED | HIDDEN"
+                },
+                {
+                  "key": "movieId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "verifiedTicket",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "keyword",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "minRating",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "maxRating",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "pageNo",
+                  "value": "0"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Moderate Review",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Id",
+                "value": "ADMIN_ID_HERE"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/review/admin/reviews/REVIEW_ID_HERE/moderate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "admin",
+                "reviews",
+                "REVIEW_ID_HERE",
+                "moderate"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"APPROVE\",\n  \"moderationNote\": \"Đánh giá hợp lệ\",\n  \"moderatedBy\": \"ADMIN_ID_HERE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Admin Delete Review",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/review/admin/reviews/REVIEW_ID_HERE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "admin",
+                "reviews",
+                "REVIEW_ID_HERE"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Review Moderation Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/review/admin/reviews/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "review",
+                "admin",
+                "reviews",
+                "stats"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
               ]
             }
           }

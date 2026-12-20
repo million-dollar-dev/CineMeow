@@ -30,5 +30,7 @@ public interface BookingService {
     void updatePaymentId(String bookingId, String paymentId);
     
     void confirmBooking(String bookingId);
+
+    boolean hasWatchedMovie(String userId, String movieId);
 //    void cancelBooking(String bookingId);
 }

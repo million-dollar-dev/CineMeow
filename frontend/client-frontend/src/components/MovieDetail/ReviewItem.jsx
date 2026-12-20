@@ -1,51 +1,70 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { 
-    faStar, 
-    faThumbsUp, 
-    faCheckCircle, 
-    faCommentDots, 
-    faReply 
+import {
+    faStar,
+    faThumbsUp,
+    faCheckCircle,
+    faReply,
+    faPen,
+    faTrash,
 } from "@fortawesome/free-solid-svg-icons";
 
-const ReviewItem = ({ review }) => {
-    const [likes, setLikes] = useState(review?.likes || 12);
-    const [hasLiked, setHasLiked] = useState(false);
+const DEFAULT_AVATAR =
+    "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80";
+
+function formatRelativeOrDate(value) {
+    if (!value) return "Vừa xong";
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return String(value);
+    return parsed.toLocaleDateString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+    });
+}
+
+const ReviewItem = ({
+    review,
+    currentUserId,
+    onToggleLike,
+    onEdit,
+    onDelete,
+    isLiking = false,
+}) => {
     const [showReplyInput, setShowReplyInput] = useState(false);
     const [replyText, setReplyText] = useState("");
     const [replies, setReplies] = useState([]);
 
     if (!review) return null;
 
-    const {
-        user = "Khán giả ẩn danh",
-        avatar = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80",
-        score = 9.5,
-        content = "Phim rất hay và đáng xem tại rạp!",
-        tags = ["Đáng tiền", "Kịch tính"],
-        verifiedTicket = true,
-        role = "Khán giả rạp"
-    } = review;
-    const date = review.date || review.time || "Vừa xong";
+    const displayName = review.reviewerName || review.user || "Khán giả ẩn danh";
+    const avatar = review.reviewerAvatar || review.avatar || DEFAULT_AVATAR;
+    const score = review.rating ?? review.score ?? 9.0;
+    const likes = review.likesCount ?? review.likes ?? 0;
+    const hasLiked = Boolean(review.likedByCurrentUser);
+    const verifiedTicket = Boolean(review.verifiedTicket);
+    const tags = Array.isArray(review.tags) ? review.tags : [];
+    const role = review.role || (verifiedTicket ? "Khán giả đã mua vé" : "Thành viên CineMeow");
+    const dateLabel = formatRelativeOrDate(review.createdAt || review.date || review.time);
+    const isOwner = Boolean(currentUserId && review.userId && currentUserId === review.userId);
 
-    const handleLike = () => {
-        if (!hasLiked) {
-            setLikes(prev => prev + 1);
-            setHasLiked(true);
-        } else {
-            setLikes(prev => prev - 1);
-            setHasLiked(false);
+    const handleLikeClick = () => {
+        if (onToggleLike) {
+            onToggleLike(review);
         }
     };
 
     const handleSendReply = (e) => {
         e.preventDefault();
         if (replyText.trim()) {
-            setReplies(prev => [...prev, {
-                user: "Bạn",
-                time: "Vừa xong",
-                text: replyText.trim()
-            }]);
+            setReplies((prev) => [
+                ...prev,
+                {
+                    user: "Bạn",
+                    time: "Vừa xong",
+                    text: replyText.trim(),
+                },
+            ]);
             setReplyText("");
             setShowReplyInput(false);
         }
@@ -58,12 +77,12 @@ const ReviewItem = ({ review }) => {
                 <div className="flex items-center gap-3">
                     <img
                         src={avatar}
-                        alt={user}
+                        alt={displayName}
                         className="w-10 h-10 rounded-full object-cover border-2 border-violet-500/30 flex-shrink-0"
                     />
                     <div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-sm font-bold text-white leading-tight">{user}</span>
+                            <span className="text-sm font-bold text-white leading-tight">{displayName}</span>
                             {verifiedTicket && (
                                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                                     <FontAwesomeIcon icon={faCheckCircle} className="text-[9px]" />
@@ -71,25 +90,58 @@ const ReviewItem = ({ review }) => {
                                 </span>
                             )}
                         </div>
-                        <p className="text-[11px] text-slate-400">{role} • {date}</p>
+                        <p className="text-[11px] text-slate-400">
+                            {role} • {dateLabel}
+                        </p>
                     </div>
                 </div>
 
-                {/* Score Pill */}
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 font-black text-xs sm:text-sm">
-                    <FontAwesomeIcon icon={faStar} className="text-[11px]" />
-                    <span>{score}</span>
-                    <span className="text-[10px] text-slate-500 font-normal">/10</span>
+                {/* Score Pill + Owner Actions */}
+                <div className="flex items-center gap-2">
+                    {isOwner && (
+                        <div className="flex items-center gap-1">
+                            {onEdit && (
+                                <button
+                                    type="button"
+                                    onClick={() => onEdit(review)}
+                                    title="Chỉnh sửa đánh giá"
+                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-violet-500/20 text-slate-400 hover:text-violet-300 transition-colors"
+                                >
+                                    <FontAwesomeIcon icon={faPen} className="text-[11px]" />
+                                </button>
+                            )}
+                            {onDelete && (
+                                <button
+                                    type="button"
+                                    onClick={() => onDelete(review)}
+                                    title="Xóa đánh giá"
+                                    className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors"
+                                >
+                                    <FontAwesomeIcon icon={faTrash} className="text-[11px]" />
+                                </button>
+                            )}
+                        </div>
+                    )}
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 font-black text-xs sm:text-sm">
+                        <FontAwesomeIcon icon={faStar} className="text-[11px]" />
+                        <span>{score}</span>
+                        <span className="text-[10px] text-slate-500 font-normal">/10</span>
+                    </div>
                 </div>
             </div>
 
+            {/* Optional Review Title */}
+            {review.title && (
+                <h5 className="text-sm font-bold text-white leading-snug">{review.title}</h5>
+            )}
+
             {/* Review Content */}
-            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                {content}
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                {review.content}
             </p>
 
             {/* Sentiment Tags */}
-            {tags && tags.length > 0 && (
+            {tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 pt-1">
                     {tags.map((tag, i) => (
                         <span
@@ -106,8 +158,10 @@ const ReviewItem = ({ review }) => {
             <div className="pt-2 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
                 <div className="flex items-center gap-4">
                     <button
-                        onClick={handleLike}
-                        className={`flex items-center gap-1.5 transition-colors ${
+                        type="button"
+                        disabled={isLiking}
+                        onClick={handleLikeClick}
+                        className={`flex items-center gap-1.5 transition-colors disabled:opacity-50 ${
                             hasLiked ? "text-violet-400 font-bold" : "hover:text-white"
                         }`}
                     >
@@ -116,6 +170,7 @@ const ReviewItem = ({ review }) => {
                     </button>
 
                     <button
+                        type="button"
                         onClick={() => setShowReplyInput(!showReplyInput)}
                         className="flex items-center gap-1.5 hover:text-white transition-colors"
                     >
@@ -124,7 +179,9 @@ const ReviewItem = ({ review }) => {
                     </button>
                 </div>
 
-                <span className="text-[10px] text-slate-500">Đánh giá xác thực</span>
+                <span className="text-[10px] text-slate-500">
+                    {verifiedTicket ? "Đã xác thực vé rạp" : "Đánh giá cộng đồng"}
+                </span>
             </div>
 
             {/* Reply Input Box */}

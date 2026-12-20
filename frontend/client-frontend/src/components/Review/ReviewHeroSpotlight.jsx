@@ -1,18 +1,13 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { 
-    faStar, 
-    faCommentDots, 
-    faUsers, 
-    faFilm, 
-    faPenToSquare, 
-    faCheck,
-    faXmark
-} from "@fortawesome/free-solid-svg-icons";
-import { REVIEW_STATS } from "../../data/reviewData.js";
+import { faStar, faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 
-const ReviewHeroSpotlight = ({ onOpenWriteModal }) => {
+const ReviewHeroSpotlight = ({ onOpenWriteModal, stats }) => {
+    const avg = stats?.averageRating !== undefined ? Number(stats.averageRating).toFixed(1) : "0.0";
+    const totalMovies = stats?.totalMovies ?? 0;
+    const totalApprovedReviews = stats?.totalApprovedReviews ?? 0;
+    const verifiedReviewers = stats?.verifiedReviewers ?? 0;
+
     return (
         <div className="relative mb-12 rounded-3xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#1a112c] via-[#121226] to-[#0a0a14] shadow-2xl p-6 sm:p-10">
             {/* Ambient Background Glows */}
@@ -38,19 +33,19 @@ const ReviewHeroSpotlight = ({ onOpenWriteModal }) => {
                     {/* Community Stats Counters */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                         <div className="p-3 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-md">
-                            <span className="text-lg sm:text-2xl font-black text-amber-400">{REVIEW_STATS.averageRating}</span>
+                            <span className="text-lg sm:text-2xl font-black text-amber-400">{avg} / 10</span>
                             <p className="text-[11px] text-slate-400 font-medium">Điểm trung bình</p>
                         </div>
                         <div className="p-3 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-md">
-                            <span className="text-lg sm:text-2xl font-black text-white">{REVIEW_STATS.totalMovies}</span>
+                            <span className="text-lg sm:text-2xl font-black text-white">{totalMovies}</span>
                             <p className="text-[11px] text-slate-400 font-medium">Phim có review</p>
                         </div>
                         <div className="p-3 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-md">
-                            <span className="text-lg sm:text-2xl font-black text-violet-400">{REVIEW_STATS.totalComments}</span>
+                            <span className="text-lg sm:text-2xl font-black text-violet-400">{totalApprovedReviews}</span>
                             <p className="text-[11px] text-slate-400 font-medium">Bình luận rạp</p>
                         </div>
                         <div className="p-3 rounded-2xl bg-white/5 border border-white/5 backdrop-blur-md">
-                            <span className="text-lg sm:text-2xl font-black text-emerald-400">{REVIEW_STATS.verifiedReviewers}</span>
+                            <span className="text-lg sm:text-2xl font-black text-emerald-400">{verifiedReviewers}</span>
                             <p className="text-[11px] text-slate-400 font-medium">Reviewer xác thực</p>
                         </div>
                     </div>
@@ -73,32 +68,19 @@ const ReviewHeroSpotlight = ({ onOpenWriteModal }) => {
                         <div className="relative aspect-[16/10] rounded-2xl overflow-hidden mb-3">
                             <img
                                 src="https://image.tmdb.org/t/p/w780/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg"
-                                alt="Dune 2"
+                                alt="CineMeow Reviews Spotlight"
                                 className="w-full h-full object-cover"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#16162a] via-transparent to-transparent" />
                             <div className="absolute top-3 left-3 px-3 py-1 rounded-xl bg-violet-600/90 text-white text-xs font-bold backdrop-blur-md">
-                                Top #1 Đánh Giá Cao
+                                Top Bình Chọn
                             </div>
                         </div>
-
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                                <h3 className="font-bold text-white text-base">Dune: Hành Tinh Cát - Phần 2</h3>
-                                <div className="flex items-center gap-1 text-amber-400 font-black text-sm">
-                                    <FontAwesomeIcon icon={faStar} />
-                                    <span>9.6</span>
-                                </div>
-                            </div>
+                        <div className="space-y-1">
+                            <h3 className="text-base font-extrabold text-white">Cộng đồng Đánh Giá CineMeow</h3>
                             <p className="text-xs text-slate-400 line-clamp-2">
-                                "Một kiệt tác không lời nào diễn tả hết! Âm thanh Dolby Atmos rung chuyển từng thớ ghế..."
+                                Mỗi bài đánh giá đã mua vé đều được gắn huy hiệu xác thực minh bạch tại rạp.
                             </p>
-                            <Link
-                                to="/movies/693134/review"
-                                className="block text-center py-2 rounded-xl text-xs font-bold text-violet-400 hover:text-white bg-white/5 hover:bg-violet-600 transition-all"
-                            >
-                                Đọc bài review chi tiết →
-                            </Link>
                         </div>
                     </div>
                 </div>
