@@ -13,6 +13,17 @@ spring:
     encoding: UTF-8
   kafka:
     bootstrap-servers: localhost:9092
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS:false}
 
 springdoc:
   api-docs:
@@ -31,11 +42,15 @@ openapi:
     version: 1.0.0
 
 brevo:
-  api-key: ${BREVO_API_KEY}
+  api-key: ${BREVO_API_KEY:}
   sender-email: hoangtunqs134@gmail.com
   sender-name: Cinemeow
 
 app:
+  notification:
+    email:
+      # Set MAIL_PRIMARY_PROVIDER=brevo or smtp when sending real emails
+      primary-provider: ${MAIL_PRIMARY_PROVIDER:mock}
   mail:
     brand:
       name: CineMeow

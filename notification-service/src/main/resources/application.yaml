@@ -16,6 +16,18 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
 
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 springdoc:
   api-docs:
     enabled: true
@@ -33,11 +45,14 @@ openapi:
     version: 1.0.0
 
 brevo:
-  api-key: ${BREVO_API_KEY}
+  api-key: ${BREVO_API_KEY:}
   sender-email: hoangtunqs134@gmail.com
   sender-name: Cinemeow
 
 app:
+  notification:
+    email:
+      primary-provider: ${MAIL_PRIMARY_PROVIDER:mock}
   mail:
     brand:
       name: CineMeow
