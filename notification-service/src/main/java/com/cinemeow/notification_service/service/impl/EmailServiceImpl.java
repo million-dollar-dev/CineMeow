@@ -1,15 +1,11 @@
 package com.cinemeow.notification_service.service.impl;
 
-import com.cinemeow.notification_service.client.BrevoClient;
-import com.cinemeow.notification_service.dto.request.BrevoEmailRequest;
+import com.cinemeow.notification_service.dto.model.RenderedEmailPayload;
 import com.cinemeow.notification_service.dto.request.SendMailRequest;
 import com.cinemeow.notification_service.dto.response.EmailResponse;
-import com.cinemeow.notification_service.entity.Sender;
-import com.cinemeow.notification_service.exception.AppException;
-import com.cinemeow.notification_service.exception.ErrorCode;
 import com.cinemeow.notification_service.service.EmailService;
 import com.cinemeow.notification_service.service.TemplateService;
-import feign.FeignException;
+import com.cinemeow.notification_service.strategy.EmailProviderDispatcher;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -19,7 +15,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Service
@@ -28,19 +23,15 @@ import java.util.Map;
 @Slf4j
 public class EmailServiceImpl implements EmailService {
     TemplateService templateService;
-    BrevoClient  brevoClient;
+    EmailProviderDispatcher emailProviderDispatcher;
 
     @NonFinal
-    @Value("${brevo.sender-name}")
+    @Value("${brevo.sender-name:Cinemeow}")
     String senderName;
 
     @NonFinal
-    @Value("${brevo.sender-email}")
+    @Value("${brevo.sender-email:hoangtunqs134@gmail.com}")
     String senderEmail;
-
-    @NonFinal
-    @Value("${brevo.api-key}")
-    String apiKey;
 
     @Override
     public EmailResponse sendMail(SendMailRequest request) {
@@ -55,20 +46,18 @@ public class EmailServiceImpl implements EmailService {
         String htmlContent = templateService.buildEmailTemplate(
                 request.getTemplateName(), templateData);
 
-        BrevoEmailRequest brevoRequest = BrevoEmailRequest.builder()
-                .sender(Sender.builder()
-                        .name(senderName)
-                        .email(senderEmail)
-                        .build())
-                .to(List.of(request.getTo()))
+        String recipientName = request.getTo() != null ? request.getTo().getName() : null;
+        String recipientEmail = request.getTo() != null ? request.getTo().getEmail() : null;
+
+        RenderedEmailPayload payload = RenderedEmailPayload.builder()
+                .senderName(senderName)
+                .senderEmail(senderEmail)
+                .recipientName(recipientName)
+                .recipientEmail(recipientEmail)
                 .subject(resolvedSubject)
                 .htmlContent(htmlContent)
                 .build();
-        try {
-            return brevoClient.sendMail(apiKey, brevoRequest);
 
-        } catch (FeignException exception) {
-            throw new AppException(ErrorCode.CANNOT_SEND_MAIL);
-        }
+        return emailProviderDispatcher.dispatch(payload);
     }
 }
