@@ -23,6 +23,7 @@ import PromotionManagementPage from "./pages/PromotionManagementPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 import AccountManagementPage from "./pages/AccountManagementPage.jsx";
 import NotificationManagementPage from "./pages/NotificationManagementPage.jsx";
+import KafkaControlRoomPage from "./pages/KafkaControlRoomPage.jsx";
 import BookingManagementPage from "./pages/BookingManagementPage.jsx";
 import TransactionManagementPage from "./pages/TransactionManagementPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -95,6 +96,10 @@ const router = createBrowserRouter([
                     {
                         path: "/notifications",
                         element: <NotificationManagementPage />
+                    },
+                    {
+                        path: "/monitor/kafka",
+                        element: <KafkaControlRoomPage />
                     },
                 ]
             },

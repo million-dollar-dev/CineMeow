@@ -49,6 +49,7 @@ const pageMeta = {
     "/promotion": { title: "Ưu đãi & Khuyến mãi", subtitle: "Chương trình ưu đãi & mã giảm giá" },
     "/accounts": { title: "Tài khoản quản trị", subtitle: "Quản lý nhân sự, chức vụ & phân quyền hệ thống CineMeow" },
     "/notifications": { title: "Trung tâm Thông báo", subtitle: "Nhật ký cảnh báo vận hành, đơn vé mới & biến động hệ thống" },
+    "/monitor/kafka": { title: "Kafka Control Room", subtitle: "Giám sát & tinh chỉnh luồng sự kiện Kafka thời gian thực" },
     "/settings": { title: "Cấu hình hệ thống", subtitle: "Quy tắc đặt vé, cổng thanh toán, điểm thưởng & vận hành" },
 };
 
