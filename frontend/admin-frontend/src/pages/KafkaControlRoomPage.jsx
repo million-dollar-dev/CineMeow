@@ -249,7 +249,7 @@ const KafkaControlRoomPage = () => {
                 });
             }
             if (eng.txnEnabled) {
-                spawnParticle(eng, part.pos.x + 96, part.pos.y, 576, 383, 260, "#D97706", msgKey, () => {
+                spawnParticle(eng, part.pos.x + 96, part.pos.y, 576, 383, 260, "#a86f0c", msgKey, () => {
                     eng.txnCommitted += 1;
                     eng.txnLastMsg = msgKey;
                     eng.txnBusyUntilSim = eng.simTime + 140;
@@ -281,15 +281,15 @@ const KafkaControlRoomPage = () => {
                 ? "LeaderNotAvailable"
                 : `NotEnoughReplicas (ISR=${part.isrCount} < min.isr=${eng.minIsr})`;
             pushLog(eng, `[REJECTED] Key=${msgKey} -> P${pIdx}: ${reason}`, "error");
-            spawnParticle(eng, 140, 232, 162, 232, 160, "#EF4444", "ERR", null);
+            spawnParticle(eng, 140, 232, 162, 232, 160, "#c4242a", "ERR", null);
             return;
         }
 
         eng.produced += 1;
         const ackDelay = eng.acks === "0" ? 140 : eng.acks === "1" ? 230 : 310;
 
-        spawnParticle(eng, 140, 232, 162, 232, 150, "#6366F1", msgKey, () => {
-            spawnParticle(eng, 320, 232, part.pos.x - 96, part.pos.y, ackDelay, "#6366F1", `P${pIdx}`, () => {
+        spawnParticle(eng, 140, 232, 162, 232, 150, "#1d5fbf", msgKey, () => {
+            spawnParticle(eng, 320, 232, part.pos.x - 96, part.pos.y, ackDelay, "#1d5fbf", `P${pIdx}`, () => {
                 part.endOffset += 1;
                 part.queueNotify.push({ msgKey, offset: part.endOffset });
                 dispatchExtraGroups(eng, part, msgKey);
@@ -401,7 +401,7 @@ const KafkaControlRoomPage = () => {
                     worker.currentBooking = msg.msgKey;
                     worker.status = `P${picked.id} -> ${eng.provider}`;
 
-                    spawnParticle(picked.pos.x + 96, picked.pos.y, worker.pos.x, worker.pos.y, 260, "#10B981", msg.msgKey, () => {
+                    spawnParticle(picked.pos.x + 96, picked.pos.y, worker.pos.x, worker.pos.y, 260, "#1e7b4f", msg.msgKey, () => {
                         worker.finishAtSim = eng.simTime + eng.delayMs;
                     });
                 }
@@ -596,11 +596,11 @@ const KafkaControlRoomPage = () => {
     };
 
     const kpis = [
-        { label: "Produced", value: snapshot.produced, color: "text-slate-900" },
-        { label: "Notify Sent", value: snapshot.consumedNotify, color: "text-emerald-600" },
-        { label: "Analytics BI", value: snapshot.analyticsGroup.committed, color: "text-sky-600" },
-        { label: "Txn Ledger", value: snapshot.txnGroup.committed, color: "text-amber-600" },
-        { label: "Rejected", value: snapshot.rejected, color: "text-rose-600" },
+        { label: "Produced", value: snapshot.produced, color: "text-[#131416]" },
+        { label: "Notify Sent", value: snapshot.consumedNotify, color: "text-[#1e7b4f]" },
+        { label: "Analytics BI", value: snapshot.analyticsGroup.committed, color: "text-[#0284c7]" },
+        { label: "Txn Ledger", value: snapshot.txnGroup.committed, color: "text-[#a86f0c]" },
+        { label: "Rejected", value: snapshot.rejected, color: "text-[#c4242a]" },
     ];
 
     const activeGroupsCount =
@@ -609,19 +609,19 @@ const KafkaControlRoomPage = () => {
     return (
         <div className="space-y-4">
             {/* Top Toolbar Card (Mode Switcher + Transport + Speed) */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white border border-[#e8eaec] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-9 h-9 rounded-lg bg-[#eef4fc] text-[#1d5fbf] flex items-center justify-center shrink-0">
                         <HubOutlinedIcon sx={{ fontSize: 20 }} />
                     </div>
-                    <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70 text-xs">
+                    <div className="flex items-center gap-1 bg-[#f4f6f8] p-1 rounded-lg border border-[#e8eaec] text-xs">
                         <button
                             type="button"
                             onClick={() => setMode("sandbox")}
-                            className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
+                            className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
                                 mode === "sandbox"
-                                    ? "bg-white text-violet-700 shadow-xs"
-                                    : "text-slate-500 hover:text-slate-800"
+                                    ? "bg-white text-[#1d5fbf] border border-[#e8eaec]"
+                                    : "text-[#5d5f60] hover:text-[#131416]"
                             }`}
                         >
                             Sandbox Simulator
@@ -629,10 +629,10 @@ const KafkaControlRoomPage = () => {
                         <button
                             type="button"
                             onClick={() => setMode("live")}
-                            className={`px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer ${
+                            className={`px-3 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
                                 mode === "live"
-                                    ? "bg-white text-violet-700 shadow-xs"
-                                    : "text-slate-500 hover:text-slate-800"
+                                    ? "bg-white text-[#1d5fbf] border border-[#e8eaec]"
+                                    : "text-[#5d5f60] hover:text-[#131416]"
                             }`}
                         >
                             Live Cluster (Phase 2)
@@ -642,8 +642,8 @@ const KafkaControlRoomPage = () => {
 
                 {mode === "sandbox" && (
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <div className="flex items-center gap-0.5 bg-slate-100 border border-slate-200/80 rounded-xl p-1">
-                            <span className="px-1.5 text-slate-500 font-medium">Speed</span>
+                        <div className="flex items-center gap-0.5 bg-[#f4f6f8] border border-[#e8eaec] rounded-lg p-1">
+                            <span className="px-1.5 text-[#5d5f60] font-medium">Speed</span>
                             {SPEED_OPTIONS.map((sp) => (
                                 <button
                                     key={sp}
@@ -653,10 +653,10 @@ const KafkaControlRoomPage = () => {
                                         pushLog(engineRef.current, `[SPEED] Simulation -> ${sp}x`);
                                         syncUi();
                                     }}
-                                    className={`px-2 py-1 rounded-lg font-mono font-semibold transition cursor-pointer ${
+                                    className={`px-2 py-1 rounded-md tabular-nums font-semibold transition-colors cursor-pointer ${
                                         snapshot.speed === sp
-                                            ? "bg-violet-600 text-white shadow-xs"
-                                            : "text-slate-600 hover:text-slate-900"
+                                            ? "bg-[#1d5fbf] text-white"
+                                            : "text-[#5d5f60] hover:text-[#131416]"
                                     }`}
                                 >
                                     {sp}x
@@ -667,10 +667,10 @@ const KafkaControlRoomPage = () => {
                         <button
                             type="button"
                             onClick={handleToggleRun}
-                            className={`px-3.5 py-2 rounded-xl font-bold text-white transition flex items-center gap-1 cursor-pointer shadow-xs ${
+                            className={`h-8 px-3.5 rounded-md font-semibold text-white transition-colors flex items-center gap-1 cursor-pointer ${
                                 snapshot.running
-                                    ? "bg-rose-600 hover:bg-rose-700"
-                                    : "bg-emerald-600 hover:bg-emerald-700"
+                                    ? "bg-[#c4242a] hover:bg-[#a61c22]"
+                                    : "bg-[#1e7b4f] hover:bg-[#17633f]"
                             }`}
                         >
                             {snapshot.running ? (
@@ -689,7 +689,7 @@ const KafkaControlRoomPage = () => {
                         <button
                             type="button"
                             onClick={handleSingleStep}
-                            className="px-2.5 py-2 rounded-xl font-semibold border border-violet-300 bg-violet-50 text-violet-700 hover:bg-violet-100 transition inline-flex items-center gap-1 cursor-pointer"
+                            className="h-8 px-2.5 rounded-md font-semibold border border-[#1d5fbf]/30 bg-[#eef4fc] text-[#1d5fbf] hover:bg-[#dceafa] transition-colors inline-flex items-center gap-1 cursor-pointer"
                         >
                             <SkipNextOutlinedIcon sx={{ fontSize: 16 }} />
                             <span>+1 Step</span>
@@ -698,7 +698,7 @@ const KafkaControlRoomPage = () => {
                         <button
                             type="button"
                             onClick={() => handleBurst(15)}
-                            className="px-2.5 py-2 rounded-xl font-semibold bg-violet-600 text-white hover:bg-violet-700 transition inline-flex items-center gap-1 cursor-pointer"
+                            className="h-8 px-2.5 rounded-md font-semibold bg-[#1d5fbf] text-white hover:bg-[#174ca0] transition-colors inline-flex items-center gap-1 cursor-pointer"
                         >
                             <BoltOutlinedIcon sx={{ fontSize: 16 }} />
                             <span>+Burst 15</span>
@@ -707,7 +707,7 @@ const KafkaControlRoomPage = () => {
                         <button
                             type="button"
                             onClick={handleReset}
-                            className="px-2.5 py-2 rounded-xl font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition inline-flex items-center gap-1 cursor-pointer"
+                            className="h-8 px-2.5 rounded-md font-semibold border border-[#e8eaec] bg-white text-[#5d5f60] hover:bg-[#f4f6f8] transition-colors inline-flex items-center gap-1 cursor-pointer"
                         >
                             <RestartAltOutlinedIcon sx={{ fontSize: 16 }} />
                             <span>Reset</span>
@@ -717,20 +717,20 @@ const KafkaControlRoomPage = () => {
             </div>
 
             {mode === "live" ? (
-                <div className="bg-white border border-slate-200/80 rounded-2xl p-8 shadow-xs text-center max-w-2xl mx-auto space-y-3">
-                    <div className="w-12 h-12 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
+                <div className="bg-white border border-[#e8eaec] rounded-lg p-8 text-center max-w-2xl mx-auto space-y-3">
+                    <div className="w-12 h-12 rounded-lg bg-[#eef4fc] text-[#1d5fbf] flex items-center justify-center mx-auto">
                         <CloudOffOutlinedIcon sx={{ fontSize: 26 }} />
                     </div>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="text-base font-bold text-[#131416]">
                         Live Cluster Mode sẽ được kích hoạt ở Phase 2 (CM-000024)
                     </h2>
-                    <p className="text-xs text-slate-500 leading-relaxed">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Phase 1 tập trung hoàn thiện giao diện Admin Monitor và Sandbox Simulator. Ở Phase 2, màn hình này sẽ kết nối qua SSE tới{" "}
-                        <code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono">
+                        <code className="px-1.5 py-0.5 rounded bg-[#f4f6f8] border border-[#e8eaec] text-[#131416]">
                             notification-service
                         </code>{" "}
                         và{" "}
-                        <code className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono">
+                        <code className="px-1.5 py-0.5 rounded bg-[#f4f6f8] border border-[#e8eaec] text-[#131416]">
                             booking-service
                         </code>{" "}
                         để hiển thị Offset / LAG / Broker thật và điều khiển Pause, Concurrency, Email Provider trực tiếp.
@@ -738,7 +738,7 @@ const KafkaControlRoomPage = () => {
                     <button
                         type="button"
                         onClick={() => setMode("sandbox")}
-                        className="px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 transition cursor-pointer"
+                        className="h-8 px-4 rounded-md bg-[#1d5fbf] text-white text-xs font-semibold hover:bg-[#174ca0] transition-colors cursor-pointer"
                     >
                         Quay lại Sandbox Simulator
                     </button>
@@ -834,10 +834,10 @@ const KafkaControlRoomPage = () => {
                             {kpis.map((kpi) => (
                                 <div
                                     key={kpi.label}
-                                    className="bg-white border border-slate-200/80 rounded-xl px-3.5 py-2.5 shadow-xs"
+                                    className="bg-white border border-[#e8eaec] rounded-lg px-3.5 py-2.5"
                                 >
-                                    <div className="text-slate-500 font-medium">{kpi.label}</div>
-                                    <div className={`text-lg font-extrabold tabular-nums mt-0.5 ${kpi.color}`}>
+                                    <div className="text-[#5d5f60] font-medium">{kpi.label}</div>
+                                    <div className={`text-lg font-bold tabular-nums mt-0.5 ${kpi.color}`}>
                                         {kpi.value}
                                     </div>
                                 </div>

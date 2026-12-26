@@ -8,26 +8,26 @@ const TabButton = ({ active, label, onClick }) => (
     <button
         type="button"
         onClick={onClick}
-        className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+        className={`py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
             active
-                ? "bg-violet-600 text-white shadow-xs shadow-violet-500/20"
-                : "text-slate-500 hover:text-slate-900 hover:bg-white/70"
+                ? "bg-[#1d5fbf] text-white"
+                : "text-[#5d5f60] hover:text-[#131416] hover:bg-white"
         }`}
     >
         {label}
     </button>
 );
 
-const OptionButton = ({ active, label, onClick, mono = false }) => (
+const OptionButton = ({ active, label, onClick, tabular = false }) => (
     <button
         type="button"
         onClick={onClick}
-        className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-            mono ? "font-mono" : ""
+        className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+            tabular ? "tabular-nums" : ""
         } ${
             active
-                ? "bg-violet-600 text-white shadow-xs shadow-violet-500/20"
-                : "border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-[#1d5fbf] text-white"
+                : "border border-[#e8eaec] bg-[#f4f6f8] text-[#5d5f60] hover:text-[#131416] hover:bg-[#ebedee]"
         }`}
     >
         {label}
@@ -60,15 +60,15 @@ const KafkaControlSidebar = ({
     return (
         <div className="lg:col-span-4 min-w-0 space-y-3 text-xs">
             {/* Scenario Selector Card */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs space-y-3">
+            <div className="bg-white border border-[#e8eaec] rounded-lg p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm text-slate-900">Kịch bản mô phỏng</span>
+                    <span className="font-semibold text-sm text-[#131416]">Kịch bản mô phỏng</span>
                     <div className="flex items-center gap-1">
                         <button
                             type="button"
                             onClick={() => onStepPreset(-1)}
                             title="Kịch bản trước"
-                            className="p-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition"
+                            className="p-1.5 rounded-md border border-[#e8eaec] bg-[#f4f6f8] text-[#5d5f60] hover:bg-[#ebedee] hover:text-[#131416] cursor-pointer transition-colors"
                         >
                             <ArrowBackOutlinedIcon sx={{ fontSize: 15 }} />
                         </button>
@@ -76,7 +76,7 @@ const KafkaControlSidebar = ({
                             type="button"
                             onClick={() => onStepPreset(1)}
                             title="Kịch bản tiếp"
-                            className="p-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer transition"
+                            className="p-1.5 rounded-md border border-[#e8eaec] bg-[#f4f6f8] text-[#5d5f60] hover:bg-[#ebedee] hover:text-[#131416] cursor-pointer transition-colors"
                         >
                             <ArrowForwardOutlinedIcon sx={{ fontSize: 15 }} />
                         </button>
@@ -86,7 +86,7 @@ const KafkaControlSidebar = ({
                 <select
                     value={config.activePreset || "multiFanout"}
                     onChange={(e) => onApplyPreset(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-semibold focus:outline-none focus:border-violet-500 cursor-pointer"
+                    className="w-full px-3 py-2 rounded-lg border border-[#e8eaec] bg-[#f4f6f8] text-[#131416] font-semibold focus:outline-none focus:border-[#1d5fbf] cursor-pointer"
                 >
                     {PRESET_GROUPS.map((group) => (
                         <optgroup key={group.label} label={group.label}>
@@ -99,14 +99,14 @@ const KafkaControlSidebar = ({
                     ))}
                 </select>
 
-                <div className="p-3 rounded-xl bg-violet-50/70 border border-violet-200/70 text-slate-700 leading-relaxed">
+                <div className="p-3 rounded-lg bg-[#eef4fc] border border-[#1d5fbf]/20 text-[#131416] leading-relaxed">
                     {activeHint}
                 </div>
             </div>
 
             {/* 3-Tab Parameter Card */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
-                <div className="grid grid-cols-3 border-b border-slate-200/80 bg-slate-100/70 p-1 gap-1">
+            <div className="bg-white border border-[#e8eaec] rounded-lg overflow-hidden">
+                <div className="grid grid-cols-3 border-b border-[#e8eaec] bg-[#f4f6f8] p-1 gap-1">
                     <TabButton
                         active={activeTab === "producer"}
                         label="1. Producer"
@@ -128,7 +128,7 @@ const KafkaControlSidebar = ({
                     {activeTab === "producer" && (
                         <div className="space-y-3.5">
                             <div className="space-y-1.5">
-                                <div className="text-slate-500 font-semibold">Service nguồn &amp; Topic</div>
+                                <div className="text-[#5d5f60] font-semibold">Service nguồn &amp; Topic</div>
                                 <div className="grid grid-cols-2 gap-1.5">
                                     <OptionButton
                                         active={config.domain === "booking"}
@@ -145,8 +145,8 @@ const KafkaControlSidebar = ({
 
                             <div className="space-y-1.5">
                                 <div className="flex justify-between">
-                                    <span className="text-slate-500 font-semibold">Tốc độ bắn (Producer Rate)</span>
-                                    <span className="font-mono font-bold text-violet-600">{config.producerRate} msg/s</span>
+                                    <span className="text-[#5d5f60] font-semibold">Tốc độ bắn (Producer Rate)</span>
+                                    <span className="font-semibold text-[#1d5fbf] tabular-nums">{config.producerRate} msg/s</span>
                                 </div>
                                 <input
                                     type="range"
@@ -155,12 +155,12 @@ const KafkaControlSidebar = ({
                                     step="1"
                                     value={config.producerRate}
                                     onChange={(e) => onRateChange(Number(e.target.value))}
-                                    className="w-full accent-violet-600 cursor-pointer"
+                                    className="w-full accent-[#1d5fbf] cursor-pointer"
                                 />
                             </div>
 
                             <div className="space-y-1.5">
-                                <div className="text-slate-500 font-semibold">Message Key Strategy</div>
+                                <div className="text-[#5d5f60] font-semibold">Message Key Strategy</div>
                                 <div className="grid grid-cols-2 gap-1.5">
                                     <OptionButton
                                         active={config.keyMode === "entityId"}
@@ -176,12 +176,12 @@ const KafkaControlSidebar = ({
                             </div>
 
                             <div className="space-y-1.5">
-                                <div className="text-slate-500 font-semibold">Độ bền ghi (Producer acks)</div>
+                                <div className="text-[#5d5f60] font-semibold">Độ bền ghi (Producer acks)</div>
                                 <div className="grid grid-cols-3 gap-1.5">
                                     {["0", "1", "all"].map((ack) => (
                                         <OptionButton
                                             key={ack}
-                                            mono
+                                            tabular
                                             active={config.acks === ack}
                                             label={`acks=${ack}`}
                                             onClick={() => onAcksChange(ack)}
@@ -195,7 +195,7 @@ const KafkaControlSidebar = ({
                     {activeTab === "broker" && (
                         <div className="space-y-3.5">
                             <div className="space-y-1.5">
-                                <div className="text-slate-500 font-semibold">Cụm Broker &amp; Replication Factor</div>
+                                <div className="text-[#5d5f60] font-semibold">Cụm Broker &amp; Replication Factor</div>
                                 <div className="grid grid-cols-2 gap-1.5">
                                     <OptionButton
                                         active={config.brokerCount === 1}
@@ -211,12 +211,12 @@ const KafkaControlSidebar = ({
                             </div>
 
                             <div className="space-y-1.5">
-                                <div className="text-slate-500 font-semibold">Số Partition của Topic</div>
+                                <div className="text-[#5d5f60] font-semibold">Số Partition của Topic</div>
                                 <div className="grid grid-cols-3 gap-1.5">
                                     {[3, 4, 6].map((cnt) => (
                                         <OptionButton
                                             key={cnt}
-                                            mono
+                                            tabular
                                             active={config.partitionCount === cnt}
                                             label={`${cnt} Partitions`}
                                             onClick={() => onPartitionsChange(cnt)}
@@ -226,12 +226,12 @@ const KafkaControlSidebar = ({
                             </div>
 
                             <div className="space-y-1.5">
-                                <div className="text-slate-500 font-semibold">min.insync.replicas</div>
+                                <div className="text-[#5d5f60] font-semibold">min.insync.replicas</div>
                                 <div className="grid grid-cols-2 gap-1.5">
                                     {[1, 2].map((isr) => (
                                         <OptionButton
                                             key={isr}
-                                            mono
+                                            tabular
                                             active={config.minIsr === isr}
                                             label={`min.isr = ${isr}`}
                                             onClick={() => onMinIsrChange(isr)}
@@ -246,14 +246,14 @@ const KafkaControlSidebar = ({
                         <div className="space-y-3.5">
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-slate-500 font-semibold">Notification Threads</span>
+                                    <span className="text-[#5d5f60] font-semibold">Notification Threads</span>
                                     <button
                                         type="button"
                                         onClick={onToggleConsumerPause}
-                                        className={`px-2.5 py-0.5 rounded-lg font-semibold border transition cursor-pointer ${
+                                        className={`px-2.5 py-0.5 rounded-md font-semibold border transition-colors cursor-pointer ${
                                             config.consumerPaused
-                                                ? "border-amber-300 bg-amber-50 text-amber-700"
-                                                : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                                                ? "border-[#a86f0c]/30 bg-[#fffbeb] text-[#92400e]"
+                                                : "border-[#e8eaec] bg-[#f4f6f8] text-[#5d5f60] hover:bg-[#ebedee]"
                                         }`}
                                     >
                                         {config.consumerPaused ? "Resume Notify" : "Pause Notify"}
@@ -263,7 +263,7 @@ const KafkaControlSidebar = ({
                                     {[1, 2, 3, 4, 6].map((n) => (
                                         <OptionButton
                                             key={n}
-                                            mono
+                                            tabular
                                             active={config.concurrency === n}
                                             label={String(n)}
                                             onClick={() => onConcurrencyChange(n)}
@@ -273,7 +273,7 @@ const KafkaControlSidebar = ({
                             </div>
 
                             <div className="space-y-1.5">
-                                <div className="text-slate-500 font-semibold">Email Provider (CM-000017)</div>
+                                <div className="text-[#5d5f60] font-semibold">Email Provider (CM-000017)</div>
                                 <div className="grid grid-cols-3 gap-1.5">
                                     {["mock", "smtp", "brevo"].map((prov) => (
                                         <OptionButton
@@ -287,9 +287,9 @@ const KafkaControlSidebar = ({
                             </div>
 
                             <div className="space-y-1">
-                                <div className="flex justify-between text-slate-500">
+                                <div className="flex justify-between text-[#5d5f60]">
                                     <span className="font-semibold">Độ trễ xử lý / email</span>
-                                    <span className="font-mono font-bold text-slate-800">{config.delayMs} ms</span>
+                                    <span className="font-semibold text-[#131416] tabular-nums">{config.delayMs} ms</span>
                                 </div>
                                 <input
                                     type="range"
@@ -298,19 +298,19 @@ const KafkaControlSidebar = ({
                                     step="10"
                                     value={config.delayMs}
                                     onChange={(e) => onDelayChange(Number(e.target.value))}
-                                    className="w-full accent-violet-600 cursor-pointer"
+                                    className="w-full accent-[#1d5fbf] cursor-pointer"
                                 />
                             </div>
 
-                            <div className="pt-2 border-t border-slate-100 space-y-2">
-                                <div className="text-slate-500 font-semibold">Fan-out Consumer Groups mở rộng</div>
-                                <div className="flex flex-wrap gap-3 text-slate-700 font-medium">
+                            <div className="pt-2 border-t border-[#f0f1f2] space-y-2">
+                                <div className="text-[#5d5f60] font-semibold">Fan-out Consumer Groups mở rộng</div>
+                                <div className="flex flex-wrap gap-3 text-[#131416] font-medium">
                                     <label className="flex items-center gap-1.5 cursor-pointer">
                                         <input
                                             type="checkbox"
                                             checked={config.analyticsEnabled}
                                             onChange={(e) => onToggleExtraGroup("analytics", e.target.checked)}
-                                            className="accent-violet-600"
+                                            className="accent-[#1d5fbf]"
                                         />
                                         <span>Analytics BI</span>
                                     </label>
@@ -319,7 +319,7 @@ const KafkaControlSidebar = ({
                                             type="checkbox"
                                             checked={config.txnEnabled}
                                             onChange={(e) => onToggleExtraGroup("txn", e.target.checked)}
-                                            className="accent-violet-600"
+                                            className="accent-[#1d5fbf]"
                                         />
                                         <span>Txn Ledger</span>
                                     </label>
@@ -331,21 +331,21 @@ const KafkaControlSidebar = ({
             </div>
 
             {/* Always-Visible Quick Fault & Resilience Actions */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-xs flex items-center justify-between gap-2">
+            <div className="bg-white border border-[#e8eaec] rounded-lg p-3.5 flex items-center justify-between gap-2">
                 <button
                     type="button"
                     onClick={() => onInjectError(1)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold border border-rose-300 bg-rose-50/60 text-rose-600 hover:bg-rose-100/70 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-semibold border border-[#c4242a]/30 bg-[#ffedea] text-[#831c1e] hover:bg-[#fbdad4] transition-colors cursor-pointer"
                 >
                     <WarningAmberOutlinedIcon sx={{ fontSize: 15 }} />
                     <span>Gây lỗi 1 Message</span>
                 </button>
-                <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-[#131416]">
                     <input
                         type="checkbox"
                         checked={config.dltEnabled}
                         onChange={(e) => onToggleDlt(e.target.checked)}
-                        className="accent-violet-600"
+                        className="accent-[#1d5fbf]"
                     />
                     <span>Bật DLT Guard</span>
                 </label>

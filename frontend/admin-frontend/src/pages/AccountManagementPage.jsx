@@ -1,12 +1,5 @@
-import React, { useState, useMemo, useEffect } from "react";
-import {
-    Button,
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    Tooltip,
-} from "@mui/material";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { Dialog, Tooltip } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { useDispatch } from "react-redux";
 import dayjs from "dayjs";
@@ -20,7 +13,6 @@ import {
     CUSTOMER_STORAGE_KEY,
     ADMIN_ROLES,
     ACCOUNT_STATUS_CONFIG,
-    CINEMA_BRANCH_OPTIONS,
     MEMBERSHIP_TIERS,
 } from "../constants/accountConstants.js";
 import { MOCK_ADMIN_ACCOUNTS, MOCK_CUSTOMER_ACCOUNTS } from "../mock/mockAccounts.js";
@@ -50,11 +42,7 @@ import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import SupervisorAccountOutlinedIcon from "@mui/icons-material/SupervisorAccountOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import FilterListOutlinedIcon from "@mui/icons-material/FilterListOutlined";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -64,7 +52,6 @@ import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import CheckOutlinedIcon from "@mui/icons-material/CheckOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
-import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
 import StarsOutlinedIcon from "@mui/icons-material/StarsOutlined";
@@ -123,13 +110,12 @@ export default function AccountManagementPage() {
 
     // 3. Admin Modals state
     const [modalOpen, setModalOpen] = useState(false);
-    const [modalMode, setModalMode] = useState("add"); // "add" | "edit"
+    const [modalMode, setModalMode] = useState("add");
     const [selectedAccount, setSelectedAccount] = useState(null);
 
     const [detailModalOpen, setDetailModalOpen] = useState(false);
     const [resetPwModalOpen, setResetPwModalOpen] = useState(false);
 
-    // Admin Delete Confirmation Dialog state
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [accountToDelete, setAccountToDelete] = useState(null);
 
@@ -142,25 +128,18 @@ export default function AccountManagementPage() {
     // 5. Admin Search & Filter states
     const [searchQuery, setSearchQuery] = useState("");
     const [roleFilter, setRoleFilter] = useState("ALL");
-    const [statusTab, setStatusTab] = useState("ALL"); // "ALL" | "ACTIVE" | "INACTIVE" | "SUPER_ADMIN" | "CINEMA_MANAGER"
+    const [statusTab, setStatusTab] = useState("ALL");
     const [sortBy, setSortBy] = useState("DEFAULT");
 
     // 6. Customer Search & Filter states
     const [custSearchQuery, setCustSearchQuery] = useState("");
     const [custTierFilter, setCustTierFilter] = useState("ALL");
-    const [custStatusTab, setCustStatusTab] = useState("ALL"); // "ALL" | "ACTIVE" | "INACTIVE" | "SUSPENDED"
+    const [custStatusTab, setCustStatusTab] = useState("ALL");
     const [custSortBy, setCustSortBy] = useState("DEFAULT");
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    // Pagination states
-    const [paginationModel, setPaginationModel] = useState({
-        page: 0,
-        pageSize: 10,
-    });
-    const [custPaginationModel, setCustPaginationModel] = useState({
-        page: 0,
-        pageSize: 10,
-    });
+    const [paginationModel, setPaginationModel] = useState({ page: 0, pageSize: 10 });
+    const [custPaginationModel, setCustPaginationModel] = useState({ page: 0, pageSize: 10 });
 
     // 7. Admin Statistics Calculation
     const totalAccounts = accounts.length;
@@ -175,7 +154,7 @@ export default function AccountManagementPage() {
                 subtitle: "Nhân sự vận hành hệ thống",
                 icon: <SupervisorAccountOutlinedIcon fontSize="medium" />,
                 bigIcon: <SupervisorAccountOutlinedIcon fontSize="inherit" />,
-                bgColor: "#7C3AED", // Violet
+                bgColor: "#1976d2",
             },
             {
                 title: "Đang hoạt động",
@@ -183,7 +162,7 @@ export default function AccountManagementPage() {
                 subtitle: "Sẵn sàng truy cập ca trực",
                 icon: <CheckCircleOutlineOutlinedIcon fontSize="medium" />,
                 bigIcon: <CheckCircleOutlineOutlinedIcon fontSize="inherit" />,
-                bgColor: "#10B981", // Emerald
+                bgColor: "#2e7d32",
             },
             {
                 title: "Quản lý cụm rạp",
@@ -191,7 +170,7 @@ export default function AccountManagementPage() {
                 subtitle: "Giám đốc điều phối cụm rạp",
                 icon: <StorefrontOutlinedIcon fontSize="medium" />,
                 bigIcon: <StorefrontOutlinedIcon fontSize="inherit" />,
-                bgColor: "#0284C7", // Sky
+                bgColor: "#0284c7",
             },
             {
                 title: "Phân quyền vai trò",
@@ -199,7 +178,7 @@ export default function AccountManagementPage() {
                 subtitle: "Super Admin, Manager, Staff...",
                 icon: <AdminPanelSettingsOutlinedIcon fontSize="medium" />,
                 bigIcon: <AdminPanelSettingsOutlinedIcon fontSize="inherit" />,
-                bgColor: "#F59E0B", // Amber
+                bgColor: "#f57c00",
             },
         ],
         [totalAccounts, activeCount, branchManagerCount]
@@ -225,7 +204,7 @@ export default function AccountManagementPage() {
                 subtitle: "Người dùng đăng ký xem phim",
                 icon: <PeopleAltOutlinedIcon fontSize="medium" />,
                 bigIcon: <PeopleAltOutlinedIcon fontSize="inherit" />,
-                bgColor: "#7C3AED", // Violet
+                bgColor: "#1976d2",
             },
             {
                 title: "Đang hoạt động",
@@ -233,7 +212,7 @@ export default function AccountManagementPage() {
                 subtitle: "Tài khoản mở đặt vé",
                 icon: <CheckCircleOutlineOutlinedIcon fontSize="medium" />,
                 bigIcon: <CheckCircleOutlineOutlinedIcon fontSize="inherit" />,
-                bgColor: "#10B981", // Emerald
+                bgColor: "#2e7d32",
             },
             {
                 title: "Hội viên Gold & VIP",
@@ -241,7 +220,7 @@ export default function AccountManagementPage() {
                 subtitle: "Khách hàng hạng cao cấp",
                 icon: <WorkspacePremiumOutlinedIcon fontSize="medium" />,
                 bigIcon: <WorkspacePremiumOutlinedIcon fontSize="inherit" />,
-                bgColor: "#F59E0B", // Amber
+                bgColor: "#f57c00",
             },
             {
                 title: "Tổng điểm CinePoints",
@@ -249,7 +228,7 @@ export default function AccountManagementPage() {
                 subtitle: "Điểm thưởng tích lũy toàn hệ thống",
                 icon: <StarsOutlinedIcon fontSize="medium" />,
                 bigIcon: <StarsOutlinedIcon fontSize="inherit" />,
-                bgColor: "#0284C7", // Sky
+                bgColor: "#0284c7",
             },
         ],
         [totalCustomers, activeCustomersCount, vipCustomersCount, totalCinePoints]
@@ -326,8 +305,13 @@ export default function AccountManagementPage() {
         return list;
     }, [customers, custSearchQuery, custStatusTab, custTierFilter, custSortBy]);
 
-    const isAdminFiltered = searchQuery.trim() !== "" || statusTab !== "ALL" || roleFilter !== "ALL" || sortBy !== "DEFAULT";
-    const isCustFiltered = custSearchQuery.trim() !== "" || custStatusTab !== "ALL" || custTierFilter !== "ALL" || custSortBy !== "DEFAULT";
+    const isAdminFiltered =
+        searchQuery.trim() !== "" || statusTab !== "ALL" || roleFilter !== "ALL" || sortBy !== "DEFAULT";
+    const isCustFiltered =
+        custSearchQuery.trim() !== "" ||
+        custStatusTab !== "ALL" ||
+        custTierFilter !== "ALL" ||
+        custSortBy !== "DEFAULT";
 
     const handleResetAdminFilters = () => {
         setSearchQuery("");
@@ -381,18 +365,21 @@ export default function AccountManagementPage() {
         setResetPwModalOpen(true);
     };
 
-    const handleToggleStatus = (acc) => {
-        const nextStatus = acc.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
-        setAccounts((prev) =>
-            prev.map((item) => (item.id === acc.id ? { ...item, status: nextStatus } : item))
-        );
-        dispatch(
-            openSnackbar({
-                message: `Đã ${nextStatus === "ACTIVE" ? "kích hoạt" : "tạm khóa"} tài khoản quản trị @${acc.username}`,
-                type: nextStatus === "ACTIVE" ? "success" : "warning",
-            })
-        );
-    };
+    const handleToggleStatus = useCallback(
+        (acc) => {
+            const nextStatus = acc.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+            setAccounts((prev) =>
+                prev.map((item) => (item.id === acc.id ? { ...item, status: nextStatus } : item))
+            );
+            dispatch(
+                openSnackbar({
+                    message: `Đã ${nextStatus === "ACTIVE" ? "kích hoạt" : "tạm khóa"} tài khoản quản trị @${acc.username}`,
+                    type: nextStatus === "ACTIVE" ? "success" : "warning",
+                })
+            );
+        },
+        [dispatch]
+    );
 
     const handleSaveAccount = (savedData) => {
         if (modalMode === "add") {
@@ -449,18 +436,21 @@ export default function AccountManagementPage() {
         setCustomerDetailOpen(true);
     };
 
-    const handleToggleCustomerStatus = (cust) => {
-        const nextStatus = cust.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
-        setCustomers((prev) =>
-            prev.map((item) => (item.id === cust.id ? { ...item, status: nextStatus } : item))
-        );
-        dispatch(
-            openSnackbar({
-                message: `Đã ${nextStatus === "ACTIVE" ? "mở khóa" : "đình chỉ/khóa"} tài khoản khách hàng @${cust.username}`,
-                type: nextStatus === "ACTIVE" ? "success" : "warning",
-            })
-        );
-    };
+    const handleToggleCustomerStatus = useCallback(
+        (cust) => {
+            const nextStatus = cust.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
+            setCustomers((prev) =>
+                prev.map((item) => (item.id === cust.id ? { ...item, status: nextStatus } : item))
+            );
+            dispatch(
+                openSnackbar({
+                    message: `Đã ${nextStatus === "ACTIVE" ? "mở khóa" : "đình chỉ/khóa"} tài khoản khách hàng @${cust.username}`,
+                    type: nextStatus === "ACTIVE" ? "success" : "warning",
+                })
+            );
+        },
+        [dispatch]
+    );
 
     const handleDeleteCustomer = (cust) => {
         setCustomerToDelete(cust);
@@ -483,10 +473,9 @@ export default function AccountManagementPage() {
     // 13. DataGrid Columns Definition: ADMIN ACCOUNTS
     const adminColumns = useMemo(
         () => [
-            // User Avatar & Name (Fixed vertical overflow & clean line heights)
             {
                 field: "fullName",
-                headerName: "Quản Trị Viên",
+                headerName: "Quản trị viên",
                 minWidth: 260,
                 flex: 1.4,
                 renderCell: (params) => {
@@ -504,8 +493,7 @@ export default function AccountManagementPage() {
 
                     return (
                         <div className="flex items-center gap-3 w-full h-full min-w-0">
-                            {/* Avatar with Status Dot */}
-                            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-indigo-600 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0 self-center">
+                            <div className="relative w-9 h-9 rounded-lg bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/20 font-semibold text-xs flex items-center justify-center shrink-0 self-center">
                                 {initials}
                                 <span
                                     className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
@@ -513,17 +501,16 @@ export default function AccountManagementPage() {
                                 />
                             </div>
 
-                            {/* Name & Username - No Vertical Overflow */}
                             <div className="min-w-0 flex-1 flex flex-col justify-center overflow-hidden">
                                 <div className="flex items-center gap-1.5 leading-none">
-                                    <span className="text-xs font-bold text-slate-900 truncate">
+                                    <span className="text-xs font-semibold text-[#131416] truncate">
                                         {acc.fullName}
                                     </span>
-                                    <span className="text-[10px] font-mono text-slate-400 bg-slate-100 px-1 py-0.5 rounded shrink-0">
+                                    <code className="text-[10px] text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-1 py-0.5 rounded shrink-0">
                                         {acc.id}
-                                    </span>
+                                    </code>
                                 </div>
-                                <div className="text-[11px] text-slate-400 font-medium truncate mt-1 leading-tight">
+                                <div className="text-[11px] text-[#5d5f60] truncate mt-1 leading-tight">
                                     @{acc.username} • {acc.email}
                                 </div>
                             </div>
@@ -531,11 +518,9 @@ export default function AccountManagementPage() {
                     );
                 },
             },
-
-            // Role Badge (Fixed stretching bug - fits height properly)
             {
                 field: "role",
-                headerName: "Vai Trò Quản Trị",
+                headerName: "Vai trò quản trị",
                 minWidth: 200,
                 flex: 1.1,
                 renderCell: (params) => {
@@ -543,13 +528,13 @@ export default function AccountManagementPage() {
                     return (
                         <div className="flex items-center justify-start w-full h-full">
                             <span
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border shadow-2xs self-center shrink-0"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border self-center shrink-0"
                                 style={{
                                     backgroundColor: roleInfo.bgColor,
                                     color: roleInfo.color,
                                     borderColor: roleInfo.borderColor,
                                     height: "fit-content",
-                                    maxHeight: "28px",
+                                    maxHeight: "26px",
                                     lineHeight: "1.2",
                                     boxSizing: "border-box",
                                 }}
@@ -561,25 +546,21 @@ export default function AccountManagementPage() {
                     );
                 },
             },
-
-            // Assigned Cinema
             {
                 field: "assignedCinema",
-                headerName: "Cụm Rạp Phụ Trách",
+                headerName: "Cụm rạp phụ trách",
                 minWidth: 220,
                 flex: 1.2,
                 renderCell: (params) => (
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-700 h-full">
-                        <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-slate-400 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-[#131416] h-full">
+                        <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60] shrink-0" />
                         <span className="truncate">{params.value || "Toàn quốc"}</span>
                     </div>
                 ),
             },
-
-            // Status Chip
             {
                 field: "status",
-                headerName: "Trạng Thái",
+                headerName: "Trạng thái",
                 minWidth: 150,
                 align: "center",
                 headerAlign: "center",
@@ -589,24 +570,20 @@ export default function AccountManagementPage() {
                     </div>
                 ),
             },
-
-            // Last Login
             {
                 field: "lastLogin",
-                headerName: "Lần Đăng Nhập Cuối",
+                headerName: "Lần đăng nhập cuối",
                 minWidth: 170,
                 renderCell: (params) => (
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium h-full">
-                        <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-400 shrink-0" />
+                    <div className="flex items-center gap-1.5 text-xs text-[#5d5f60] tabular-nums h-full">
+                        <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-[#5d5f60] shrink-0" />
                         <span>{dayjs(params.value).format("HH:mm - DD/MM/YYYY")}</span>
                     </div>
                 ),
             },
-
-            // Actions Column
             {
                 field: "actions",
-                headerName: "Thao Tác",
+                headerName: "Thao tác",
                 minWidth: 180,
                 sortable: false,
                 align: "right",
@@ -616,45 +593,45 @@ export default function AccountManagementPage() {
                     const isActive = acc.status === "ACTIVE";
 
                     return (
-                        <div className="flex items-center justify-end gap-1 h-full">
-                            {/* View Detail */}
+                        <div className="flex items-center justify-end gap-1 h-full w-full">
                             <Tooltip title="Xem hồ sơ chi tiết" arrow>
                                 <button
+                                    type="button"
                                     onClick={() => handleViewDetail(acc)}
-                                    className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+                                    className="p-1.5 text-[#5d5f60] hover:text-[#131416] hover:bg-[#f4f6f8] rounded-md transition-colors cursor-pointer"
                                 >
                                     <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
                                 </button>
                             </Tooltip>
 
-                            {/* Edit Account */}
                             <Tooltip title="Chỉnh sửa thông tin" arrow>
                                 <button
+                                    type="button"
                                     onClick={() => handleEditAccount(acc)}
-                                    className="p-1.5 text-slate-400 hover:text-violet-600 hover:bg-violet-50 rounded-lg transition cursor-pointer"
+                                    className="p-1.5 text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] rounded-md transition-colors cursor-pointer"
                                 >
                                     <EditOutlinedIcon sx={{ fontSize: 17 }} />
                                 </button>
                             </Tooltip>
 
-                            {/* Reset Password */}
                             <Tooltip title="Cấp lại mật khẩu an toàn" arrow>
                                 <button
+                                    type="button"
                                     onClick={() => handleOpenResetPassword(acc)}
-                                    className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition cursor-pointer"
+                                    className="p-1.5 text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] rounded-md transition-colors cursor-pointer"
                                 >
                                     <LockResetOutlinedIcon sx={{ fontSize: 17 }} />
                                 </button>
                             </Tooltip>
 
-                            {/* Toggle Status (Active / Inactive) */}
                             <Tooltip title={isActive ? "Tạm ngưng tài khoản" : "Kích hoạt tài khoản"} arrow>
                                 <button
+                                    type="button"
                                     onClick={() => handleToggleStatus(acc)}
-                                    className={`p-1.5 rounded-lg transition cursor-pointer ${
+                                    className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                                         isActive
-                                            ? "text-slate-400 hover:text-amber-600 hover:bg-amber-50"
-                                            : "text-slate-400 hover:text-emerald-600 hover:bg-emerald-50"
+                                            ? "text-[#5d5f60] hover:text-[#92400e] hover:bg-[#fffbeb]"
+                                            : "text-[#5d5f60] hover:text-[#1e7b4f] hover:bg-[#dcfae5]"
                                     }`}
                                 >
                                     {isActive ? (
@@ -665,7 +642,6 @@ export default function AccountManagementPage() {
                                 </button>
                             </Tooltip>
 
-                            {/* Delete (Disabled for Super Admin) */}
                             <Tooltip
                                 title={
                                     acc.role === "SUPER_ADMIN"
@@ -676,12 +652,13 @@ export default function AccountManagementPage() {
                             >
                                 <span>
                                     <button
+                                        type="button"
                                         disabled={acc.role === "SUPER_ADMIN"}
                                         onClick={() => handleDeleteAccount(acc)}
-                                        className={`p-1.5 rounded-lg transition ${
+                                        className={`p-1.5 rounded-md transition-colors ${
                                             acc.role === "SUPER_ADMIN"
-                                                ? "text-slate-200 cursor-not-allowed"
-                                                : "text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                ? "text-[#cdced1] cursor-not-allowed"
+                                                : "text-[#5d5f60] hover:text-[#c4242a] hover:bg-[#ffedea] cursor-pointer"
                                         }`}
                                     >
                                         <DeleteOutlineOutlinedIcon sx={{ fontSize: 17 }} />
@@ -693,16 +670,15 @@ export default function AccountManagementPage() {
                 },
             },
         ],
-        []
+        [handleToggleStatus]
     );
 
     // 14. DataGrid Columns Definition: CUSTOMER ACCOUNTS
     const customerColumns = useMemo(
         () => [
-            // Customer Avatar & Name
             {
                 field: "fullName",
-                headerName: "Khách Hàng Thành Viên",
+                headerName: "Khách hàng thành viên",
                 minWidth: 250,
                 flex: 1.4,
                 renderCell: (params) => {
@@ -720,8 +696,7 @@ export default function AccountManagementPage() {
 
                     return (
                         <div className="flex items-center gap-3 w-full h-full min-w-0">
-                            {/* Avatar with Status Dot */}
-                            <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-500 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0 self-center">
+                            <div className="relative w-9 h-9 rounded-lg bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/20 font-semibold text-xs flex items-center justify-center shrink-0 self-center">
                                 {initials}
                                 <span
                                     className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white"
@@ -729,17 +704,16 @@ export default function AccountManagementPage() {
                                 />
                             </div>
 
-                            {/* Name & Contact */}
                             <div className="min-w-0 flex-1 flex flex-col justify-center overflow-hidden">
                                 <div className="flex items-center gap-1.5 leading-none">
-                                    <span className="text-xs font-bold text-slate-900 truncate">
+                                    <span className="text-xs font-semibold text-[#131416] truncate">
                                         {cust.fullName}
                                     </span>
-                                    <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded shrink-0">
+                                    <code className="text-[10px] font-medium text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
                                         {cust.id}
-                                    </span>
+                                    </code>
                                 </div>
-                                <div className="text-[11px] text-slate-400 font-medium truncate mt-1 leading-tight">
+                                <div className="text-[11px] text-[#5d5f60] truncate mt-1 leading-tight tabular-nums">
                                     {cust.phoneNumber} • {cust.email}
                                 </div>
                             </div>
@@ -747,11 +721,9 @@ export default function AccountManagementPage() {
                     );
                 },
             },
-
-            // Membership Tier Badge
             {
                 field: "membershipTier",
-                headerName: "Hạng Thành Viên",
+                headerName: "Hạng thành viên",
                 minWidth: 150,
                 flex: 0.9,
                 renderCell: (params) => {
@@ -759,13 +731,13 @@ export default function AccountManagementPage() {
                     return (
                         <div className="flex items-center justify-start w-full h-full">
                             <span
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border shadow-2xs self-center shrink-0"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border self-center shrink-0"
                                 style={{
                                     backgroundColor: tier.bgColor,
                                     color: tier.color,
                                     borderColor: tier.borderColor,
                                     height: "fit-content",
-                                    maxHeight: "28px",
+                                    maxHeight: "26px",
                                     lineHeight: "1.2",
                                     boxSizing: "border-box",
                                 }}
@@ -777,50 +749,48 @@ export default function AccountManagementPage() {
                     );
                 },
             },
-
-            // CinePoints
             {
                 field: "points",
                 headerName: "Điểm CinePoints",
-                minWidth: 130,
+                minWidth: 135,
+                align: "right",
+                headerAlign: "right",
                 renderCell: (params) => (
-                    <div className="flex items-center gap-1.5 text-xs font-black text-violet-700 h-full">
-                        <StarsOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-500 shrink-0" />
+                    <div className="flex items-center justify-end gap-1.5 text-xs font-semibold text-[#1d5fbf] h-full w-full tabular-nums">
+                        <StarsOutlinedIcon sx={{ fontSize: 15 }} className="text-[#1d5fbf] shrink-0" />
                         <span>{Number(params.value || 0).toLocaleString("vi-VN")} pts</span>
                     </div>
                 ),
             },
-
-            // Total Spent
             {
                 field: "totalSpent",
-                headerName: "Tổng Chi Tiêu",
-                minWidth: 140,
+                headerName: "Tổng chi tiêu",
+                minWidth: 145,
+                align: "right",
+                headerAlign: "right",
                 renderCell: (params) => (
-                    <div className="flex items-center gap-1.5 text-xs font-black text-emerald-700 h-full">
-                        <PaymentsOutlinedIcon sx={{ fontSize: 16 }} className="text-emerald-500 shrink-0" />
+                    <div className="flex items-center justify-end gap-1.5 text-xs font-semibold text-[#1e7b4f] h-full w-full tabular-nums">
+                        <PaymentsOutlinedIcon sx={{ fontSize: 15 }} className="text-[#1e7b4f] shrink-0" />
                         <span>{Number(params.value || 0).toLocaleString("vi-VN")} ₫</span>
                     </div>
                 ),
             },
-
-            // Total Bookings
             {
                 field: "totalBookings",
-                headerName: "Vé Đã Mua",
+                headerName: "Vé đã mua",
                 minWidth: 110,
+                align: "right",
+                headerAlign: "right",
                 renderCell: (params) => (
-                    <div className="flex items-center gap-1 text-xs font-bold text-slate-700 h-full">
-                        <ConfirmationNumberOutlinedIcon sx={{ fontSize: 15 }} className="text-slate-400 shrink-0" />
+                    <div className="flex items-center justify-end gap-1 text-xs font-medium text-[#131416] h-full w-full tabular-nums">
+                        <ConfirmationNumberOutlinedIcon sx={{ fontSize: 14 }} className="text-[#5d5f60] shrink-0" />
                         <span>{params.value || 0} vé</span>
                     </div>
                 ),
             },
-
-            // Status Chip
             {
                 field: "status",
-                headerName: "Trạng Thái",
+                headerName: "Trạng thái",
                 minWidth: 130,
                 align: "center",
                 headerAlign: "center",
@@ -830,11 +800,9 @@ export default function AccountManagementPage() {
                     </div>
                 ),
             },
-
-            // Actions Column
             {
                 field: "actions",
-                headerName: "Thao Tác",
+                headerName: "Thao tác",
                 minWidth: 130,
                 sortable: false,
                 align: "right",
@@ -844,25 +812,25 @@ export default function AccountManagementPage() {
                     const isActive = cust.status === "ACTIVE";
 
                     return (
-                        <div className="flex items-center justify-end gap-1 h-full">
-                            {/* View Customer Detail */}
+                        <div className="flex items-center justify-end gap-1 h-full w-full">
                             <Tooltip title="Xem chi tiết khách hàng" arrow>
                                 <button
+                                    type="button"
                                     onClick={() => handleViewCustomerDetail(cust)}
-                                    className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+                                    className="p-1.5 text-[#5d5f60] hover:text-[#131416] hover:bg-[#f4f6f8] rounded-md transition-colors cursor-pointer"
                                 >
                                     <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
                                 </button>
                             </Tooltip>
 
-                            {/* Toggle Customer Status (Active / Suspended) */}
                             <Tooltip title={isActive ? "Đình chỉ / Khóa tài khoản" : "Mở khóa tài khoản"} arrow>
                                 <button
+                                    type="button"
                                     onClick={() => handleToggleCustomerStatus(cust)}
-                                    className={`p-1.5 rounded-lg transition cursor-pointer ${
+                                    className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                                         isActive
-                                            ? "text-slate-400 hover:text-rose-600 hover:bg-rose-50"
-                                            : "text-slate-400 hover:text-emerald-600 hover:bg-emerald-50"
+                                            ? "text-[#5d5f60] hover:text-[#c4242a] hover:bg-[#ffedea]"
+                                            : "text-[#5d5f60] hover:text-[#1e7b4f] hover:bg-[#dcfae5]"
                                     }`}
                                 >
                                     {isActive ? (
@@ -873,11 +841,11 @@ export default function AccountManagementPage() {
                                 </button>
                             </Tooltip>
 
-                            {/* Delete Customer */}
                             <Tooltip title="Xóa tài khoản khách hàng" arrow>
                                 <button
+                                    type="button"
                                     onClick={() => handleDeleteCustomer(cust)}
-                                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                                    className="p-1.5 text-[#5d5f60] hover:text-[#c4242a] hover:bg-[#ffedea] rounded-md transition-colors cursor-pointer"
                                 >
                                     <DeleteOutlineOutlinedIcon sx={{ fontSize: 17 }} />
                                 </button>
@@ -887,81 +855,67 @@ export default function AccountManagementPage() {
                 },
             },
         ],
-        []
+        [handleToggleCustomerStatus]
     );
 
     return (
-        <div className="py-6 space-y-6">
-            {/* 1. PAGE HEADER (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="space-y-5">
+            {/* 1. PAGE HEADER */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#f0f1f2]">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <ManageAccountsOutlinedIcon className="text-violet-600" />
-                        <span>Quản Lý Tài Khoản Toàn Hệ Thống</span>
+                    <h2 className="text-[20px] font-bold text-[#131416] tracking-tight flex items-center gap-2">
+                        <ManageAccountsOutlinedIcon className="text-[#1d5fbf]" sx={{ fontSize: 22 }} />
+                        <span>Quản lý tài khoản toàn hệ thống</span>
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
+                    <p className="text-xs text-[#5d5f60] mt-0.5">
                         Quản lý tập trung cả nhân sự quản trị hệ thống và khách hàng đăng ký thành viên CineMeow
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                    <Button
-                        variant="outlined"
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
-                        }}
+                        className="h-8 px-3 rounded-lg border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        Làm mới
-                    </Button>
+                        <RefreshOutlinedIcon sx={{ fontSize: 15 }} className={isRefreshing ? "animate-spin" : ""} />
+                        <span>Làm mới</span>
+                    </button>
 
                     {accountTypeTab === "ADMIN" && (
-                        <Button
-                            variant="contained"
+                        <button
+                            type="button"
                             onClick={handleAddAccount}
-                            startIcon={<AddOutlinedIcon />}
-                            sx={{
-                                textTransform: "none",
-                                fontWeight: 800,
-                                fontSize: "12px",
-                                borderRadius: "12px",
-                                background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                                boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                                "&:hover": {
-                                    background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                                },
-                            }}
+                            className="h-8 px-3.5 rounded-lg bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                            Thêm quản trị viên
-                        </Button>
+                            <AddOutlinedIcon sx={{ fontSize: 16 }} />
+                            <span>Thêm quản trị viên</span>
+                        </button>
                     )}
                 </div>
             </div>
 
             {/* 2. PRIMARY TAB SEGMENT SWITCHER: ADMIN vs CUSTOMER */}
-            <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
-                <div className="inline-flex p-1 rounded-2xl bg-slate-100 border border-slate-200/80 shadow-2xs">
+            <div className="flex items-center justify-between border-b border-[#e8eaec] pb-3">
+                <div className="inline-flex p-1 rounded-lg bg-[#f4f6f8] border border-[#e8eaec]">
                     <button
                         type="button"
                         onClick={() => setAccountTypeTab("ADMIN")}
-                        className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+                        className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                             accountTypeTab === "ADMIN"
-                                ? "bg-white text-violet-700 shadow-sm"
-                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+                                ? "bg-white text-[#1d5fbf] border border-[#e8eaec]"
+                                : "text-[#5d5f60] hover:text-[#131416] border border-transparent"
                         }`}
                     >
-                        <SupervisorAccountOutlinedIcon sx={{ fontSize: 18 }} />
-                        <span>Tài Khoản Quản Trị & Nhân Sự</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            accountTypeTab === "ADMIN" ? "bg-violet-100 text-violet-800" : "bg-slate-200 text-slate-700"
-                        }`}>
+                        <SupervisorAccountOutlinedIcon sx={{ fontSize: 17 }} />
+                        <span>Tài khoản quản trị &amp; Nhân sự</span>
+                        <span
+                            className={`px-1.5 py-0.2 rounded text-[11px] font-semibold tabular-nums ${
+                                accountTypeTab === "ADMIN"
+                                    ? "bg-[#eef4fc] text-[#1d5fbf]"
+                                    : "bg-[#e8eaec] text-[#5d5f60]"
+                            }`}
+                        >
                             {accounts.length}
                         </span>
                     </button>
@@ -969,23 +923,27 @@ export default function AccountManagementPage() {
                     <button
                         type="button"
                         onClick={() => setAccountTypeTab("CUSTOMER")}
-                        className={`flex items-center gap-2 px-5 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+                        className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                             accountTypeTab === "CUSTOMER"
-                                ? "bg-white text-indigo-700 shadow-sm"
-                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+                                ? "bg-white text-[#1d5fbf] border border-[#e8eaec]"
+                                : "text-[#5d5f60] hover:text-[#131416] border border-transparent"
                         }`}
                     >
-                        <PeopleAltOutlinedIcon sx={{ fontSize: 18 }} />
-                        <span>Khách Hàng Thành Viên</span>
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            accountTypeTab === "CUSTOMER" ? "bg-indigo-100 text-indigo-800" : "bg-slate-200 text-slate-700"
-                        }`}>
+                        <PeopleAltOutlinedIcon sx={{ fontSize: 17 }} />
+                        <span>Khách hàng thành viên</span>
+                        <span
+                            className={`px-1.5 py-0.2 rounded text-[11px] font-semibold tabular-nums ${
+                                accountTypeTab === "CUSTOMER"
+                                    ? "bg-[#eef4fc] text-[#1d5fbf]"
+                                    : "bg-[#e8eaec] text-[#5d5f60]"
+                            }`}
+                        >
                             {customers.length}
                         </span>
                     </button>
                 </div>
 
-                <div className="text-xs text-slate-400 font-medium hidden sm:block">
+                <div className="text-xs text-[#5d5f60] hidden sm:block">
                     {accountTypeTab === "ADMIN"
                         ? "Đang xem: Nhân sự phân quyền vận hành hệ thống"
                         : "Đang xem: Người dùng đăng ký & tích điểm CinePoints"}
@@ -1007,9 +965,8 @@ export default function AccountManagementPage() {
                 ))}
             </div>
 
-            {/* 4. FILTER TOOLBAR: 2-ROW DESIGN */}
+            {/* 4. FILTER TOOLBAR */}
             {accountTypeTab === "ADMIN" ? (
-                /* ADMIN FILTERS */
                 <FilterToolbar>
                     <FilterToolbarHeader>
                         <FilterTabs
@@ -1017,16 +974,20 @@ export default function AccountManagementPage() {
                                 { id: "ALL", label: "Tất cả", count: accounts.length },
                                 { id: "ACTIVE", label: "Đang hoạt động", count: activeCount },
                                 { id: "INACTIVE", label: "Tạm ngưng", count: accounts.length - activeCount },
-                                { id: "SUPER_ADMIN", label: "Super Admin", count: accounts.filter((a) => a.role === "SUPER_ADMIN").length },
+                                {
+                                    id: "SUPER_ADMIN",
+                                    label: "Super Admin",
+                                    count: accounts.filter((a) => a.role === "SUPER_ADMIN").length,
+                                },
                                 { id: "CINEMA_MANAGER", label: "Quản lý rạp", count: branchManagerCount },
                             ]}
                             activeTab={statusTab}
-                            onTabChange={setStatusTab}
+                            onChange={setStatusTab}
                         />
                         <div className="flex items-center gap-2.5 shrink-0 self-end md:self-auto">
                             <ResetFilterButton
                                 hasActiveFilters={isAdminFiltered}
-                                onReset={handleResetAdminFilters}
+                                onClick={handleResetAdminFilters}
                             />
                             <ResultCountBadge count={filteredAccounts.length} unit="tài khoản" />
                         </div>
@@ -1040,10 +1001,10 @@ export default function AccountManagementPage() {
                         />
                         <FilterSelect
                             value={roleFilter}
-                            onChange={(e) => setRoleFilter(e.target.value)}
-                            icon={AdminPanelSettingsOutlinedIcon}
+                            onChange={setRoleFilter}
+                            icon={<AdminPanelSettingsOutlinedIcon sx={{ fontSize: 16 }} />}
                             ariaLabel="Vai trò quản trị"
-                            className="w-full md:w-60"
+                            className="relative w-full md:w-60 shrink-0"
                         >
                             <option value="ALL">Tất cả vai trò quản trị</option>
                             {Object.values(ADMIN_ROLES).map((r) => (
@@ -1054,10 +1015,10 @@ export default function AccountManagementPage() {
                         </FilterSelect>
                         <FilterSelect
                             value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value)}
-                            icon={FilterListOutlinedIcon}
+                            onChange={setSortBy}
+                            icon={<FilterListOutlinedIcon sx={{ fontSize: 16 }} />}
                             ariaLabel="Sắp xếp danh sách"
-                            className="w-full md:w-52"
+                            className="relative w-full md:w-52 shrink-0"
                         >
                             <option value="DEFAULT">Sắp xếp: Mặc định</option>
                             <option value="NAME_ASC">Họ tên: A → Z</option>
@@ -1068,23 +1029,30 @@ export default function AccountManagementPage() {
                     </FilterToolbarControls>
                 </FilterToolbar>
             ) : (
-                /* CUSTOMER FILTERS */
                 <FilterToolbar>
                     <FilterToolbarHeader>
                         <FilterTabs
                             tabs={[
                                 { id: "ALL", label: "Tất cả khách hàng", count: customers.length },
                                 { id: "ACTIVE", label: "Đang hoạt động", count: activeCustomersCount },
-                                { id: "INACTIVE", label: "Tạm ngưng", count: customers.filter((c) => c.status === "INACTIVE").length },
-                                { id: "SUSPENDED", label: "Đã đình chỉ / Khóa", count: customers.filter((c) => c.status === "SUSPENDED").length },
+                                {
+                                    id: "INACTIVE",
+                                    label: "Tạm ngưng",
+                                    count: customers.filter((c) => c.status === "INACTIVE").length,
+                                },
+                                {
+                                    id: "SUSPENDED",
+                                    label: "Đã đình chỉ / Khóa",
+                                    count: customers.filter((c) => c.status === "SUSPENDED").length,
+                                },
                             ]}
                             activeTab={custStatusTab}
-                            onTabChange={setCustStatusTab}
+                            onChange={setCustStatusTab}
                         />
                         <div className="flex items-center gap-2.5 shrink-0 self-end md:self-auto">
                             <ResetFilterButton
                                 hasActiveFilters={isCustFiltered}
-                                onReset={handleResetCustFilters}
+                                onClick={handleResetCustFilters}
                             />
                             <ResultCountBadge count={filteredCustomers.length} unit="khách hàng" />
                         </div>
@@ -1098,10 +1066,10 @@ export default function AccountManagementPage() {
                         />
                         <FilterSelect
                             value={custTierFilter}
-                            onChange={(e) => setCustTierFilter(e.target.value)}
-                            icon={WorkspacePremiumOutlinedIcon}
+                            onChange={setCustTierFilter}
+                            icon={<WorkspacePremiumOutlinedIcon sx={{ fontSize: 16 }} />}
                             ariaLabel="Hạng thành viên"
-                            className="w-full md:w-60"
+                            className="relative w-full md:w-60 shrink-0"
                         >
                             <option value="ALL">Tất cả hạng thành viên</option>
                             {Object.values(MEMBERSHIP_TIERS).map((t) => (
@@ -1112,10 +1080,10 @@ export default function AccountManagementPage() {
                         </FilterSelect>
                         <FilterSelect
                             value={custSortBy}
-                            onChange={(e) => setCustSortBy(e.target.value)}
-                            icon={FilterListOutlinedIcon}
+                            onChange={setCustSortBy}
+                            icon={<FilterListOutlinedIcon sx={{ fontSize: 16 }} />}
                             ariaLabel="Sắp xếp danh sách"
-                            className="w-full md:w-52"
+                            className="relative w-full md:w-52 shrink-0"
                         >
                             <option value="DEFAULT">Sắp xếp: Mặc định</option>
                             <option value="POINTS_DESC">Điểm thưởng: Cao → Thấp</option>
@@ -1128,7 +1096,7 @@ export default function AccountManagementPage() {
             )}
 
             {/* 5. DATAGRID TABLE */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div className="bg-white rounded-xl border border-[#e8eaec] overflow-hidden">
                 {accountTypeTab === "ADMIN" ? (
                     <DataGrid
                         rows={filteredAccounts}
@@ -1143,18 +1111,16 @@ export default function AccountManagementPage() {
                             border: "none",
                             fontFamily: "inherit",
                             "& .MuiDataGrid-columnHeaders": {
-                                backgroundColor: "#F8FAFC",
-                                borderBottom: "1px solid #E2E8F0",
-                                fontSize: "11px",
-                                fontWeight: 800,
-                                textTransform: "uppercase",
-                                letterSpacing: "0.05em",
-                                color: "#475569",
+                                backgroundColor: "#f9fbfc",
+                                borderBottom: "1px solid #e8eaec",
+                                fontSize: "12px",
+                                fontWeight: 600,
+                                color: "#5d5f60",
                             },
                             "& .MuiDataGrid-row": {
-                                borderBottom: "1px solid #F1F5F9",
+                                borderBottom: "1px solid #f0f1f2",
                                 "&:hover": {
-                                    backgroundColor: "#F8FAFC",
+                                    backgroundColor: "#f9fbfc",
                                 },
                             },
                             "& .MuiDataGrid-cell": {
@@ -1165,7 +1131,7 @@ export default function AccountManagementPage() {
                                 overflow: "hidden",
                             },
                             "& .MuiDataGrid-footerContainer": {
-                                borderTop: "1px solid #E2E8F0",
+                                borderTop: "1px solid #e8eaec",
                                 fontSize: "12px",
                             },
                         }}
@@ -1184,18 +1150,16 @@ export default function AccountManagementPage() {
                             border: "none",
                             fontFamily: "inherit",
                             "& .MuiDataGrid-columnHeaders": {
-                                backgroundColor: "#F8FAFC",
-                                borderBottom: "1px solid #E2E8F0",
-                                fontSize: "11px",
-                                fontWeight: 800,
-                                textTransform: "uppercase",
-                                letterSpacing: "0.05em",
-                                color: "#475569",
+                                backgroundColor: "#f9fbfc",
+                                borderBottom: "1px solid #e8eaec",
+                                fontSize: "12px",
+                                fontWeight: 600,
+                                color: "#5d5f60",
                             },
                             "& .MuiDataGrid-row": {
-                                borderBottom: "1px solid #F1F5F9",
+                                borderBottom: "1px solid #f0f1f2",
                                 "&:hover": {
-                                    backgroundColor: "#F8FAFC",
+                                    backgroundColor: "#f9fbfc",
                                 },
                             },
                             "& .MuiDataGrid-cell": {
@@ -1206,7 +1170,7 @@ export default function AccountManagementPage() {
                                 overflow: "hidden",
                             },
                             "& .MuiDataGrid-footerContainer": {
-                                borderTop: "1px solid #E2E8F0",
+                                borderTop: "1px solid #e8eaec",
                                 fontSize: "12px",
                             },
                         }}
@@ -1215,7 +1179,6 @@ export default function AccountManagementPage() {
             </div>
 
             {/* 6. MODALS & DIALOGS */}
-            {/* Create / Edit Admin Account Modal */}
             <AdminAccountModal
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
@@ -1224,7 +1187,6 @@ export default function AccountManagementPage() {
                 onSave={handleSaveAccount}
             />
 
-            {/* Reset Password Modal */}
             <ResetPasswordModal
                 open={resetPwModalOpen}
                 onClose={() => setResetPwModalOpen(false)}
@@ -1232,7 +1194,6 @@ export default function AccountManagementPage() {
                 onConfirmReset={handleConfirmResetPassword}
             />
 
-            {/* Account Detail Modal (Admin) */}
             <AccountDetailModal
                 open={detailModalOpen}
                 onClose={() => setDetailModalOpen(false)}
@@ -1241,7 +1202,6 @@ export default function AccountManagementPage() {
                 onResetPassword={handleOpenResetPassword}
             />
 
-            {/* Customer Detail Modal */}
             <CustomerDetailModal
                 open={customerDetailOpen}
                 onClose={() => setCustomerDetailOpen(false)}
@@ -1253,146 +1213,120 @@ export default function AccountManagementPage() {
             <Dialog
                 open={deleteDialogOpen}
                 onClose={() => setDeleteDialogOpen(false)}
-                PaperProps={{
-                    sx: {
-                        borderRadius: "20px",
-                        p: 1,
-                        maxWidth: "420px",
-                        width: "100%",
+                slotProps={{
+                    paper: {
+                        elevation: 0,
+                        sx: {
+                            borderRadius: "12px",
+                            overflow: "hidden",
+                            background: "#ffffff",
+                            border: "1px solid #e8eaec",
+                            maxWidth: "420px",
+                            width: "100%",
+                        },
                     },
                 }}
             >
-                <DialogTitle sx={{ pb: 1, pt: 2 }}>
-                    <div className="flex items-center gap-2.5 text-rose-600">
-                        <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
-                            <WarningAmberOutlinedIcon sx={{ fontSize: 20 }} />
-                        </div>
-                        <div>
-                            <h3 className="text-sm font-black text-slate-900 leading-snug">
-                                Xác nhận xóa tài khoản
-                            </h3>
-                            <p className="text-[11px] font-normal text-slate-400">
-                                Hành động này không thể hoàn tác
-                            </p>
-                        </div>
+                <div className="px-6 py-4 border-b border-[#f0f1f2] bg-white flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#ffedea] text-[#c4242a] flex items-center justify-center shrink-0">
+                        <WarningAmberOutlinedIcon sx={{ fontSize: 20 }} />
                     </div>
-                </DialogTitle>
+                    <div>
+                        <h3 className="text-base font-semibold text-[#131416] leading-snug">
+                            Xác nhận xóa tài khoản
+                        </h3>
+                        <p className="text-xs text-[#5d5f60]">
+                            Hành động này không thể hoàn tác
+                        </p>
+                    </div>
+                </div>
 
-                <DialogContent sx={{ py: 1.5 }}>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                <div className="px-6 py-5 bg-white">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Bạn có chắc chắn muốn xóa tài khoản quản trị{" "}
-                        <strong className="text-slate-900 font-bold">
+                        <strong className="text-[#131416]">
                             @{accountToDelete?.username} ({accountToDelete?.fullName})
                         </strong>{" "}
                         khỏi hệ thống CineMeow không? Người này sẽ mất toàn bộ quyền truy cập.
                     </p>
-                </DialogContent>
+                </div>
 
-                <DialogActions sx={{ px: 2, pb: 2, pt: 1 }}>
-                    <Button
+                <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-end gap-2">
+                    <button
+                        type="button"
                         onClick={() => setDeleteDialogOpen(false)}
-                        sx={{
-                            color: "#64748B",
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "10px",
-                            px: 2,
-                            "&:hover": { backgroundColor: "#F1F5F9" },
-                        }}
+                        className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                     >
                         Hủy bỏ
-                    </Button>
-                    <Button
-                        variant="contained"
+                    </button>
+                    <button
+                        type="button"
                         onClick={handleConfirmDelete}
-                        sx={{
-                            backgroundColor: "#E11D48",
-                            "&:hover": { backgroundColor: "#BE123C" },
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "10px",
-                            px: 2.5,
-                            boxShadow: "0 4px 12px rgba(225, 29, 72, 0.25)",
-                        }}
+                        className="h-8 px-4 rounded-md bg-[#c4242a] hover:bg-[#831c1e] text-white text-xs font-semibold cursor-pointer transition-colors"
                     >
                         Xác nhận xóa
-                    </Button>
-                </DialogActions>
+                    </button>
+                </div>
             </Dialog>
 
             {/* Customer Delete Confirmation Dialog */}
             <Dialog
                 open={customerDeleteDialogOpen}
                 onClose={() => setCustomerDeleteDialogOpen(false)}
-                PaperProps={{
-                    sx: {
-                        borderRadius: "20px",
-                        p: 1,
-                        maxWidth: "420px",
-                        width: "100%",
+                slotProps={{
+                    paper: {
+                        elevation: 0,
+                        sx: {
+                            borderRadius: "12px",
+                            overflow: "hidden",
+                            background: "#ffffff",
+                            border: "1px solid #e8eaec",
+                            maxWidth: "420px",
+                            width: "100%",
+                        },
                     },
                 }}
             >
-                <DialogTitle sx={{ pb: 1, pt: 2 }}>
-                    <div className="flex items-center gap-2.5 text-rose-600">
-                        <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
-                            <WarningAmberOutlinedIcon sx={{ fontSize: 20 }} />
-                        </div>
-                        <div>
-                            <h3 className="text-sm font-black text-slate-900 leading-snug">
-                                Xác nhận xóa khách hàng
-                            </h3>
-                            <p className="text-[11px] font-normal text-slate-400">
-                                Hành động này không thể hoàn tác
-                            </p>
-                        </div>
+                <div className="px-6 py-4 border-b border-[#f0f1f2] bg-white flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#ffedea] text-[#c4242a] flex items-center justify-center shrink-0">
+                        <WarningAmberOutlinedIcon sx={{ fontSize: 20 }} />
                     </div>
-                </DialogTitle>
+                    <div>
+                        <h3 className="text-base font-semibold text-[#131416] leading-snug">
+                            Xác nhận xóa khách hàng
+                        </h3>
+                        <p className="text-xs text-[#5d5f60]">
+                            Hành động này không thể hoàn tác
+                        </p>
+                    </div>
+                </div>
 
-                <DialogContent sx={{ py: 1.5 }}>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                <div className="px-6 py-5 bg-white">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Bạn có chắc chắn muốn xóa tài khoản khách hàng{" "}
-                        <strong className="text-slate-900 font-bold">
+                        <strong className="text-[#131416]">
                             @{customerToDelete?.username} ({customerToDelete?.fullName})
                         </strong>{" "}
                         khỏi hệ thống không?
                     </p>
-                </DialogContent>
+                </div>
 
-                <DialogActions sx={{ px: 2, pb: 2, pt: 1 }}>
-                    <Button
+                <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-end gap-2">
+                    <button
+                        type="button"
                         onClick={() => setCustomerDeleteDialogOpen(false)}
-                        sx={{
-                            color: "#64748B",
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "10px",
-                            px: 2,
-                            "&:hover": { backgroundColor: "#F1F5F9" },
-                        }}
+                        className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                     >
                         Hủy bỏ
-                    </Button>
-                    <Button
-                        variant="contained"
+                    </button>
+                    <button
+                        type="button"
                         onClick={handleConfirmDeleteCustomer}
-                        sx={{
-                            backgroundColor: "#E11D48",
-                            "&:hover": { backgroundColor: "#BE123C" },
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "10px",
-                            px: 2.5,
-                            boxShadow: "0 4px 12px rgba(225, 29, 72, 0.25)",
-                        }}
+                        className="h-8 px-4 rounded-md bg-[#c4242a] hover:bg-[#831c1e] text-white text-xs font-semibold cursor-pointer transition-colors"
                     >
                         Xác nhận xóa
-                    </Button>
-                </DialogActions>
+                    </button>
+                </div>
             </Dialog>
         </div>
     );
