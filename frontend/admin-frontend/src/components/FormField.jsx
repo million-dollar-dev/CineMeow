@@ -3,6 +3,7 @@ import {Controller} from "react-hook-form";
 import {FormHelperText} from "@mui/material";
 
 const FormField = ({ control, label, name, Component, type, error}) => {
+    if (!Component) return null;
     return (
         <div>
             <p className="font-bold mb-1 text-sm text-[#4B465C]">{label}</p>
