@@ -1,7 +1,7 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Tooltip, IconButton } from "@mui/material";
+import { Tooltip, IconButton, Menu, MenuItem, ListItemIcon } from "@mui/material";
 
 // Redux
 import { toggle } from "../redux/slices/sidebarSlice.js";
@@ -24,6 +24,9 @@ import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlin
 import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
+import MonitorHeartOutlinedIcon from "@mui/icons-material/MonitorHeartOutlined";
+import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
 const menuGroups = [
     {
@@ -110,6 +113,19 @@ const menuGroups = [
                 Icon: NotificationsNoneOutlinedIcon,
             },
             {
+                label: "Monitor",
+                key: "monitor",
+                basePath: "/monitor",
+                Icon: MonitorHeartOutlinedIcon,
+                children: [
+                    {
+                        label: "Kafka Control Room",
+                        path: "/monitor/kafka",
+                        Icon: HubOutlinedIcon,
+                    },
+                ],
+            },
+            {
                 label: "Cấu hình hệ thống",
                 path: "/settings",
                 Icon: SettingsOutlinedIcon,
@@ -139,8 +155,35 @@ const tooltipSlotProps = {
 
 const Sidebar = () => {
     const dispatch = useDispatch();
+    const location = useLocation();
+    const navigate = useNavigate();
     const expanded = useSelector((state) => state.sidebar.expanded);
     const { logOut } = useLogout();
+    const [openMenus, setOpenMenus] = useState(() => ({
+        monitor: location.pathname.startsWith("/monitor"),
+    }));
+    const [collapsedMenuAnchor, setCollapsedMenuAnchor] = useState(null);
+    const [collapsedMenuItem, setCollapsedMenuItem] = useState(null);
+
+    useEffect(() => {
+        if (location.pathname.startsWith("/monitor")) {
+            setOpenMenus((prev) => ({ ...prev, monitor: true }));
+        }
+    }, [location.pathname]);
+
+    const toggleSubmenu = (key) => {
+        setOpenMenus((prev) => ({ ...prev, [key]: !prev[key] }));
+    };
+
+    const handleOpenCollapsedMenu = (event, item) => {
+        setCollapsedMenuAnchor(event.currentTarget);
+        setCollapsedMenuItem(item);
+    };
+
+    const handleCloseCollapsedMenu = () => {
+        setCollapsedMenuAnchor(null);
+        setCollapsedMenuItem(null);
+    };
 
     return (
         <aside
@@ -230,6 +273,102 @@ const Sidebar = () => {
                         {/* Navigation Items */}
                         {group.items.map((item, iIdx) => {
                             const { Icon } = item;
+                            const hasChildren = Array.isArray(item.children) && item.children.length > 0;
+
+                            if (hasChildren) {
+                                const isGroupActive = item.basePath
+                                    ? location.pathname.startsWith(item.basePath)
+                                    : item.children.some((sub) => location.pathname === sub.path);
+                                const isSubOpen = Boolean(openMenus[item.key]);
+
+                                return (
+                                    <React.Fragment key={iIdx}>
+                                        {expanded ? (
+                                            <div className="space-y-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleSubmenu(item.key)}
+                                                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 group cursor-pointer ${
+                                                        isGroupActive
+                                                            ? "bg-violet-50/80 text-violet-700"
+                                                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                                                    }`}
+                                                >
+                                                    <span
+                                                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                                                            isGroupActive
+                                                                ? "bg-violet-600 text-white shadow-xs shadow-violet-500/20"
+                                                                : "text-slate-400 group-hover:text-slate-700"
+                                                        }`}
+                                                    >
+                                                        <Icon sx={{ fontSize: 20 }} />
+                                                    </span>
+                                                    <span className="truncate">{item.label}</span>
+                                                    <KeyboardArrowDownIcon
+                                                        sx={{ fontSize: 18 }}
+                                                        className={`ml-auto text-slate-400 transition-transform duration-200 ${
+                                                            isSubOpen ? "rotate-180 text-violet-600" : ""
+                                                        }`}
+                                                    />
+                                                </button>
+
+                                                {isSubOpen && (
+                                                    <div className="ml-6 pl-3 border-l-2 border-slate-200/80 space-y-1">
+                                                        {item.children.map((sub) => {
+                                                            const SubIcon = sub.Icon;
+                                                            return (
+                                                                <NavLink
+                                                                    key={sub.path}
+                                                                    to={sub.path}
+                                                                    end
+                                                                    className={({ isActive }) =>
+                                                                        `flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition-all duration-150 ${
+                                                                            isActive
+                                                                                ? "bg-violet-600 text-white shadow-xs shadow-violet-500/25"
+                                                                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
+                                                                        }`
+                                                                    }
+                                                                >
+                                                                    {({ isActive }) => (
+                                                                        <>
+                                                                            <SubIcon
+                                                                                sx={{ fontSize: 16 }}
+                                                                                className={isActive ? "text-white" : "text-slate-400"}
+                                                                            />
+                                                                            <span className="truncate">{sub.label}</span>
+                                                                        </>
+                                                                    )}
+                                                                </NavLink>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <Tooltip
+                                                title={item.label}
+                                                placement="right"
+                                                arrow
+                                                disableInteractive
+                                                slotProps={tooltipSlotProps}
+                                            >
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => handleOpenCollapsedMenu(e, item)}
+                                                    className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-200 cursor-pointer ${
+                                                        isGroupActive
+                                                            ? "bg-violet-600 text-white shadow-xl shadow-violet-500/35 ring-2 ring-violet-400/25 scale-[1.02]"
+                                                            : "text-slate-400 hover:text-violet-600 hover:bg-violet-50/80 hover:scale-105 active:scale-95"
+                                                    }`}
+                                                >
+                                                    <Icon sx={{ fontSize: 32 }} />
+                                                </button>
+                                            </Tooltip>
+                                        )}
+                                    </React.Fragment>
+                                );
+                            }
+
                             return (
                                 <React.Fragment key={iIdx}>
                                     {expanded ? (
@@ -297,6 +436,60 @@ const Sidebar = () => {
                     </div>
                 ))}
             </nav>
+
+            {/* Collapsed Submenu Popover */}
+            <Menu
+                anchorEl={collapsedMenuAnchor}
+                open={Boolean(collapsedMenuAnchor)}
+                onClose={handleCloseCollapsedMenu}
+                anchorOrigin={{ vertical: "center", horizontal: "right" }}
+                transformOrigin={{ vertical: "center", horizontal: "left" }}
+                slotProps={{
+                    paper: {
+                        sx: {
+                            ml: 1.5,
+                            minWidth: 210,
+                            borderRadius: "14px",
+                            border: "1px solid #E2E8F0",
+                            boxShadow: "0 16px 36px -8px rgba(15, 23, 42, 0.16)",
+                            p: 0.75,
+                        },
+                    },
+                }}
+            >
+                {collapsedMenuItem && (
+                    <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                        {collapsedMenuItem.label}
+                    </div>
+                )}
+                {collapsedMenuItem?.children?.map((sub) => {
+                    const SubIcon = sub.Icon;
+                    const active = location.pathname === sub.path;
+                    return (
+                        <MenuItem
+                            key={sub.path}
+                            onClick={() => {
+                                navigate(sub.path);
+                                handleCloseCollapsedMenu();
+                            }}
+                            sx={{
+                                borderRadius: "10px",
+                                fontSize: "13px",
+                                fontWeight: 600,
+                                py: 1,
+                                color: active ? "#6D28D9" : "#334155",
+                                bgcolor: active ? "#F5F3FF" : "transparent",
+                                "&:hover": { bgcolor: "#F1F5F9" },
+                            }}
+                        >
+                            <ListItemIcon sx={{ minWidth: 30, color: active ? "#7C3AED" : "#64748B" }}>
+                                <SubIcon sx={{ fontSize: 18 }} />
+                            </ListItemIcon>
+                            {sub.label}
+                        </MenuItem>
+                    );
+                })}
+            </Menu>
 
             {/* 3. BOTTOM: USER PROFILE & LOGOUT */}
             <div className="p-3 border-t border-slate-100 bg-slate-50/50 shrink-0">
