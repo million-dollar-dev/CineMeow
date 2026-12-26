@@ -40,7 +40,6 @@ import MovieCreationOutlinedIcon from "@mui/icons-material/MovieCreationOutlined
 import PlayCircleOutlinedIcon from "@mui/icons-material/PlayCircleOutlined";
 import FiberNewOutlinedIcon from "@mui/icons-material/FiberNewOutlined";
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -49,7 +48,6 @@ import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
-import LocalMoviesOutlinedIcon from "@mui/icons-material/LocalMoviesOutlined";
 
 // Helper: Safely extract genre names regardless of array of strings, objects, or comma string
 const extractGenreNames = (rawGenres) => {
@@ -80,8 +78,8 @@ const getAgeRatingInfo = (rawRating) => {
             code: "P",
             label: "P - Phim được phép phổ biến rộng rãi đến mọi khán giả",
             shortDesc: "Mọi lứa tuổi",
-            bgClass: "bg-emerald-50 text-emerald-700 border-emerald-200/90 font-bold",
-            solidClass: "bg-emerald-600 text-white font-bold",
+            bgClass: "bg-[#dcfae5] text-[#04250e] border-[#1e7b4f]/20 font-semibold",
+            solidClass: "bg-[#1e7b4f] text-white font-semibold",
         };
     }
 
@@ -100,8 +98,8 @@ const getAgeRatingInfo = (rawRating) => {
             code: "T18",
             label: "T18 - Phim cấm phổ biến đến khán giả dưới 18 tuổi",
             shortDesc: "Khán giả từ 18 tuổi trở lên",
-            bgClass: "bg-rose-50 text-rose-700 border-rose-200/90 font-bold",
-            solidClass: "bg-rose-600 text-white font-bold",
+            bgClass: "bg-[#ffedea] text-[#831c1e] border-[#c4242a]/20 font-semibold",
+            solidClass: "bg-[#c4242a] text-white font-semibold",
         };
     }
     if (str.includes("16") || str === "C16" || str === "T16") {
@@ -109,8 +107,8 @@ const getAgeRatingInfo = (rawRating) => {
             code: "T16",
             label: "T16 - Phim cấm phổ biến đến khán giả dưới 16 tuổi",
             shortDesc: "Khán giả từ 16 tuổi trở lên",
-            bgClass: "bg-orange-50 text-orange-700 border-orange-200/90 font-bold",
-            solidClass: "bg-orange-500 text-white font-bold",
+            bgClass: "bg-[#fffbeb] text-[#92400e] border-[#a86f0c]/25 font-semibold",
+            solidClass: "bg-[#a86f0c] text-white font-semibold",
         };
     }
     if (str.includes("13") || str === "C13" || str === "T13" || str === "PG13" || str === "PG-13") {
@@ -118,8 +116,8 @@ const getAgeRatingInfo = (rawRating) => {
             code: "T13",
             label: "T13 - Phim cấm phổ biến đến khán giả dưới 13 tuổi",
             shortDesc: "Khán giả từ 13 tuổi trở lên",
-            bgClass: "bg-amber-50 text-amber-700 border-amber-200/90 font-bold",
-            solidClass: "bg-amber-500 text-white font-bold",
+            bgClass: "bg-[#fffbeb] text-[#92400e] border-[#a86f0c]/25 font-semibold",
+            solidClass: "bg-[#92400e] text-white font-semibold",
         };
     }
     if (str === "K" || str === "PG") {
@@ -127,8 +125,8 @@ const getAgeRatingInfo = (rawRating) => {
             code: "K",
             label: "K - Khán giả dưới 13 tuổi được xem với điều kiện có cha mẹ/người giám hộ đi cùng",
             shortDesc: "Dưới 13 tuổi (kèm người lớn)",
-            bgClass: "bg-sky-50 text-sky-700 border-sky-200/90 font-bold",
-            solidClass: "bg-sky-500 text-white font-bold",
+            bgClass: "bg-[#eef4fc] text-[#1d5fbf] border-[#1d5fbf]/20 font-semibold",
+            solidClass: "bg-[#1d5fbf] text-white font-semibold",
         };
     }
     // Default P (General Audience)
@@ -136,8 +134,8 @@ const getAgeRatingInfo = (rawRating) => {
         code: "P",
         label: "P - Phim được phép phổ biến rộng rãi đến mọi khán giả",
         shortDesc: "Phổ biến mọi lứa tuổi",
-        bgClass: "bg-emerald-50 text-emerald-700 border-emerald-200/90 font-bold",
-        solidClass: "bg-emerald-600 text-white font-bold",
+        bgClass: "bg-[#dcfae5] text-[#04250e] border-[#1e7b4f]/20 font-semibold",
+        solidClass: "bg-[#1e7b4f] text-white font-semibold",
     };
 };
 
@@ -147,7 +145,7 @@ const renderRatingBadge = (rating, isSolid = false) => {
         return (
             <Tooltip title={info.label} arrow disableInteractive>
                 <span
-                    className={`inline-flex items-center justify-center text-[10px] uppercase tracking-wider px-2 py-0.5 rounded shadow-sm shrink-0 cursor-help select-none ${info.solidClass}`}
+                    className={`inline-flex items-center justify-center text-[11px] px-2 py-0.5 rounded shrink-0 cursor-help select-none ${info.solidClass}`}
                     style={{ height: "22px", minHeight: "22px", maxHeight: "22px", lineHeight: "1" }}
                 >
                     {info.code}
@@ -158,7 +156,7 @@ const renderRatingBadge = (rating, isSolid = false) => {
     return (
         <Tooltip title={info.label} arrow disableInteractive>
             <span
-                className={`inline-flex items-center justify-center text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-md border shadow-2xs shrink-0 cursor-help select-none transition-transform hover:scale-105 ${info.bgClass}`}
+                className={`inline-flex items-center justify-center text-[11px] px-2 py-0.5 rounded border shrink-0 cursor-help select-none ${info.bgClass}`}
                 style={{ height: "22px", minHeight: "22px", maxHeight: "22px", lineHeight: "1" }}
             >
                 {info.code}
@@ -200,18 +198,23 @@ const formatDuration = (rawDuration) => {
 };
 
 // 3. Safe Vietnamese Date Formatter (DD/MM/YYYY)
+const padTwo = (val) => {
+    const n = Number(val);
+    if (!Number.isNaN(n) && n >= 0 && n < 10) return `0${n}`;
+    return String(val);
+};
+
 const formatReleaseDate = (rawDate) => {
     if (!rawDate) return "Chưa định ngày";
     if (Array.isArray(rawDate) && rawDate.length >= 3) {
         const [year, month, day] = rawDate;
-        return `${String(day).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}`;
+        return `${padTwo(day)}/${padTwo(month)}/${year}`;
     }
     if (typeof rawDate === "string") {
         const trimmed = rawDate.trim();
-        // Check standard YYYY-MM-DD
         const parts = trimmed.split("-");
         if (parts.length === 3 && parts[0].length === 4) {
-            return `${parts[2].padStart(2, "0")}/${parts[1].padStart(2, "0")}/${parts[0]}`;
+            return `${padTwo(parts[2])}/${padTwo(parts[1])}/${parts[0]}`;
         }
         return trimmed;
     }
@@ -446,11 +449,11 @@ export default function MovieManagementPage() {
             renderCell: (params) => {
                 const row = params.row;
                 return (
-                    <div className="flex items-center gap-4 py-2 w-full min-w-0">
+                    <div className="flex items-center gap-3.5 py-2 w-full min-w-0">
                         {/* Prominent Large Poster (80x114px, 2:3 aspect ratio) */}
                         <div
                             onClick={() => setPreviewMovie(row)}
-                            className="relative w-20 h-[114px] rounded-xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-sm shrink-0 group/img cursor-pointer hover:shadow-md transition-all"
+                            className="relative w-20 h-[114px] rounded-md overflow-hidden bg-[#f4f6f8] border border-[#e8eaec] shrink-0 group/img cursor-pointer"
                         >
                             <img
                                 src={row.poster}
@@ -459,39 +462,36 @@ export default function MovieManagementPage() {
                                 onError={(e) => {
                                     e.target.onerror = null;
                                     e.target.src =
-                                        "https://placehold.co/160x228/6366f1/ffffff?text=CineMeow";
+                                        "https://placehold.co/160x228/1d5fbf/ffffff?text=CineMeow";
                                 }}
                             />
                             {/* Hover Overlay Hint */}
-                            <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                <VisibilityOutlinedIcon sx={{ fontSize: 22 }} />
+                            <div className="absolute inset-0 bg-[#131416]/35 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                <VisibilityOutlinedIcon sx={{ fontSize: 20 }} />
                             </div>
                         </div>
 
                         {/* Title, Subtitle, Director */}
                         <div className="min-w-0 flex-1 py-1 flex flex-col justify-center">
-                            {/* Title with hover */}
                             <h3
                                 onClick={() => setPreviewMovie(row)}
-                                className="text-sm font-extrabold text-slate-900 truncate hover:text-violet-600 cursor-pointer transition-colors leading-snug"
+                                className="text-sm font-semibold text-[#131416] truncate hover:text-[#1d5fbf] cursor-pointer transition-colors leading-snug"
                                 title={row.title}
                             >
                                 {row.title}
                             </h3>
 
-                            {/* English subtitle / Tagline */}
                             {row.subtitle && (
-                                <p className="text-xs text-slate-400 font-medium truncate mt-1">
+                                <p className="text-xs text-[#5d5f60] truncate mt-0.5">
                                     {row.subtitle}
                                 </p>
                             )}
 
-                            {/* Director & Country */}
-                            <p className="text-xs text-slate-600 truncate mt-1.5">
-                                <span className="text-slate-400">Đạo diễn: </span>
-                                <span className="font-semibold text-slate-800">{row.director}</span>
+                            <p className="text-xs text-[#5d5f60] truncate mt-1">
+                                <span>Đạo diễn: </span>
+                                <span className="font-medium text-[#131416]">{row.director}</span>
                                 {row.originCountry && (
-                                    <span className="text-slate-400 ml-1.5">• {row.originCountry}</span>
+                                    <span className="text-[#5d5f60] ml-1.5">· {row.originCountry}</span>
                                 )}
                             </p>
                         </div>
@@ -508,14 +508,12 @@ export default function MovieManagementPage() {
                 const row = params.row;
                 const durationInfo = formatDuration(row.duration);
                 return (
-                    <div className="flex items-center gap-2.5 py-1">
-                        {/* Rating Badge (Hover to see full description) */}
+                    <div className="flex items-center gap-2 py-1">
                         {renderRatingBadge(row.rating)}
 
-                        {/* Duration Pill */}
                         <Tooltip title={durationInfo.detailText} arrow disableInteractive>
-                            <span className="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-default select-none whitespace-nowrap">
-                                <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-400 shrink-0" />
+                            <span className="text-xs font-medium text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-2 py-0.5 rounded inline-flex items-center gap-1 cursor-default select-none whitespace-nowrap tabular-nums">
+                                <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-[#5d5f60] shrink-0" />
                                 <span>{durationInfo.text}</span>
                             </span>
                         </Tooltip>
@@ -531,7 +529,7 @@ export default function MovieManagementPage() {
             renderCell: (params) => {
                 const genreList = extractGenreNames(params.row.genres);
                 if (genreList.length === 0) {
-                    return <span className="text-xs text-slate-400 italic">Chưa phân loại</span>;
+                    return <span className="text-xs text-[#5d5f60]">—</span>;
                 }
 
                 const visibleGenres = genreList.slice(0, 3);
@@ -542,14 +540,14 @@ export default function MovieManagementPage() {
                         {visibleGenres.map((genre, idx) => (
                             <span
                                 key={idx}
-                                className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-violet-50/90 text-violet-700 border border-violet-100/90 shadow-2xs whitespace-nowrap"
+                                className="text-xs font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] whitespace-nowrap"
                             >
                                 {genre}
                             </span>
                         ))}
                         {remainingCount > 0 && (
                             <Tooltip title={genreList.join(", ")} arrow disableInteractive>
-                                <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200 cursor-pointer">
+                                <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#ebedee] text-[#353736] cursor-pointer tabular-nums">
                                     +{remainingCount}
                                 </span>
                             </Tooltip>
@@ -563,8 +561,8 @@ export default function MovieManagementPage() {
             headerName: "Khởi chiếu",
             width: 150,
             renderCell: (params) => (
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                    <CalendarTodayOutlinedIcon sx={{ fontSize: 16 }} className="text-slate-400" />
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[#131416] tabular-nums">
+                    <CalendarTodayOutlinedIcon sx={{ fontSize: 14 }} className="text-[#5d5f60]" />
                     <span>{formatReleaseDate(params.value)}</span>
                 </div>
             ),
@@ -580,44 +578,41 @@ export default function MovieManagementPage() {
         {
             field: "actions",
             headerName: "Thao tác",
-            width: 160,
+            width: 150,
             sortable: false,
             filterable: false,
             disableColumnMenu: true,
             renderCell: (params) => {
                 const row = params.row;
                 return (
-                    <div className="flex items-center gap-1.5">
-                        {/* Preview */}
+                    <div className="flex items-center gap-1">
                         <Tooltip title="Xem chi tiết phim" arrow disableInteractive>
                             <IconButton
                                 size="small"
                                 onClick={() => setPreviewMovie(row)}
-                                className="!text-slate-400 hover:!text-slate-900 hover:!bg-slate-100 !rounded-xl !w-9 !h-9"
+                                sx={{ color: "#5d5f60", borderRadius: "6px", "&:hover": { color: "#131416", bgcolor: "#ebedee" } }}
                             >
-                                <VisibilityOutlinedIcon sx={{ fontSize: 19 }} />
+                                <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
                             </IconButton>
                         </Tooltip>
 
-                        {/* Edit */}
                         <Tooltip title="Chỉnh sửa thông tin" arrow disableInteractive>
                             <IconButton
                                 size="small"
                                 onClick={() => handleEditClick(row.fullData)}
-                                className="!text-slate-400 hover:!text-violet-600 hover:!bg-violet-50 !rounded-xl !w-9 !h-9"
+                                sx={{ color: "#5d5f60", borderRadius: "6px", "&:hover": { color: "#1d5fbf", bgcolor: "#eef4fc" } }}
                             >
-                                <EditOutlinedIcon sx={{ fontSize: 19 }} />
+                                <EditOutlinedIcon sx={{ fontSize: 18 }} />
                             </IconButton>
                         </Tooltip>
 
-                        {/* Delete */}
                         <Tooltip title="Gỡ bỏ phim" arrow disableInteractive>
                             <IconButton
                                 size="small"
                                 onClick={() => handleDeleteClick(row)}
-                                className="!text-slate-400 hover:!text-rose-600 hover:!bg-rose-50 !rounded-xl !w-9 !h-9"
+                                sx={{ color: "#5d5f60", borderRadius: "6px", "&:hover": { color: "#c4242a", bgcolor: "#ffedea" } }}
                             >
-                                <DeleteOutlineOutlinedIcon sx={{ fontSize: 19 }} />
+                                <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
                             </IconButton>
                         </Tooltip>
                     </div>
@@ -627,7 +622,7 @@ export default function MovieManagementPage() {
     ];
 
     return (
-        <div className="py-6 space-y-6">
+        <div className="py-6 space-y-5">
             {/* Modal Create / Edit */}
             <MovieModal
                 open={openModal}
@@ -636,31 +631,32 @@ export default function MovieManagementPage() {
                 movieData={selectedMovie}
             />
 
-            {/* 1. PAGE HEADER (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            {/* 1. PAGE HEADER */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <LocalMoviesOutlinedIcon className="text-violet-600" />
-                        <span>Quản Lý Phim</span>
+                    <h2 className="text-[22px] font-semibold text-[#131416] tracking-tight">
+                        Kho phim
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
-                        Quản lý danh mục phim, kiểm soát tình trạng phát hành và thiết lập thông tin hiển thị trên hệ thống rạp CineMeow
+                    <p className="text-xs text-[#5d5f60] mt-1">
+                        Quản lý danh mục phim, trạng thái phát hành và thông tin hiển thị
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                     <Button
                         variant="outlined"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
+                        startIcon={<RefreshOutlinedIcon sx={{ fontSize: 16 }} className={isRefreshing ? "animate-spin" : ""} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 500,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
+                            borderRadius: "6px",
+                            borderColor: "#e8eaec",
+                            color: "#131416",
+                            bgcolor: "#ffffff",
+                            "&:hover": { borderColor: "#cdced1", backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Làm mới
@@ -669,17 +665,15 @@ export default function MovieManagementPage() {
                     <Button
                         variant="contained"
                         onClick={handleAddClick}
-                        startIcon={<AddOutlinedIcon />}
+                        startIcon={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 800,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                            "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                            },
+                            borderRadius: "6px",
+                            backgroundColor: "#1d5fbf",
+                            "&:hover": { backgroundColor: "#174ca0" },
                         }}
                     >
                         Thêm phim mới
@@ -727,7 +721,7 @@ export default function MovieManagementPage() {
             </FilterToolbar>
 
             {/* 4. DATAGRID TABLE: Spacious 140px rowHeight, 80x114px Posters */}
-            <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-white border border-[#e8eaec] rounded-lg overflow-hidden">
                 {isLoading ? (
                     <TableSkeleton paginationModel={paginationModel} />
                 ) : (
@@ -745,25 +739,22 @@ export default function MovieManagementPage() {
                                 border: "none",
                                 fontFamily: "inherit",
                                 "& .MuiDataGrid-columnHeaders": {
-                                    bgcolor: "#F8FAFC",
-                                    borderBottom: "1px solid #E2E8F0",
-                                    fontWeight: 700,
-                                    fontSize: "11px",
-                                    color: "#475569",
-                                    textTransform: "uppercase",
-                                    letterSpacing: "0.05em",
-                                    py: 1,
+                                    bgcolor: "#f9fbfc",
+                                    borderBottom: "1px solid #e8eaec",
+                                    fontWeight: 500,
+                                    fontSize: "12px",
+                                    color: "#5d5f60",
                                 },
                                 "& .MuiDataGrid-cell": {
-                                    borderBottom: "1px solid #F1F5F9",
+                                    borderBottom: "1px solid #f0f1f2",
                                     display: "flex",
                                     alignItems: "center",
                                 },
                                 "& .MuiDataGrid-row:hover": {
-                                    bgcolor: "#F8FAFC/80",
+                                    bgcolor: "#f4f6f8",
                                 },
                                 "& .MuiDataGrid-footerContainer": {
-                                    borderTop: "1px solid #E2E8F0",
+                                    borderTop: "1px solid #e8eaec",
                                 },
                             }}
                         />
@@ -779,10 +770,11 @@ export default function MovieManagementPage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "20px",
+                            borderRadius: "12px",
                             overflow: "hidden",
-                            boxShadow: "0 25px 50px -12px rgba(15, 23, 42, 0.25)",
+                            border: "1px solid #e8eaec",
                         },
                     },
                 }}
@@ -790,39 +782,37 @@ export default function MovieManagementPage() {
                 {previewMovie && (
                     <div>
                         {/* Backdrop Banner */}
-                        <div className="relative h-52 bg-slate-900 overflow-hidden">
+                        <div className="relative h-52 bg-[#131416] overflow-hidden">
                             {previewMovie.backdrop ? (
                                 <img
                                     src={previewMovie.backdrop}
                                     alt={previewMovie.title}
-                                    className="w-full h-full object-cover opacity-60"
+                                    className="w-full h-full object-cover opacity-55"
                                 />
                             ) : (
-                                <div className="w-full h-full bg-gradient-to-r from-violet-900 to-indigo-900 opacity-80" />
+                                <div className="w-full h-full bg-[#1d5fbf]/20" />
                             )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
+                            <div className="absolute inset-0 bg-[#131416]/55" />
 
-                            {/* Close Button */}
                             <button
                                 type="button"
                                 onClick={() => setPreviewMovie(null)}
-                                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition cursor-pointer"
+                                className="absolute top-3.5 right-3.5 w-8 h-8 rounded-md bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                             </button>
 
-                            {/* Bottom Backdrop Info */}
                             <div className="absolute bottom-4 left-6 right-6 flex items-end justify-between">
                                 <div>
                                     <div className="flex items-center gap-2 mb-1.5">
                                         <StatusChip status={previewMovie.status} configs={MOVIE_STATUS_CONFIG} />
                                         {renderRatingBadge(previewMovie.rating, true)}
                                     </div>
-                                    <h3 className="text-2xl font-black text-white tracking-tight">
+                                    <h3 className="text-xl font-semibold text-white tracking-tight">
                                         {previewMovie.title}
                                     </h3>
                                     {previewMovie.tagline && (
-                                        <p className="text-xs text-slate-300 italic mt-0.5">
+                                        <p className="text-xs text-[#e8eaec] italic mt-0.5">
                                             "{previewMovie.tagline}"
                                         </p>
                                     )}
@@ -831,10 +821,9 @@ export default function MovieManagementPage() {
                         </div>
 
                         {/* Content Body */}
-                        <div className="p-6 space-y-5">
+                        <div className="p-6 space-y-5 bg-white">
                             <div className="flex flex-col sm:flex-row gap-5">
-                                {/* Large Poster Preview */}
-                                <div className="w-32 h-48 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 shadow-md">
+                                <div className="w-32 h-48 rounded-lg overflow-hidden bg-[#f4f6f8] border border-[#e8eaec] shrink-0">
                                     <img
                                         src={previewMovie.poster}
                                         alt={previewMovie.title}
@@ -842,51 +831,49 @@ export default function MovieManagementPage() {
                                     />
                                 </div>
 
-                                {/* Main Specs */}
                                 <div className="flex-1 space-y-3">
                                     <div>
-                                        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide">
+                                        <h4 className="text-xs font-semibold text-[#5d5f60]">
                                             Tóm tắt nội dung
                                         </h4>
-                                        <p className="text-xs text-slate-700 leading-relaxed mt-1">
+                                        <p className="text-xs text-[#131416] leading-relaxed mt-1">
                                             {previewMovie.overview}
                                         </p>
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-3 text-xs">
                                         <div>
-                                            <span className="text-slate-400 font-medium">Đạo diễn: </span>
-                                            <span className="font-bold text-slate-800">
+                                            <span className="text-[#5d5f60]">Đạo diễn: </span>
+                                            <span className="font-semibold text-[#131416]">
                                                 {previewMovie.director || "Chưa cập nhật"}
                                             </span>
                                         </div>
                                         <div>
-                                            <span className="text-slate-400 font-medium">Thời lượng: </span>
-                                            <span className="font-bold text-slate-800">
+                                            <span className="text-[#5d5f60]">Thời lượng: </span>
+                                            <span className="font-semibold text-[#131416] tabular-nums">
                                                 {formatDuration(previewMovie.duration).text}
                                             </span>
                                         </div>
                                         <div>
-                                            <span className="text-slate-400 font-medium">Khởi chiếu: </span>
-                                            <span className="font-bold text-slate-800">
+                                            <span className="text-[#5d5f60]">Khởi chiếu: </span>
+                                            <span className="font-semibold text-[#131416] tabular-nums">
                                                 {formatReleaseDate(previewMovie.releaseDate)}
                                             </span>
                                         </div>
                                         <div>
-                                            <span className="text-slate-400 font-medium">Quốc gia: </span>
-                                            <span className="font-bold text-slate-800">
+                                            <span className="text-[#5d5f60]">Quốc gia: </span>
+                                            <span className="font-semibold text-[#131416]">
                                                 {previewMovie.originCountry || "Việt Nam"}
                                             </span>
                                         </div>
                                     </div>
 
-                                    {/* Genres */}
                                     <div>
-                                        <span className="text-xs text-slate-400 font-medium mr-2">Thể loại:</span>
+                                        <span className="text-xs text-[#5d5f60] mr-2">Thể loại:</span>
                                         {extractGenreNames(previewMovie.genres).map((g, i) => (
                                             <span
                                                 key={i}
-                                                className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-violet-50 text-violet-700 mr-1.5"
+                                                className="text-xs font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] mr-1.5"
                                             >
                                                 {g}
                                             </span>
@@ -895,17 +882,16 @@ export default function MovieManagementPage() {
                                 </div>
                             </div>
 
-                            {/* Cast List */}
                             {previewMovie.casts?.length > 0 && (
-                                <div className="border-t border-slate-100 pt-3">
-                                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">
+                                <div className="border-t border-[#f0f1f2] pt-3">
+                                    <h4 className="text-xs font-semibold text-[#5d5f60] mb-2">
                                         Diễn viên chính
                                     </h4>
                                     <div className="flex flex-wrap gap-1.5">
                                         {previewMovie.casts.map((c, i) => (
                                             <span
                                                 key={i}
-                                                className="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"
+                                                className="text-xs font-medium px-2.5 py-1 rounded bg-[#f4f6f8] text-[#131416]"
                                             >
                                                 {c}
                                             </span>
@@ -914,16 +900,15 @@ export default function MovieManagementPage() {
                                 </div>
                             )}
 
-                            {/* Dialog Footer Actions */}
-                            <div className="border-t border-slate-100 pt-4 flex items-center justify-between">
+                            <div className="border-t border-[#f0f1f2] pt-4 flex items-center justify-between">
                                 {previewMovie.trailerUrl ? (
                                     <a
                                         href={previewMovie.trailerUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-xs font-bold text-violet-600 hover:text-violet-800 flex items-center gap-1.5"
+                                        className="text-xs font-semibold text-[#1d5fbf] hover:text-[#174ca0] flex items-center gap-1.5"
                                     >
-                                        <OpenInNewOutlinedIcon sx={{ fontSize: 16 }} />
+                                        <OpenInNewOutlinedIcon sx={{ fontSize: 15 }} />
                                         Xem Trailer chính thức
                                     </a>
                                 ) : (
@@ -934,16 +919,16 @@ export default function MovieManagementPage() {
                                     <button
                                         type="button"
                                         onClick={() => setPreviewMovie(null)}
-                                        className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer"
+                                        className="h-8 px-3.5 rounded-md border border-[#e8eaec] text-[#131416] hover:bg-[#f4f6f8] text-xs font-medium cursor-pointer transition-colors"
                                     >
                                         Đóng
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => handleEditClick(previewMovie.fullData)}
-                                        className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                                        className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                                     >
-                                        <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                                        <EditOutlinedIcon sx={{ fontSize: 15 }} />
                                         Chỉnh sửa phim
                                     </button>
                                 </div>
@@ -959,27 +944,29 @@ export default function MovieManagementPage() {
                 onClose={() => setOpenDeleteDialog(false)}
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "16px",
+                            borderRadius: "12px",
+                            border: "1px solid #e8eaec",
                             p: 1,
                             maxWidth: 420,
                         },
                     },
                 }}
             >
-                <DialogTitle sx={{ fontWeight: 800, fontSize: "16px", color: "#0F172A" }}>
+                <DialogTitle sx={{ fontWeight: 600, fontSize: "16px", color: "#131416" }}>
                     Xác nhận gỡ bỏ phim?
                 </DialogTitle>
                 <DialogContent>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Bạn có chắc chắn muốn gỡ bỏ phim{" "}
-                        <span className="font-bold text-slate-900">"{movieToDelete?.title}"</span> khỏi danh sách phát hành không? Thao tác này sẽ cập nhật trạng thái phân phối phim.
+                        <span className="font-semibold text-[#131416]">"{movieToDelete?.title}"</span> khỏi danh sách phát hành không? Thao tác này sẽ cập nhật trạng thái phân phối phim.
                     </p>
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2 }}>
                     <Button
                         onClick={() => setOpenDeleteDialog(false)}
-                        sx={{ textTransform: "none", fontWeight: 600, color: "#64748B" }}
+                        sx={{ textTransform: "none", fontWeight: 500, color: "#5d5f60" }}
                     >
                         Hủy bỏ
                     </Button>
@@ -989,9 +976,10 @@ export default function MovieManagementPage() {
                         onClick={handleConfirmDelete}
                         sx={{
                             textTransform: "none",
-                            fontWeight: 700,
-                            borderRadius: "10px",
-                            boxShadow: "none",
+                            fontWeight: 600,
+                            borderRadius: "6px",
+                            bgcolor: "#c4242a",
+                            "&:hover": { bgcolor: "#831c1e" },
                         }}
                     >
                         Xác nhận gỡ bỏ

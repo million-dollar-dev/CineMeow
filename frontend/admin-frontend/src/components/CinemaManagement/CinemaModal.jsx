@@ -1,14 +1,10 @@
 import React, { useEffect, useState, useMemo } from "react";
 import {
     Dialog,
-    DialogTitle,
     DialogContent,
-    DialogActions,
     TextField,
-    Button,
     MenuItem,
     CircularProgress,
-    Box,
     Tabs,
     Tab,
 } from "@mui/material";
@@ -20,7 +16,6 @@ import { useDispatch } from "react-redux";
 // Material Icons
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
-import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
@@ -86,7 +81,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
     const watchedValues = useWatch({ control });
 
     // 1. Data queries
-    const { data: brandResponse, isLoading: isLoadingBrands } = useGetAllBrandsQuery();
+    const { data: brandResponse } = useGetAllBrandsQuery();
     const brands = useMemo(() => {
         const apiBrands = brandResponse?.data;
         if (apiBrands && apiBrands.length > 0) return apiBrands;
@@ -170,12 +165,12 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
             fullWidth
             slotProps={{
                 paper: {
+                    elevation: 0,
                     sx: {
-                        borderRadius: "24px",
+                        borderRadius: "12px",
                         overflow: "hidden",
-                        boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
                         background: "#ffffff",
-                        border: "1px solid rgba(226, 232, 240, 0.8)",
+                        border: "1px solid #e8eaec",
                         maxHeight: "92vh",
                         display: "flex",
                         flexDirection: "column",
@@ -183,37 +178,22 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                 },
             }}
         >
-            {/* Top Gradient Stripe */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-
             {/* 1. MODAL HEADER */}
-            <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-                <div className="flex items-center gap-3.5">
-                    <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${
-                            mode === "add"
-                                ? "bg-violet-50 text-violet-600 border border-violet-100"
-                                : "bg-indigo-50 text-indigo-600 border border-indigo-100"
-                        }`}
-                    >
-                        <StorefrontOutlinedIcon sx={{ fontSize: 24 }} />
+            <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#f4f6f8] text-[#1d5fbf] flex items-center justify-center shrink-0">
+                        <StorefrontOutlinedIcon sx={{ fontSize: 20 }} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                                {mode === "add" ? "Thêm Cụm Rạp Chiếu Mới" : `Hiệu Chỉnh: ${cinemaData?.name || "Cụm Rạp"}`}
+                            <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
+                                {mode === "add" ? "Thêm cụm rạp chiếu mới" : `Hiệu chỉnh: ${cinemaData?.name || "Cụm rạp"}`}
                             </h2>
-                            <span
-                                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border tracking-wider ${
-                                    mode === "add"
-                                        ? "bg-violet-50 text-violet-700 border-violet-200"
-                                        : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                                }`}
-                            >
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0">
                                 {mode === "add" ? "Tạo mới" : "Cập nhật"}
                             </span>
                         </div>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">
+                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate">
                             {mode === "add"
                                 ? "Khai báo địa điểm cụm rạp, thương hiệu và định dạng phòng chiếu vào mạng lưới"
                                 : "Cập nhật thông tin rạp, vị trí bản đồ và quản lý sơ đồ phòng chiếu"}
@@ -221,14 +201,14 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2 shrink-0">
                     {mode === "edit" && (
-                        <div className="hidden sm:flex bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+                        <div className="hidden sm:flex bg-[#f4f6f8] p-0.5 rounded-md border border-[#e8eaec]">
                             <button
                                 type="button"
                                 onClick={() => setTab(0)}
-                                className={`px-3 py-1 text-xs font-bold rounded-lg transition cursor-pointer ${
-                                    tab === 0 ? "bg-white text-violet-700 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+                                className={`h-7 px-3 text-xs rounded transition-colors cursor-pointer ${
+                                    tab === 0 ? "bg-white text-[#1d5fbf] font-semibold" : "text-[#5d5f60] hover:text-[#131416] font-medium"
                                 }`}
                             >
                                 Thông tin rạp
@@ -236,8 +216,8 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                             <button
                                 type="button"
                                 onClick={() => setTab(1)}
-                                className={`px-3 py-1 text-xs font-bold rounded-lg transition cursor-pointer ${
-                                    tab === 1 ? "bg-white text-violet-700 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+                                className={`h-7 px-3 text-xs rounded transition-colors cursor-pointer tabular-nums ${
+                                    tab === 1 ? "bg-white text-[#1d5fbf] font-semibold" : "text-[#5d5f60] hover:text-[#131416] font-medium"
                                 }`}
                             >
                                 Phòng chiếu ({rooms.length})
@@ -248,7 +228,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-xl border border-slate-200/80 hover:bg-slate-100/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer"
+                        className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                         title="Đóng cửa sổ"
                     >
                         <CloseOutlinedIcon sx={{ fontSize: 18 }} />
@@ -256,9 +236,8 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                 </div>
             </div>
 
-            {/* Mobile Tab Switcher */}
             {mode === "edit" && (
-                <div className="sm:hidden px-6 pt-3 bg-white border-b border-slate-200/60">
+                <div className="sm:hidden px-6 pt-2 bg-white border-b border-[#e8eaec]">
                     <Tabs
                         value={tab}
                         onChange={(e, val) => setTab(val)}
@@ -266,8 +245,8 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                         indicatorColor="primary"
                         sx={{ minHeight: 40 }}
                     >
-                        <Tab label="Thông tin rạp" sx={{ textTransform: "none", fontWeight: 700, fontSize: "12px", minHeight: 40 }} />
-                        <Tab label={`Phòng chiếu (${rooms.length})`} sx={{ textTransform: "none", fontWeight: 700, fontSize: "12px", minHeight: 40 }} />
+                        <Tab label="Thông tin rạp" sx={{ textTransform: "none", fontWeight: 600, fontSize: "12px", minHeight: 40 }} />
+                        <Tab label={`Phòng chiếu (${rooms.length})`} sx={{ textTransform: "none", fontWeight: 600, fontSize: "12px", minHeight: 40 }} />
                     </Tabs>
                 </div>
             )}
@@ -279,16 +258,14 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                         <div className="grid grid-cols-12 gap-6">
                             {/* LEFT COLUMN: FORM INPUTS (7 cols) */}
                             <div className="col-span-12 lg:col-span-7 flex flex-col gap-5">
-                                {/* Card 1: Nhận diện & Thương hiệu */}
-                                <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                    <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                                        <LayersOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                            1. Nhận Diện Cụm Rạp & Thương Hiệu
+                                <div className="flex flex-col gap-4 p-5 rounded-lg bg-white border border-[#e8eaec]">
+                                    <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                        <LayersOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                        <h3 className="text-xs font-semibold text-[#131416]">
+                                            1. Nhận diện cụm rạp & thương hiệu
                                         </h3>
                                     </div>
 
-                                    {/* Cinema Name */}
                                     <Controller
                                         name="name"
                                         control={control}
@@ -300,7 +277,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                 fullWidth
                                                 size="small"
                                                 slotProps={{
-                                                    input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.name}
                                                 helperText={errors.name?.message}
@@ -308,8 +285,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                         )}
                                     />
 
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                        {/* Brand Select */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <Controller
                                             name="brandId"
                                             control={control}
@@ -321,7 +297,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                     fullWidth
                                                     size="small"
                                                     slotProps={{
-                                                        input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                        input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                     }}
                                                     error={!!errors.brandId}
                                                     helperText={errors.brandId?.message}
@@ -335,10 +311,10 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                                         <img
                                                                             src={b.logoUrl}
                                                                             alt={b.name}
-                                                                            className="w-5 h-5 rounded-full object-cover border border-slate-200"
+                                                                            className="w-5 h-5 rounded-full object-cover border border-[#e8eaec]"
                                                                         />
                                                                     )}
-                                                                    <span className="font-semibold text-slate-800 text-xs truncate">
+                                                                    <span className="font-medium text-[#131416] text-xs truncate">
                                                                         {b.name}
                                                                     </span>
                                                                 </div>
@@ -353,13 +329,13 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                                     <img
                                                                         src={b.logoUrl}
                                                                         alt={b.name}
-                                                                        className="w-6 h-6 rounded-full object-cover border border-slate-200"
+                                                                        className="w-6 h-6 rounded-full object-cover border border-[#e8eaec]"
                                                                     />
                                                                 )}
                                                                 <div>
-                                                                    <p className="text-xs font-bold text-slate-800">{b.name}</p>
+                                                                    <p className="text-xs font-semibold text-[#131416]">{b.name}</p>
                                                                     {b.description && (
-                                                                        <p className="text-[10px] text-slate-400 line-clamp-1">{b.description}</p>
+                                                                        <p className="text-[11px] text-[#5d5f60] line-clamp-1">{b.description}</p>
                                                                     )}
                                                                 </div>
                                                             </div>
@@ -369,7 +345,6 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                             )}
                                         />
 
-                                        {/* City Select / Input */}
                                         <Controller
                                             name="city"
                                             control={control}
@@ -381,7 +356,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                     fullWidth
                                                     size="small"
                                                     slotProps={{
-                                                        input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                        input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                     }}
                                                     error={!!errors.city}
                                                     helperText={errors.city?.message}
@@ -391,16 +366,14 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                     </div>
                                 </div>
 
-                                {/* Card 2: Địa chỉ & Hình ảnh ngoại cảnh */}
-                                <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                    <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                                        <LocationOnOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                            2. Vị Trí & Không Gian Rạp
+                                <div className="flex flex-col gap-4 p-5 rounded-lg bg-white border border-[#e8eaec]">
+                                    <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                        <LocationOnOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                        <h3 className="text-xs font-semibold text-[#131416]">
+                                            2. Vị trí & Không gian rạp
                                         </h3>
                                     </div>
 
-                                    {/* Address */}
                                     <Controller
                                         name="address"
                                         control={control}
@@ -414,7 +387,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                 multiline
                                                 rows={2}
                                                 slotProps={{
-                                                    input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.address}
                                                 helperText={errors.address?.message}
@@ -422,7 +395,6 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                         )}
                                     />
 
-                                    {/* Image URL */}
                                     <Controller
                                         name="imageUrl"
                                         control={control}
@@ -434,7 +406,7 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                 fullWidth
                                                 size="small"
                                                 slotProps={{
-                                                    input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.imageUrl}
                                                 helperText={errors.imageUrl?.message || "Nhập link ảnh chất lượng cao để hiển thị trên website & ứng dụng"}
@@ -446,28 +418,26 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
 
                             {/* RIGHT COLUMN: LIVE CINEMA CARD PREVIEW (5 cols) */}
                             <div className="col-span-12 lg:col-span-5">
-                                <div className="sticky top-2 space-y-3">
+                                <div className="sticky top-2 space-y-2.5">
                                     <div className="flex items-center justify-between px-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                                            <h4 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                                Live Cinema Showcase
+                                            <span className="w-2 h-2 rounded-full bg-[#1e7b4f]" />
+                                            <h4 className="text-xs font-semibold text-[#131416]">
+                                                Xem trước thẻ rạp
                                             </h4>
                                         </div>
-                                        <span className="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
-                                            Xem trước rạp
+                                        <span className="text-[11px] font-medium text-[#1d5fbf] bg-[#eef4fc] px-2 py-0.5 rounded">
+                                            Live Cinema Showcase
                                         </span>
                                     </div>
 
-                                    {/* Real-time Cinema Card */}
-                                    <div className="relative rounded-3xl bg-[#090A10] border border-zinc-800 shadow-2xl text-white overflow-hidden">
-                                        {/* Hero Hall Image Banner */}
-                                        <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+                                    <div className="relative rounded-xl bg-[#131416] border border-[#353736] text-white overflow-hidden">
+                                        <div className="relative h-44 w-full overflow-hidden bg-[#131416]">
                                             {watchedValues?.imageUrl ? (
                                                 <img
                                                     src={watchedValues.imageUrl}
                                                     alt="Hall preview"
-                                                    className="w-full h-full object-cover filter brightness-90 transition-all duration-300"
+                                                    className="w-full h-full object-cover opacity-80 transition-opacity duration-300"
                                                     onError={(e) => {
                                                         e.target.onerror = null;
                                                         e.target.src =
@@ -475,16 +445,15 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                     }}
                                                 />
                                             ) : (
-                                                <div className="w-full h-full bg-gradient-to-r from-violet-950 via-indigo-950 to-slate-900 flex flex-col items-center justify-center text-zinc-500">
-                                                    <ImageOutlinedIcon sx={{ fontSize: 36 }} className="opacity-50 mb-1" />
+                                                <div className="w-full h-full bg-[#1d5fbf]/15 flex flex-col items-center justify-center text-[#cdced1]">
+                                                    <ImageOutlinedIcon sx={{ fontSize: 34 }} className="opacity-60 mb-1" />
                                                     <span className="text-xs font-medium">Chưa có ảnh không gian rạp</span>
                                                 </div>
                                             )}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-[#090A10] via-[#090A10]/40 to-transparent" />
+                                            <div className="absolute inset-0 bg-[#131416]/45" />
 
-                                            {/* Brand Logo overlay top left */}
                                             {selectedBrand && (
-                                                <div className="absolute top-3 left-3 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20 flex items-center gap-1.5 z-10">
+                                                <div className="absolute top-3 left-3 bg-[#131416]/85 px-2.5 py-1 rounded-md border border-white/20 flex items-center gap-1.5 z-10">
                                                     {selectedBrand.logoUrl && (
                                                         <img
                                                             src={selectedBrand.logoUrl}
@@ -492,55 +461,52 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                                                             className="w-4 h-4 rounded-full object-cover"
                                                         />
                                                     )}
-                                                    <span className="text-[10px] font-black uppercase text-violet-300">
+                                                    <span className="text-[11px] font-semibold text-white">
                                                         {selectedBrand.name}
                                                     </span>
                                                 </div>
                                             )}
                                         </div>
 
-                                        {/* Card Body Specs */}
                                         <div className="p-5 space-y-3.5">
                                             <div>
-                                                <h3 className="text-base font-black text-white leading-snug">
+                                                <h3 className="text-base font-semibold text-white leading-snug">
                                                     {watchedValues?.name || "Tên cụm rạp CineMeow..."}
                                                 </h3>
                                                 <div className="flex items-center gap-2 mt-1">
-                                                    <span className="text-[11px] font-bold text-amber-400 flex items-center gap-1">
+                                                    <span className="text-xs font-medium text-[#e8eaec] flex items-center gap-1">
                                                         <LocationOnOutlinedIcon sx={{ fontSize: 13 }} />
                                                         <span>{watchedValues?.city || "Chưa chọn thành phố"}</span>
                                                     </span>
-                                                    <span className="text-zinc-600">•</span>
-                                                    <span className="text-[11px] text-zinc-400 font-semibold">
+                                                    <span className="text-[#5d5f60]">·</span>
+                                                    <span className="text-xs text-[#cdced1] tabular-nums">
                                                         {mode === "edit" ? `${rooms.length} phòng máy` : "Mạng lưới chuẩn quốc tế"}
                                                     </span>
                                                 </div>
                                             </div>
 
-                                            {/* Address Info */}
-                                            <div className="p-3 rounded-2xl bg-zinc-900/90 border border-zinc-800 text-xs">
-                                                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide block">
+                                            <div className="p-3 rounded-lg bg-white/5 border border-white/10 text-xs">
+                                                <span className="text-[11px] font-medium text-[#cdced1] block">
                                                     Vị trí địa chỉ
                                                 </span>
-                                                <p className="text-zinc-300 font-medium text-[11px] mt-0.5 line-clamp-2">
+                                                <p className="text-white font-medium text-xs mt-0.5 line-clamp-2">
                                                     {watchedValues?.address || "Chưa nhập địa chỉ chi tiết..."}
                                                 </p>
                                             </div>
 
-                                            {/* Quick Specs Hotline & Hours */}
-                                            <div className="grid grid-cols-2 gap-2 text-xs">
-                                                <div className="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800/80 flex items-center gap-2">
-                                                    <PhoneInTalkOutlinedIcon sx={{ fontSize: 16 }} className="text-emerald-400" />
+                                            <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
+                                                <div className="p-2.5 rounded-lg bg-white/5 border border-white/10 flex items-center gap-2">
+                                                    <PhoneInTalkOutlinedIcon sx={{ fontSize: 15 }} className="text-[#dcfae5]" />
                                                     <div>
-                                                        <span className="text-[9px] text-zinc-500 uppercase font-bold block">Hotline</span>
-                                                        <span className="text-[11px] font-bold text-zinc-200">1900 6017</span>
+                                                        <span className="text-[10px] text-[#cdced1] block">Hotline</span>
+                                                        <span className="text-xs font-semibold text-white">1900 6017</span>
                                                     </div>
                                                 </div>
-                                                <div className="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800/80 flex items-center gap-2">
-                                                    <AccessTimeOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-400" />
+                                                <div className="p-2.5 rounded-lg bg-white/5 border border-white/10 flex items-center gap-2">
+                                                    <AccessTimeOutlinedIcon sx={{ fontSize: 15 }} className="text-[#eef4fc]" />
                                                     <div>
-                                                        <span className="text-[9px] text-zinc-500 uppercase font-bold block">Giờ mở cửa</span>
-                                                        <span className="text-[11px] font-bold text-zinc-200">08:30 - 00:30</span>
+                                                        <span className="text-[10px] text-[#cdced1] block">Giờ mở cửa</span>
+                                                        <span className="text-xs font-semibold text-white">08:30 - 00:30</span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -550,34 +516,33 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                             </div>
                         </div>
 
-                        {/* Modal Footer Actions */}
-                        <div className="border-t border-slate-100 pt-5 mt-6 -mx-2 -mb-2 px-4 py-3 bg-slate-50/90 rounded-b-2xl flex items-center justify-between">
-                            <span className="text-xs text-slate-400 font-medium">
+                        <div className="border-t border-[#f0f1f2] pt-4 mt-5 -mx-2 -mb-2 px-4 py-3 bg-[#f4f6f8]/60 rounded-b-lg flex items-center justify-between">
+                            <span className="text-xs text-[#5d5f60]">
                                 * Các trường có dấu sao đỏ là bắt buộc nhập
                             </span>
 
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100/80 text-xs font-semibold cursor-pointer transition"
+                                    className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                                 >
                                     Hủy bỏ
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isCreating || isUpdating}
-                                    className="px-6 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition disabled:opacity-50"
+                                    className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                                 >
                                     {isCreating || isUpdating ? (
                                         <>
-                                            <CircularProgress size={15} color="inherit" />
+                                            <CircularProgress size={14} color="inherit" />
                                             <span>Đang xử lý...</span>
                                         </>
                                     ) : (
                                         <>
-                                            <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 16 }} />
-                                            <span>{mode === "add" ? "Tạo Cụm Rạp Mới" : "Lưu Thay Đổi"}</span>
+                                            <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                                            <span>{mode === "add" ? "Tạo cụm rạp mới" : "Lưu thay đổi"}</span>
                                         </>
                                     )}
                                 </button>
@@ -585,17 +550,16 @@ export default function CinemaModal({ open, onClose, cinemaData, mode = "add", i
                         </div>
                     </form>
                 ) : (
-                    /* Tab 1: Danh sách phòng chiếu */
                     <div className="py-2">
                         <ListRoomTab rooms={rooms} onClose={onClose} cinemaId={cinemaData?.id} cinemaName={cinemaData?.name} />
-                        <div className="border-t border-slate-100 pt-4 mt-6 flex items-center justify-between">
-                            <span className="text-xs text-slate-400 font-medium">
+                        <div className="border-t border-[#f0f1f2] pt-4 mt-6 flex items-center justify-between">
+                            <span className="text-xs text-[#5d5f60] tabular-nums">
                                 Tổng số {rooms.length} phòng chiếu đang hoạt động tại cụm rạp này
                             </span>
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100/80 text-xs font-semibold cursor-pointer transition"
+                                className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                             >
                                 Đóng cửa sổ
                             </button>

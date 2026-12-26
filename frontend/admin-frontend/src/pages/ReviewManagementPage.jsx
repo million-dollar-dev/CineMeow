@@ -48,6 +48,8 @@ import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import RestoreOutlinedIcon from "@mui/icons-material/RestoreOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
+import StarRateRoundedIcon from "@mui/icons-material/StarRateRounded";
+import ThumbUpAltOutlinedIcon from "@mui/icons-material/ThumbUpAltOutlined";
 
 export default function ReviewManagementPage() {
     const dispatch = useDispatch();
@@ -111,10 +113,10 @@ export default function ReviewManagementPage() {
             {
                 title: "Tổng số đánh giá",
                 value: `${total}`,
-                subtitle: `${statsData?.rejectedCount ?? 0} từ chối • ${statsData?.hiddenCount ?? 0} đã ẩn`,
+                subtitle: `${statsData?.rejectedCount ?? 0} từ chối · ${statsData?.hiddenCount ?? 0} đã ẩn`,
                 icon: <RateReviewOutlinedIcon fontSize="medium" />,
                 bigIcon: <RateReviewOutlinedIcon fontSize="inherit" />,
-                bgColor: "#7C3AED",
+                bgColor: "#1976d2",
             },
             {
                 title: "Chờ kiểm duyệt",
@@ -122,7 +124,7 @@ export default function ReviewManagementPage() {
                 subtitle: pending > 0 ? "Cần quản trị viên xử lý" : "Không có bài tồn đọng",
                 icon: <HourglassEmptyOutlinedIcon fontSize="medium" />,
                 bigIcon: <HourglassEmptyOutlinedIcon fontSize="inherit" />,
-                bgColor: "#F59E0B",
+                bgColor: "#f57c00",
             },
             {
                 title: "Đã duyệt hiển thị",
@@ -130,7 +132,7 @@ export default function ReviewManagementPage() {
                 subtitle: `${verified} đánh giá đã mua vé`,
                 icon: <CheckCircleOutlineOutlinedIcon fontSize="medium" />,
                 bigIcon: <CheckCircleOutlineOutlinedIcon fontSize="inherit" />,
-                bgColor: "#10B981",
+                bgColor: "#2e7d32",
             },
             {
                 title: "Điểm trung bình",
@@ -138,7 +140,7 @@ export default function ReviewManagementPage() {
                 subtitle: "Tính trên các bài đã duyệt",
                 icon: <StarOutlineRoundedIcon fontSize="medium" />,
                 bigIcon: <StarOutlineRoundedIcon fontSize="inherit" />,
-                bgColor: "#0284C7",
+                bgColor: "#0284c7",
             },
         ];
     }, [statsData]);
@@ -220,11 +222,11 @@ export default function ReviewManagementPage() {
                         <img
                             src={params.row.moviePoster}
                             alt={params.value}
-                            className="w-8 h-11 rounded-md object-cover border border-slate-200 shrink-0"
+                            className="w-8 h-11 rounded object-cover border border-[#e8eaec] shrink-0"
                         />
                     )}
                     <div className="min-w-0">
-                        <p className="text-xs font-bold text-slate-800 truncate">
+                        <p className="text-xs font-semibold text-[#131416] truncate">
                             {params.value || params.row.movieId}
                         </p>
                     </div>
@@ -239,14 +241,14 @@ export default function ReviewManagementPage() {
             renderCell: (params) => (
                 <div className="py-2">
                     <div className="flex items-center gap-1">
-                        <span className="text-xs font-bold text-slate-800 truncate">{params.value}</span>
+                        <span className="text-xs font-semibold text-[#131416] truncate">{params.value}</span>
                         {params.row.verifiedTicket && (
                             <Tooltip title="Đã mua vé xem phim tại rạp">
-                                <VerifiedOutlinedIcon sx={{ fontSize: 14 }} className="text-emerald-600" />
+                                <VerifiedOutlinedIcon sx={{ fontSize: 14 }} className="text-[#1e7b4f]" />
                             </Tooltip>
                         )}
                     </div>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-[#5d5f60]">
                         {params.row.verifiedTicket ? "Đã xem rạp" : "Khán giả tự do"}
                     </p>
                 </div>
@@ -256,9 +258,12 @@ export default function ReviewManagementPage() {
             field: "rating",
             headerName: "Điểm",
             width: 90,
+            align: "right",
+            headerAlign: "right",
             renderCell: (params) => (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs">
-                    ★ {Number(params.value || 0).toFixed(1)}
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#fffbeb] border border-[#a86f0c]/20 text-[#92400e] font-semibold text-xs tabular-nums">
+                    <StarRateRoundedIcon sx={{ fontSize: 14 }} />
+                    {Number(params.value || 0).toFixed(1)}
                 </span>
             ),
         },
@@ -270,11 +275,11 @@ export default function ReviewManagementPage() {
             renderCell: (params) => (
                 <div className="py-2 min-w-0">
                     {params.row.title && (
-                        <p className="text-xs font-bold text-slate-800 truncate">{params.row.title}</p>
+                        <p className="text-xs font-semibold text-[#131416] truncate">{params.row.title}</p>
                     )}
-                    <p className="text-xs text-slate-600 line-clamp-2">{params.value}</p>
+                    <p className="text-xs text-[#5d5f60] line-clamp-2">{params.value}</p>
                     {params.row.moderationNote && (
-                        <p className="text-[11px] text-rose-600 font-medium truncate mt-0.5">
+                        <p className="text-[11px] text-[#c4242a] font-medium truncate mt-0.5">
                             Ghi chú: {params.row.moderationNote}
                         </p>
                     )}
@@ -284,9 +289,14 @@ export default function ReviewManagementPage() {
         {
             field: "likesCount",
             headerName: "Hữu ích",
-            width: 85,
+            width: 90,
+            align: "right",
+            headerAlign: "right",
             renderCell: (params) => (
-                <span className="text-xs font-semibold text-slate-600">{params.value ?? 0} 👍</span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#5d5f60] tabular-nums">
+                    {params.value ?? 0}
+                    <ThumbUpAltOutlinedIcon sx={{ fontSize: 13 }} />
+                </span>
             ),
         },
         {
@@ -302,7 +312,7 @@ export default function ReviewManagementPage() {
             headerName: "Ngày gửi",
             width: 135,
             renderCell: (params) => (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-[#5d5f60] tabular-nums">
                     {params.value ? dayjs(params.value).format("DD/MM/YYYY HH:mm") : "—"}
                 </span>
             ),
@@ -320,7 +330,7 @@ export default function ReviewManagementPage() {
                             <IconButton
                                 size="small"
                                 onClick={() => openModerationDialog(row)}
-                                className="text-violet-600 hover:bg-violet-50"
+                                sx={{ color: "#1d5fbf", borderRadius: "6px", "&:hover": { bgcolor: "#eef4fc" } }}
                             >
                                 <VisibilityOutlinedIcon fontSize="small" />
                             </IconButton>
@@ -332,7 +342,7 @@ export default function ReviewManagementPage() {
                                     size="small"
                                     disabled={isModerating}
                                     onClick={() => executeModeration(row.id, "APPROVE", "Đã duyệt")}
-                                    className="text-emerald-600 hover:bg-emerald-50"
+                                    sx={{ color: "#1e7b4f", borderRadius: "6px", "&:hover": { bgcolor: "#dcfae5" } }}
                                 >
                                     <CheckCircleOutlineOutlinedIcon fontSize="small" />
                                 </IconButton>
@@ -345,7 +355,7 @@ export default function ReviewManagementPage() {
                                     size="small"
                                     disabled={isModerating}
                                     onClick={() => openModerationDialog(row)}
-                                    className="text-amber-600 hover:bg-amber-50"
+                                    sx={{ color: "#92400e", borderRadius: "6px", "&:hover": { bgcolor: "#fffbeb" } }}
                                 >
                                     <VisibilityOffOutlinedIcon fontSize="small" />
                                 </IconButton>
@@ -358,7 +368,7 @@ export default function ReviewManagementPage() {
                                     size="small"
                                     disabled={isModerating}
                                     onClick={() => executeModeration(row.id, "RESTORE", "Đã khôi phục")}
-                                    className="text-sky-600 hover:bg-sky-50"
+                                    sx={{ color: "#1d5fbf", borderRadius: "6px", "&:hover": { bgcolor: "#eef4fc" } }}
                                 >
                                     <RestoreOutlinedIcon fontSize="small" />
                                 </IconButton>
@@ -372,7 +382,7 @@ export default function ReviewManagementPage() {
                                     setReviewToDelete(row);
                                     setDeleteModalOpen(true);
                                 }}
-                                className="text-rose-600 hover:bg-rose-50"
+                                sx={{ color: "#c4242a", borderRadius: "6px", "&:hover": { bgcolor: "#ffedea" } }}
                             >
                                 <DeleteOutlineOutlinedIcon fontSize="small" />
                             </IconButton>
@@ -384,30 +394,33 @@ export default function ReviewManagementPage() {
     ];
 
     return (
-        <div className="py-6 space-y-6">
+        <div className="py-6 space-y-5">
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <RateReviewOutlinedIcon className="text-violet-600" />
-                        <span>Kiểm Duyệt Đánh Giá & Bình Luận Phim</span>
+                    <h2 className="text-[22px] font-semibold text-[#131416] tracking-tight">
+                        Đánh giá & Bình luận phim
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
-                        Quản lý bài review từ khán giả, kiểm duyệt nội dung vi phạm và đồng bộ điểm đánh giá phim
+                    <p className="text-xs text-[#5d5f60] mt-1">
+                        Kiểm duyệt nội dung đánh giá từ khán giả và đồng bộ điểm trung bình phim
                     </p>
                 </div>
 
                 <Button
                     variant="outlined"
                     size="small"
-                    startIcon={<RefreshOutlinedIcon />}
+                    startIcon={<RefreshOutlinedIcon sx={{ fontSize: 16 }} />}
                     onClick={handleRefresh}
                     sx={{
-                        borderRadius: "12px",
+                        height: "32px",
+                        borderRadius: "6px",
                         textTransform: "none",
-                        fontWeight: 700,
-                        borderColor: "#E2E8F0",
-                        color: "#334155",
+                        fontWeight: 500,
+                        fontSize: "12px",
+                        borderColor: "#e8eaec",
+                        color: "#131416",
+                        bgcolor: "#ffffff",
+                        "&:hover": { borderColor: "#cdced1", bgcolor: "#f4f6f8" },
                     }}
                 >
                     Làm mới
@@ -441,16 +454,16 @@ export default function ReviewManagementPage() {
                 <FilterToolbarControls>
                     <SearchInput
                         value={searchQuery}
-                        onChange={(e) => {
-                            setSearchQuery(e.target.value);
+                        onChange={(val) => {
+                            setSearchQuery(val);
                             setPaginationModel((prev) => ({ ...prev, page: 0 }));
                         }}
                         placeholder="Tìm theo tên người gửi, tiêu đề, nội dung..."
                     />
                     <FilterSelect
                         value={verifiedFilter}
-                        onChange={(e) => {
-                            setVerifiedFilter(e.target.value);
+                        onChange={(val) => {
+                            setVerifiedFilter(val);
                             setPaginationModel((prev) => ({ ...prev, page: 0 }));
                         }}
                         options={[
@@ -463,7 +476,7 @@ export default function ReviewManagementPage() {
             </FilterToolbar>
 
             {/* DataGrid */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-lg border border-[#e8eaec] overflow-hidden">
                 {isLoading ? (
                     <TableSkeleton />
                 ) : (
@@ -480,15 +493,21 @@ export default function ReviewManagementPage() {
                         autoHeight
                         sx={{
                             border: "none",
+                            fontFamily: "inherit",
                             "& .MuiDataGrid-columnHeaders": {
-                                backgroundColor: "#F8FAFC",
-                                fontWeight: 700,
+                                backgroundColor: "#f9fbfc",
+                                borderBottom: "1px solid #e8eaec",
+                                fontWeight: 500,
                                 fontSize: "12px",
-                                color: "#475569",
+                                color: "#5d5f60",
                             },
                             "& .MuiDataGrid-cell": {
+                                borderBottom: "1px solid #f0f1f2",
                                 display: "flex",
                                 alignItems: "center",
+                            },
+                            "& .MuiDataGrid-row:hover": {
+                                backgroundColor: "#f4f6f8",
                             },
                         }}
                     />
@@ -501,37 +520,38 @@ export default function ReviewManagementPage() {
                 onClose={() => setModerateModalOpen(false)}
                 maxWidth="sm"
                 fullWidth
-                PaperProps={{ sx: { borderRadius: "20px", p: 1 } }}
+                PaperProps={{ elevation: 0, sx: { borderRadius: "12px", border: "1px solid #e8eaec", p: 0.5 } }}
             >
-                <DialogTitle sx={{ fontWeight: 800, fontSize: "18px" }}>
-                    Chi Tiết & Kiểm Duyệt Đánh Giá
+                <DialogTitle sx={{ fontWeight: 600, fontSize: "16px", color: "#131416" }}>
+                    Chi tiết & Kiểm duyệt đánh giá
                 </DialogTitle>
                 <DialogContent dividers className="space-y-4">
                     {selectedReview && (
                         <>
                             <div className="flex items-start justify-between gap-3">
                                 <div>
-                                    <p className="text-sm font-bold text-slate-900">
+                                    <p className="text-sm font-semibold text-[#131416]">
                                         {selectedReview.movieTitle || selectedReview.movieId}
                                     </p>
-                                    <p className="text-xs text-slate-500">
-                                        Người viết: <strong>{selectedReview.reviewerName}</strong> •{" "}
+                                    <p className="text-xs text-[#5d5f60]">
+                                        Người viết: <strong>{selectedReview.reviewerName}</strong> ·{" "}
                                         {selectedReview.verifiedTicket ? "Đã mua vé rạp" : "Chưa mua vé"}
                                     </p>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-bold text-xs">
-                                        ★ {selectedReview.rating}/10
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#fffbeb] border border-[#a86f0c]/20 text-[#92400e] font-semibold text-xs tabular-nums">
+                                        <StarRateRoundedIcon sx={{ fontSize: 14 }} />
+                                        {selectedReview.rating}/10
                                     </span>
                                     <StatusChip status={selectedReview.status} configs={REVIEW_STATUS_CONFIG} />
                                 </div>
                             </div>
 
                             {selectedReview.title && (
-                                <p className="text-sm font-bold text-slate-800">{selectedReview.title}</p>
+                                <p className="text-sm font-semibold text-[#131416]">{selectedReview.title}</p>
                             )}
 
-                            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 whitespace-pre-line">
+                            <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] text-xs sm:text-sm text-[#131416] whitespace-pre-line">
                                 {selectedReview.content}
                             </div>
 
@@ -540,7 +560,7 @@ export default function ReviewManagementPage() {
                                     {selectedReview.tags.map((t, i) => (
                                         <span
                                             key={i}
-                                            className="px-2 py-0.5 rounded-md bg-violet-50 border border-violet-200 text-violet-700 text-xs font-semibold"
+                                            className="px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] text-xs font-medium"
                                         >
                                             #{t}
                                         </span>
@@ -552,7 +572,7 @@ export default function ReviewManagementPage() {
                                 fullWidth
                                 multiline
                                 rows={2}
-                                label="Ghi chú kiểm duyệt (moderationNote)"
+                                label="Ghi chú kiểm duyệt"
                                 value={moderationNote}
                                 onChange={(e) => setModerationNote(e.target.value)}
                                 placeholder="Nhập lý do duyệt / từ chối / ẩn bài..."
@@ -564,7 +584,7 @@ export default function ReviewManagementPage() {
                 <DialogActions sx={{ px: 3, py: 2, gap: 1 }}>
                     <Button
                         onClick={() => setModerateModalOpen(false)}
-                        sx={{ textTransform: "none", color: "#64748B", fontWeight: 700 }}
+                        sx={{ textTransform: "none", color: "#5d5f60", fontWeight: 500 }}
                     >
                         Đóng
                     </Button>
@@ -583,13 +603,12 @@ export default function ReviewManagementPage() {
                                         moderationNote || "Nội dung không phù hợp"
                                     )
                                 }
-                                sx={{ textTransform: "none", borderRadius: "10px", fontWeight: 700 }}
+                                sx={{ textTransform: "none", borderRadius: "6px", fontWeight: 600 }}
                             >
                                 Từ chối
                             </Button>
                             <Button
                                 variant="contained"
-                                color="success"
                                 startIcon={<CheckCircleOutlineOutlinedIcon />}
                                 disabled={isModerating}
                                 onClick={() =>
@@ -599,7 +618,13 @@ export default function ReviewManagementPage() {
                                         moderationNote || "Hợp lệ"
                                     )
                                 }
-                                sx={{ textTransform: "none", borderRadius: "10px", fontWeight: 700 }}
+                                sx={{
+                                    textTransform: "none",
+                                    borderRadius: "6px",
+                                    fontWeight: 600,
+                                    bgcolor: "#1e7b4f",
+                                    "&:hover": { bgcolor: "#165c3b" },
+                                }}
                             >
                                 Duyệt hiển thị
                             </Button>
@@ -609,7 +634,6 @@ export default function ReviewManagementPage() {
                     {selectedReview?.status === "APPROVED" && (
                         <Button
                             variant="contained"
-                            color="warning"
                             startIcon={<VisibilityOffOutlinedIcon />}
                             disabled={isModerating}
                             onClick={() =>
@@ -619,7 +643,13 @@ export default function ReviewManagementPage() {
                                     moderationNote || "Ẩn bởi quản trị viên"
                                 )
                             }
-                            sx={{ textTransform: "none", borderRadius: "10px", fontWeight: 700 }}
+                            sx={{
+                                textTransform: "none",
+                                borderRadius: "6px",
+                                fontWeight: 600,
+                                bgcolor: "#92400e",
+                                "&:hover": { bgcolor: "#78350f" },
+                            }}
                         >
                             Ẩn bài viết
                         </Button>
@@ -628,7 +658,6 @@ export default function ReviewManagementPage() {
                     {(selectedReview?.status === "HIDDEN" || selectedReview?.status === "REJECTED") && (
                         <Button
                             variant="contained"
-                            color="primary"
                             startIcon={<RestoreOutlinedIcon />}
                             disabled={isModerating}
                             onClick={() =>
@@ -638,7 +667,13 @@ export default function ReviewManagementPage() {
                                     moderationNote || "Khôi phục hiển thị"
                                 )
                             }
-                            sx={{ textTransform: "none", borderRadius: "10px", fontWeight: 700 }}
+                            sx={{
+                                textTransform: "none",
+                                borderRadius: "6px",
+                                fontWeight: 600,
+                                bgcolor: "#1d5fbf",
+                                "&:hover": { bgcolor: "#174ca0" },
+                            }}
                         >
                             Khôi phục & Duyệt
                         </Button>
@@ -652,31 +687,36 @@ export default function ReviewManagementPage() {
                 onClose={() => setDeleteModalOpen(false)}
                 maxWidth="xs"
                 fullWidth
-                PaperProps={{ sx: { borderRadius: "20px", p: 1 } }}
+                PaperProps={{ elevation: 0, sx: { borderRadius: "12px", border: "1px solid #e8eaec", p: 0.5 } }}
             >
-                <DialogTitle sx={{ fontWeight: 800, display: "flex", alignItems: "center", gap: 1 }}>
-                    <WarningAmberOutlinedIcon color="error" />
+                <DialogTitle sx={{ fontWeight: 600, fontSize: "16px", display: "flex", alignItems: "center", gap: 1, color: "#131416" }}>
+                    <WarningAmberOutlinedIcon sx={{ color: "#c4242a", fontSize: 20 }} />
                     Xác nhận xóa đánh giá
                 </DialogTitle>
                 <DialogContent>
-                    <p className="text-xs sm:text-sm text-slate-600">
+                    <p className="text-xs sm:text-sm text-[#5d5f60]">
                         Bạn có chắc chắn muốn xóa vĩnh viễn bài đánh giá của{" "}
-                        <strong>{reviewToDelete?.reviewerName}</strong>? Hành động này không thể hoàn tác.
+                        <strong className="text-[#131416]">{reviewToDelete?.reviewerName}</strong>? Hành động này không thể hoàn tác.
                     </p>
                 </DialogContent>
-                <DialogActions sx={{ px: 3, py: 2 }}>
+                <DialogActions sx={{ px: 3, pb: 2 }}>
                     <Button
                         onClick={() => setDeleteModalOpen(false)}
-                        sx={{ textTransform: "none", color: "#64748B", fontWeight: 700 }}
+                        sx={{ textTransform: "none", color: "#5d5f60", fontWeight: 500 }}
                     >
                         Hủy
                     </Button>
                     <Button
                         variant="contained"
-                        color="error"
                         disabled={isDeleting}
                         onClick={handleConfirmDelete}
-                        sx={{ textTransform: "none", borderRadius: "10px", fontWeight: 700 }}
+                        sx={{
+                            textTransform: "none",
+                            borderRadius: "6px",
+                            fontWeight: 600,
+                            bgcolor: "#c4242a",
+                            "&:hover": { bgcolor: "#831c1e" },
+                        }}
                     >
                         {isDeleting ? "Đang xóa..." : "Xóa vĩnh viễn"}
                     </Button>

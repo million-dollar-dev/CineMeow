@@ -1,9 +1,5 @@
-import React, { useState, useMemo, useEffect } from "react";
-import {
-    Button,
-    Tooltip,
-    IconButton,
-} from "@mui/material";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { Tooltip, IconButton } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { useDispatch } from "react-redux";
 import dayjs from "dayjs";
@@ -14,7 +10,6 @@ import { openSnackbar } from "../redux/slices/snackbarSlice.js";
 // Constants & Mock
 import {
     TRANSACTION_STORAGE_KEY,
-    TRANSACTION_STATUSES,
     TRANSACTION_STATUS_CONFIG,
     PAYMENT_GATEWAYS,
     TRANSACTION_TYPES,
@@ -44,11 +39,7 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import SyncOutlinedIcon from "@mui/icons-material/SyncOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import FilterListOutlinedIcon from "@mui/icons-material/FilterListOutlined";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import CurrencyExchangeOutlinedIcon from "@mui/icons-material/CurrencyExchangeOutlined";
@@ -107,29 +98,6 @@ export default function TransactionManagementPage() {
         setTimeout(() => setIsRefreshing(false), 600);
     };
 
-    // 5. Export Report Handler (JSON)
-    const handleExportData = () => {
-        const dataStr =
-            "data:text/json;charset=utf-8," +
-            encodeURIComponent(JSON.stringify(filteredTransactions, null, 2));
-        const downloadAnchor = document.createElement("a");
-        downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute(
-            "download",
-            `CineMeow_Transactions_Report_${dayjs().format("YYYYMMDD_HHmmss")}.json`
-        );
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
-
-        dispatch(
-            openSnackbar({
-                message: `Đã xuất báo cáo ${filteredTransactions.length} giao dịch thành công!`,
-                type: "success",
-            })
-        );
-    };
-
     // 6. Sync All Gateways Handler (Reconciliation Simulation)
     const handleSyncAllGateways = () => {
         let reconciledCount = 0;
@@ -170,46 +138,52 @@ export default function TransactionManagementPage() {
     };
 
     // 7. Single Transaction Recheck with Gateway
-    const handleRecheckGateway = (txn) => {
-        if (!txn) return;
-        const now = dayjs().format("YYYY-MM-DD HH:mm:ss");
+    const handleRecheckGateway = useCallback(
+        (txn) => {
+            if (!txn) return;
+            const now = dayjs().format("YYYY-MM-DD HH:mm:ss");
 
-        const updated = transactions.map((t) => {
-            if (t.id === txn.id) {
-                const isNowSuccess = t.status === "PENDING" ? "SUCCESS" : t.status;
-                const newTimelineItem = {
-                    time: now,
-                    title: "Truy vấn trạng thái cổng (QueryDR)",
-                    description: `Kiểm tra mã tham chiếu ${t.gatewayRef}. Kết quả: Hợp lệ.`,
-                    status: isNowSuccess,
-                };
-                return {
-                    ...t,
-                    status: isNowSuccess,
-                    completedAt: isNowSuccess === "SUCCESS" && !t.completedAt ? now : t.completedAt,
-                    responseMessage: `Đã đối soát lại lúc ${now}`,
-                    timeline: [...(t.timeline || []), newTimelineItem],
-                };
-            }
-            return t;
-        });
+            setTransactions((prevList) =>
+                prevList.map((t) => {
+                    if (t.id === txn.id) {
+                        const isNowSuccess = t.status === "PENDING" ? "SUCCESS" : t.status;
+                        const newTimelineItem = {
+                            time: now,
+                            title: "Truy vấn trạng thái cổng (QueryDR)",
+                            description: `Kiểm tra mã tham chiếu ${t.gatewayRef}. Kết quả: Hợp lệ.`,
+                            status: isNowSuccess,
+                        };
+                        return {
+                            ...t,
+                            status: isNowSuccess,
+                            completedAt: isNowSuccess === "SUCCESS" && !t.completedAt ? now : t.completedAt,
+                            responseMessage: `Đã đối soát lại lúc ${now}`,
+                            timeline: [...(t.timeline || []), newTimelineItem],
+                        };
+                    }
+                    return t;
+                })
+            );
 
-        setTransactions(updated);
-        if (selectedTxn && selectedTxn.id === txn.id) {
-            setSelectedTxn((prev) => ({
-                ...prev,
-                status: prev.status === "PENDING" ? "SUCCESS" : prev.status,
-                responseMessage: `Đã đối soát lại lúc ${now}`,
-            }));
-        }
+            setSelectedTxn((prev) =>
+                prev && prev.id === txn.id
+                    ? {
+                          ...prev,
+                          status: prev.status === "PENDING" ? "SUCCESS" : prev.status,
+                          responseMessage: `Đã đối soát lại lúc ${now}`,
+                      }
+                    : prev
+            );
 
-        dispatch(
-            openSnackbar({
-                message: `Đã kiểm tra lại giao dịch #${txn.txnCode} với cổng ${txn.gateway}!`,
-                type: "success",
-            })
-        );
-    };
+            dispatch(
+                openSnackbar({
+                    message: `Đã kiểm tra lại giao dịch #${txn.txnCode} với cổng ${txn.gateway}!`,
+                    type: "success",
+                })
+            );
+        },
+        [dispatch]
+    );
 
     // 8. Refund Action Confirmation
     const handleConfirmRefund = ({ transactionId, refundAmount, reason, refundMethod }) => {
@@ -258,18 +232,21 @@ export default function TransactionManagementPage() {
     };
 
     // 9. Copy Helper
-    const handleCopyCode = (code, e) => {
-        if (e) e.stopPropagation();
-        navigator.clipboard.writeText(code);
-        dispatch(
-            openSnackbar({
-                message: `Đã sao chép mã ${code} vào bộ nhớ tạm!`,
-                type: "info",
-            })
-        );
-    };
+    const handleCopyCode = useCallback(
+        (code, e) => {
+            if (e) e.stopPropagation();
+            navigator.clipboard.writeText(code);
+            dispatch(
+                openSnackbar({
+                    message: `Đã sao chép mã ${code} vào bộ nhớ tạm!`,
+                    type: "info",
+                })
+            );
+        },
+        [dispatch]
+    );
 
-    // 10. KPI Statistics Calculation (Watermark Icon Synchronized)
+    // 10. KPI Statistics Calculation
     const stats = useMemo(() => {
         const total = transactions.length;
         const successTxns = transactions.filter((t) => t.status === "SUCCESS");
@@ -291,7 +268,7 @@ export default function TransactionManagementPage() {
                 subtitle: "+18.2% tăng trưởng dòng tiền",
                 icon: <AttachMoneyOutlinedIcon fontSize="medium" />,
                 bigIcon: <AttachMoneyOutlinedIcon fontSize="inherit" />,
-                bgColor: "#1976d2", // Indigo / Blue
+                bgColor: "#1976d2",
             },
             {
                 title: "Giao dịch thành công",
@@ -299,7 +276,7 @@ export default function TransactionManagementPage() {
                 subtitle: `${successTxns.length} / ${total} giao dịch hoàn tất`,
                 icon: <DoneAllOutlinedIcon fontSize="medium" />,
                 bigIcon: <DoneAllOutlinedIcon fontSize="inherit" />,
-                bgColor: "#2e7d32", // Emerald green
+                bgColor: "#2e7d32",
             },
             {
                 title: "Đang chờ đối soát",
@@ -307,7 +284,7 @@ export default function TransactionManagementPage() {
                 subtitle: "Cần xác thực IPN Webhook",
                 icon: <AccessTimeOutlinedIcon fontSize="medium" />,
                 bigIcon: <AccessTimeOutlinedIcon fontSize="inherit" />,
-                bgColor: "#f57c00", // Amber
+                bgColor: "#f57c00",
             },
             {
                 title: "Tổng tiền đã hoàn trả",
@@ -315,7 +292,7 @@ export default function TransactionManagementPage() {
                 subtitle: "Quyết toán qua cổng & ví",
                 icon: <CurrencyExchangeOutlinedIcon fontSize="medium" />,
                 bigIcon: <CurrencyExchangeOutlinedIcon fontSize="inherit" />,
-                bgColor: "#0284c7", // Sky blue
+                bgColor: "#0284c7",
             },
         ];
     }, [transactions]);
@@ -324,22 +301,18 @@ export default function TransactionManagementPage() {
     const filteredTransactions = useMemo(() => {
         let result = [...transactions];
 
-        // Status Tab
         if (statusTab !== "ALL") {
             result = result.filter((t) => t.status === statusTab);
         }
 
-        // Gateway Filter
         if (selectedGateway !== "ALL") {
             result = result.filter((t) => t.gateway === selectedGateway);
         }
 
-        // Type Filter
         if (selectedType !== "ALL") {
             result = result.filter((t) => t.type === selectedType);
         }
 
-        // Search Query
         if (searchQuery.trim()) {
             const query = searchQuery.toLowerCase().trim();
             result = result.filter(
@@ -352,7 +325,6 @@ export default function TransactionManagementPage() {
             );
         }
 
-        // Sort
         result.sort((a, b) => {
             if (sortBy === "NEWEST") {
                 return dayjs(b.createdAt).diff(dayjs(a.createdAt));
@@ -371,6 +343,29 @@ export default function TransactionManagementPage() {
 
         return result;
     }, [transactions, statusTab, selectedGateway, selectedType, searchQuery, sortBy]);
+
+    // 5. Export Report Handler (JSON)
+    const handleExportData = () => {
+        const dataStr =
+            "data:text/json;charset=utf-8," +
+            encodeURIComponent(JSON.stringify(filteredTransactions, null, 2));
+        const downloadAnchor = document.createElement("a");
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute(
+            "download",
+            `CineMeow_Transactions_Report_${dayjs().format("YYYYMMDD_HHmmss")}.json`
+        );
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+
+        dispatch(
+            openSnackbar({
+                message: `Đã xuất báo cáo ${filteredTransactions.length} giao dịch thành công!`,
+                type: "success",
+            })
+        );
+    };
 
     // 12. Reset All Filters
     const handleResetFilters = () => {
@@ -391,36 +386,36 @@ export default function TransactionManagementPage() {
         );
     }, [statusTab, searchQuery, selectedGateway, selectedType, sortBy]);
 
-    // 13. DataGrid Columns Definition (Optimized column widths to prevent horizontal scroll)
+    // 13. DataGrid Columns Definition
     const columns = useMemo(
         () => [
             {
                 field: "txnCode",
-                headerName: "Mã Giao Dịch",
+                headerName: "Mã giao dịch",
                 flex: 1.1,
-                minWidth: 155,
+                minWidth: 165,
                 renderCell: (params) => {
                     const row = params.row;
                     return (
                         <div className="flex flex-col justify-center min-w-0">
                             <div className="flex items-center gap-1 leading-none">
-                                <span className="font-mono text-xs font-black text-slate-900 truncate">
+                                <code className="text-xs font-bold text-[#131416] truncate">
                                     {row.txnCode}
-                                </span>
+                                </code>
                                 <Tooltip title="Sao chép mã" arrow>
                                     <button
                                         type="button"
                                         onClick={(e) => handleCopyCode(row.txnCode, e)}
-                                        className="text-slate-400 hover:text-violet-600 cursor-pointer p-0.5"
+                                        className="text-[#787a7d] hover:text-[#1d5fbf] cursor-pointer p-0.5"
                                     >
                                         <ContentCopyOutlinedIcon sx={{ fontSize: 11 }} />
                                     </button>
                                 </Tooltip>
                             </div>
                             <div className="flex items-center gap-1 mt-1 leading-none">
-                                <span className="text-[10px] font-mono font-medium text-slate-400 truncate">
+                                <code className="text-[10px] font-medium text-[#5d5f60] truncate">
                                     Ref: {row.gatewayRef || "N/A"}
-                                </span>
+                                </code>
                             </div>
                         </div>
                     );
@@ -428,24 +423,26 @@ export default function TransactionManagementPage() {
             },
             {
                 field: "typeAndAmount",
-                headerName: "Số Tiền & Phân Loại",
+                headerName: "Số tiền & Phân loại",
                 flex: 1,
-                minWidth: 135,
+                minWidth: 145,
+                align: "right",
+                headerAlign: "right",
                 renderCell: (params) => {
                     const row = params.row;
                     const isRefund = row.type === "REFUND";
                     const isPayment = row.type === "PAYMENT";
                     return (
-                        <div className="flex flex-col justify-center min-w-0">
+                        <div className="flex flex-col items-end justify-center min-w-0 w-full">
                             <span
-                                className={`font-mono text-xs font-black tracking-tight leading-none ${
-                                    isRefund ? "text-rose-600" : "text-emerald-700"
+                                className={`text-xs font-semibold tracking-tight leading-none tabular-nums ${
+                                    isRefund ? "text-[#c4242a]" : "text-[#1e7b4f]"
                                 }`}
                             >
                                 {isRefund ? "-" : "+"}
                                 {(row.amount || 0).toLocaleString("vi-VN")} ₫
                             </span>
-                            <span className="text-[10px] font-medium text-slate-400 mt-1 leading-none truncate">
+                            <span className="text-[10px] font-medium text-[#5d5f60] mt-1 leading-none truncate">
                                 {isPayment ? "Thanh toán" : isRefund ? "Hoàn tiền" : "Nạp ví"}
                             </span>
                         </div>
@@ -454,34 +451,34 @@ export default function TransactionManagementPage() {
             },
             {
                 field: "gateway",
-                headerName: "Cổng Thanh Toán",
+                headerName: "Cổng thanh toán",
                 flex: 0.8,
-                minWidth: 115,
+                minWidth: 120,
                 renderCell: (params) => {
                     const row = params.row;
                     const gw = PAYMENT_GATEWAYS[row.gateway] || {
                         shortLabel: row.gateway,
-                        badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+                        badgeClass: "bg-[#f5f7fb] text-[#5d5f60] border-[#e8eaec]",
                     };
                     return (
                         <div className="flex flex-col justify-center min-w-0">
                             <span
-                                className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border w-fit leading-none ${gw.badgeClass}`}
+                                className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border w-fit leading-none ${gw.badgeClass}`}
                             >
                                 {gw.shortLabel}
                             </span>
-                            <span className="text-[10px] font-mono text-slate-400 mt-1 leading-none truncate">
+                            <code className="text-[10px] text-[#5d5f60] mt-1 leading-none truncate">
                                 Bank: {row.bankCode || "DIRECT"}
-                            </span>
+                            </code>
                         </div>
                     );
                 },
             },
             {
                 field: "customerInfo",
-                headerName: "Khách Hàng",
+                headerName: "Khách hàng",
                 flex: 1.3,
-                minWidth: 175,
+                minWidth: 180,
                 renderCell: (params) => {
                     const row = params.row;
                     const cust = row.customer || {};
@@ -497,23 +494,20 @@ export default function TransactionManagementPage() {
 
                     return (
                         <div className="flex items-center gap-2.5 w-full h-full min-w-0">
-                            {/* Avatar with Status Dot (Synchronized with User Management Page) */}
-                            <div className="relative w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-500 text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0 self-center">
+                            <div className="w-8 h-8 rounded-lg bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/20 font-semibold text-xs flex items-center justify-center shrink-0 self-center">
                                 {initials}
-                                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-1.5 ring-white bg-emerald-500" />
                             </div>
 
-                            {/* Name & Contact */}
                             <div className="min-w-0 flex-1 flex flex-col justify-center overflow-hidden">
                                 <div className="flex items-center gap-1 leading-none">
-                                    <span className="text-xs font-bold text-slate-900 truncate">
+                                    <span className="text-xs font-semibold text-[#131416] truncate">
                                         {cust.name}
                                     </span>
-                                    <span className="text-[9px] font-mono font-bold text-slate-400 bg-slate-100 px-1 py-0.2 rounded shrink-0">
+                                    <code className="text-[10px] font-semibold text-[#5d5f60] bg-[#f5f7fb] border border-[#e8eaec] px-1 py-0.2 rounded shrink-0">
                                         {cust.membershipCode || "MEM"}
-                                    </span>
+                                    </code>
                                 </div>
-                                <div className="text-[10px] text-slate-400 font-medium truncate mt-0.5 leading-tight">
+                                <div className="text-[11px] text-[#5d5f60] truncate mt-0.5 leading-tight tabular-nums">
                                     {cust.phone}
                                 </div>
                             </div>
@@ -523,7 +517,7 @@ export default function TransactionManagementPage() {
             },
             {
                 field: "status",
-                headerName: "Trạng Thái",
+                headerName: "Trạng thái",
                 flex: 0.8,
                 minWidth: 115,
                 renderCell: (params) => (
@@ -534,17 +528,17 @@ export default function TransactionManagementPage() {
             },
             {
                 field: "createdAt",
-                headerName: "Thời Gian",
+                headerName: "Thời gian",
                 flex: 0.7,
-                minWidth: 95,
+                minWidth: 100,
                 renderCell: (params) => {
                     const row = params.row;
                     return (
-                        <div className="flex flex-col justify-center min-w-0 leading-tight">
-                            <span className="text-xs font-medium text-slate-800">
+                        <div className="flex flex-col justify-center min-w-0 leading-tight tabular-nums">
+                            <span className="text-xs font-medium text-[#131416]">
                                 {dayjs(row.createdAt).format("HH:mm")}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-medium mt-0.5">
+                            <span className="text-[10px] text-[#5d5f60] mt-0.5">
                                 {dayjs(row.createdAt).format("DD/MM/YYYY")}
                             </span>
                         </div>
@@ -553,9 +547,9 @@ export default function TransactionManagementPage() {
             },
             {
                 field: "actions",
-                headerName: "Thao Tác",
-                width: 105,
-                minWidth: 105,
+                headerName: "Thao tác",
+                width: 110,
+                minWidth: 110,
                 sortable: false,
                 align: "right",
                 headerAlign: "right",
@@ -563,7 +557,6 @@ export default function TransactionManagementPage() {
                     const row = params.row;
                     return (
                         <div className="flex items-center justify-end gap-0.5 w-full h-full">
-                            {/* View Details */}
                             <Tooltip title="Chi tiết" arrow>
                                 <IconButton
                                     size="small"
@@ -573,10 +566,11 @@ export default function TransactionManagementPage() {
                                     }}
                                     sx={{
                                         p: "4px",
-                                        color: "#475569",
+                                        color: "#5d5f60",
+                                        borderRadius: "8px",
                                         "&:hover": {
-                                            backgroundColor: "#EFF6FF",
-                                            color: "#2563EB",
+                                            backgroundColor: "#eef4fc",
+                                            color: "#1d5fbf",
                                         },
                                     }}
                                 >
@@ -584,17 +578,17 @@ export default function TransactionManagementPage() {
                                 </IconButton>
                             </Tooltip>
 
-                            {/* Recheck with Gateway */}
                             <Tooltip title="Đối soát" arrow>
                                 <IconButton
                                     size="small"
                                     onClick={() => handleRecheckGateway(row)}
                                     sx={{
                                         p: "4px",
-                                        color: "#475569",
+                                        color: "#5d5f60",
+                                        borderRadius: "8px",
                                         "&:hover": {
-                                            backgroundColor: "#F0FDF4",
-                                            color: "#16A34A",
+                                            backgroundColor: "#dcfae5",
+                                            color: "#1e7b4f",
                                         },
                                     }}
                                 >
@@ -602,7 +596,6 @@ export default function TransactionManagementPage() {
                                 </IconButton>
                             </Tooltip>
 
-                            {/* Refund Button */}
                             {row.status === "SUCCESS" && row.type === "PAYMENT" && (
                                 <Tooltip title="Hoàn tiền" arrow>
                                     <IconButton
@@ -613,10 +606,11 @@ export default function TransactionManagementPage() {
                                         }}
                                         sx={{
                                             p: "4px",
-                                            color: "#475569",
+                                            color: "#5d5f60",
+                                            borderRadius: "8px",
                                             "&:hover": {
-                                                backgroundColor: "#FFF1F2",
-                                                color: "#E11D48",
+                                                backgroundColor: "#ffedea",
+                                                color: "#c4242a",
                                             },
                                         }}
                                     >
@@ -629,102 +623,65 @@ export default function TransactionManagementPage() {
                 },
             },
         ],
-        []
+        [handleCopyCode, handleRecheckGateway]
     );
 
     return (
-        <div className="py-6 space-y-6">
-            {/* 1. PAGE HEADER (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="space-y-5">
+            {/* 1. PAGE HEADER */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#f0f1f2]">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <AccountBalanceWalletOutlinedIcon className="text-violet-600" />
-                        <span>Quản Lý Giao Dịch & Đối Soát</span>
+                    <h2 className="text-[20px] font-bold text-[#131416] tracking-tight flex items-center gap-2">
+                        <AccountBalanceWalletOutlinedIcon className="text-[#1d5fbf]" sx={{ fontSize: 22 }} />
+                        <span>Quản lý giao dịch & đối soát</span>
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
+                    <p className="text-xs text-[#5d5f60] mt-0.5">
                         Tra cứu luồng tiền, đối soát cổng thanh toán VNPay/MoMo/ZaloPay và hoàn tiền theo thời gian thực
                     </p>
                 </div>
 
                 {/* Right Top Actions */}
-                <div className="flex items-center gap-2.5 flex-wrap">
-                    {/* Refresh Button */}
+                <div className="flex items-center gap-2 flex-wrap">
                     <Tooltip title="Tải lại dữ liệu giao dịch mới nhất" arrow>
-                        <Button
-                            variant="outlined"
+                        <button
+                            type="button"
                             onClick={handleRefresh}
-                            startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
-                            sx={{
-                                textTransform: "none",
-                                fontWeight: 700,
-                                fontSize: "12px",
-                                borderRadius: "12px",
-                                borderColor: "#CBD5E1",
-                                color: "#475569",
-                                backgroundColor: "#FFFFFF",
-                                "&:hover": {
-                                    borderColor: "#94A3B8",
-                                    backgroundColor: "#F8FAFC",
-                                },
-                            }}
+                            className="h-8 px-3 rounded-lg border border-[#e8eaec] bg-white hover:bg-[#f5f7fb] text-[#131416] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                            Làm mới
-                        </Button>
+                            <RefreshOutlinedIcon sx={{ fontSize: 15 }} className={isRefreshing ? "animate-spin" : ""} />
+                            <span>Làm mới</span>
+                        </button>
                     </Tooltip>
 
-                    {/* Export Report */}
-                    <Button
-                        variant="outlined"
+                    <button
+                        type="button"
                         onClick={handleExportData}
-                        startIcon={<FileDownloadOutlinedIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#CBD5E1",
-                            color: "#475569",
-                            backgroundColor: "#FFFFFF",
-                            "&:hover": {
-                                borderColor: "#94A3B8",
-                                backgroundColor: "#F8FAFC",
-                            },
-                        }}
+                        className="h-8 px-3 rounded-lg border border-[#e8eaec] bg-white hover:bg-[#f5f7fb] text-[#131416] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        Xuất báo cáo
-                    </Button>
+                        <FileDownloadOutlinedIcon sx={{ fontSize: 15 }} />
+                        <span>Xuất báo cáo</span>
+                    </button>
 
-                    {/* Sync All Gateways */}
-                    <Button
-                        variant="contained"
+                    <button
+                        type="button"
                         onClick={handleSyncAllGateways}
-                        startIcon={<SyncOutlinedIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 800,
-                            fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                            "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                            },
-                        }}
+                        className="h-8 px-3.5 rounded-lg bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        Đối soát toàn bộ cổng
-                    </Button>
+                        <SyncOutlinedIcon sx={{ fontSize: 15 }} />
+                        <span>Đối soát toàn bộ cổng</span>
+                    </button>
                 </div>
             </div>
 
-            {/* 2. STATS KPI GRID (WITH WATERMARK BACKGROUND ICONS) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* 2. STATS KPI GRID */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((item, idx) => (
                     <StatCard key={idx} {...item} />
                 ))}
             </div>
 
-            {/* 3. TOOLBAR CONTROLS: MULTI-FILTER */}
-            <FilterToolbar className="mb-6">
+            {/* 3. TOOLBAR CONTROLS */}
+            <FilterToolbar>
                 <FilterToolbarHeader>
                     <FilterTabs
                         tabs={TRANSACTION_QUICK_TABS}
@@ -778,7 +735,7 @@ export default function TransactionManagementPage() {
             </FilterToolbar>
 
             {/* 4. DATAGRID TABLE */}
-            <div className="rounded-2xl bg-white border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div className="rounded-xl bg-white border border-[#e8eaec] overflow-hidden">
                 <DataGrid
                     rows={filteredTransactions}
                     columns={columns}
@@ -792,18 +749,16 @@ export default function TransactionManagementPage() {
                     sx={{
                         border: "none",
                         "& .MuiDataGrid-columnHeaders": {
-                            backgroundColor: "#F8FAFC",
-                            borderBottom: "1px solid #E2E8F0",
-                            fontSize: "11px",
-                            fontWeight: 800,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.05em",
-                            color: "#64748B",
+                            backgroundColor: "#f9fbfc",
+                            borderBottom: "1px solid #e8eaec",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                            color: "#5d5f60",
                         },
                         "& .MuiDataGrid-row": {
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             "&:hover": {
-                                backgroundColor: "#F8FAFC",
+                                backgroundColor: "#f9fbfc",
                             },
                         },
                         "& .MuiDataGrid-cell": {
@@ -811,11 +766,11 @@ export default function TransactionManagementPage() {
                             alignItems: "center",
                             lineHeight: "normal !important",
                             py: 0,
-                            borderBottom: "none",
+                            borderBottom: "1px solid #f0f1f2",
                         },
                         "& .MuiDataGrid-footerContainer": {
-                            borderTop: "1px solid #F1F5F9",
-                            backgroundColor: "#FFFFFF",
+                            borderTop: "1px solid #e8eaec",
+                            backgroundColor: "#ffffff",
                         },
                     }}
                 />

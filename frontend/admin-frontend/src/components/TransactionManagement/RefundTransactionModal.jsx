@@ -1,15 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
     Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    Button,
     TextField,
     Select,
     MenuItem,
     FormControl,
-    InputLabel,
     Alert,
 } from "@mui/material";
 import CurrencyExchangeOutlinedIcon from "@mui/icons-material/CurrencyExchangeOutlined";
@@ -22,12 +17,21 @@ export default function RefundTransactionModal({
     transaction,
     onConfirmRefund,
 }) {
-    if (!transaction) return null;
-
-    const [refundAmount, setRefundAmount] = useState(transaction.amount || 0);
+    const [refundAmount, setRefundAmount] = useState(() => transaction?.amount || 0);
     const [reason, setReason] = useState("CUSTOMER_REQUEST");
     const [customReason, setCustomReason] = useState("");
     const [refundMethod, setRefundMethod] = useState("GATEWAY_ORIGINAL");
+
+    useEffect(() => {
+        if (open && transaction) {
+            setRefundAmount(transaction.amount || 0);
+            setReason("CUSTOMER_REQUEST");
+            setCustomReason("");
+            setRefundMethod("GATEWAY_ORIGINAL");
+        }
+    }, [open, transaction]);
+
+    if (!transaction) return null;
 
     const formatCurrency = (amount) => {
         return (amount || 0).toLocaleString("vi-VN") + " ₫";
@@ -57,37 +61,38 @@ export default function RefundTransactionModal({
             onClose={onClose}
             maxWidth="sm"
             fullWidth
-            PaperProps={{
-                sx: {
-                    borderRadius: "24px",
-                    boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
-                    overflow: "hidden",
+            slotProps={{
+                paper: {
+                    elevation: 0,
+                    sx: {
+                        borderRadius: "12px",
+                        overflow: "hidden",
+                        background: "#ffffff",
+                        border: "1px solid #e8eaec",
+                        maxHeight: "92vh",
+                        display: "flex",
+                        flexDirection: "column",
+                    },
                 },
             }}
         >
-            {/* Top Stripe Red / Rose Gradient */}
-            <div className="h-1.5 bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 shrink-0" />
-
-            {/* Modal Header */}
-            <DialogTitle
-                sx={{
-                    p: 3,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    borderBottom: "1px solid #F1F5F9",
-                }}
-            >
-                <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100 shadow-2xs">
-                        <CurrencyExchangeOutlinedIcon sx={{ fontSize: 22 }} />
+            {/* 1. MODAL HEADER (AdminModalHeader spec) */}
+            <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#ffedea] text-[#c4242a] flex items-center justify-center shrink-0">
+                        <CurrencyExchangeOutlinedIcon sx={{ fontSize: 20 }} />
                     </div>
-                    <div>
-                        <h3 className="text-base font-black text-slate-900 tracking-tight">
-                            Xác Nhận Hoàn Tiền Giao Dịch
-                        </h3>
-                        <p className="text-xs text-slate-400 font-medium">
-                            Giao dịch gốc: #{transaction.txnCode} • Cổng {transaction.gateway}
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                            <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
+                                Xác nhận hoàn tiền giao dịch
+                            </h2>
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#ffedea] text-[#c4242a] shrink-0">
+                                Hoàn trả
+                            </span>
+                        </div>
+                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate">
+                            Giao dịch gốc: <code>#{transaction.txnCode}</code> • Cổng {transaction.gateway}
                         </p>
                     </div>
                 </div>
@@ -95,56 +100,55 @@ export default function RefundTransactionModal({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer"
+                    className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    title="Đóng cửa sổ"
+                    aria-label="Đóng cửa sổ"
                 >
-                    <CloseOutlinedIcon sx={{ fontSize: 20 }} />
+                    <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                 </button>
-            </DialogTitle>
+            </div>
 
-            {/* Modal Body */}
-            <DialogContent sx={{ p: 3 }} className="space-y-4">
-                {/* Warning Alert */}
+            {/* 2. MODAL BODY */}
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4 bg-white">
                 <Alert
                     severity="warning"
                     icon={<WarningAmberOutlinedIcon sx={{ fontSize: 20 }} />}
                     sx={{
-                        borderRadius: "14px",
+                        borderRadius: "8px",
                         fontSize: "12px",
-                        fontWeight: 600,
-                        backgroundColor: "#FFFBEB",
-                        border: "1px solid #FDE68A",
-                        color: "#92400E",
+                        fontWeight: 500,
+                        backgroundColor: "#fffbeb",
+                        border: "1px solid rgba(168, 111, 12, 0.25)",
+                        color: "#92400e",
                     }}
                 >
                     Lưu ý: Lệnh hoàn tiền qua cổng đối tác không thể hoàn tác sau khi đã gửi đi thành công.
                 </Alert>
 
-                {/* Transaction Snapshot */}
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2 text-xs">
-                    <div className="flex justify-between text-slate-600">
+                <div className="p-4 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-2 text-xs">
+                    <div className="flex justify-between text-[#5d5f60]">
                         <span>Khách hàng nhận hoàn:</span>
-                        <span className="font-black text-slate-900">
+                        <span className="font-semibold text-[#131416] tabular-nums">
                             {transaction.customer?.name} ({transaction.customer?.phone})
                         </span>
                     </div>
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-[#5d5f60]">
                         <span>Số tiền giao dịch ban đầu:</span>
-                        <span className="font-bold text-slate-900">
+                        <span className="font-semibold text-[#131416] tabular-nums">
                             {formatCurrency(transaction.amount)}
                         </span>
                     </div>
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-[#5d5f60]">
                         <span>Mã tham chiếu cổng:</span>
-                        <span className="font-mono text-slate-700">
+                        <code className="text-[#131416] font-medium">
                             {transaction.gatewayRef}
-                        </span>
+                        </code>
                     </div>
                 </div>
 
-                {/* Refund Form Fields */}
-                <div className="space-y-3.5 pt-1">
+                <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-3.5">
                     <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                        <label className="text-xs font-semibold text-[#131416] block mb-1.5">
                             Số tiền hoàn trả (VNĐ)
                         </label>
                         <TextField
@@ -153,32 +157,34 @@ export default function RefundTransactionModal({
                             type="number"
                             value={refundAmount}
                             onChange={(e) => setRefundAmount(e.target.value)}
-                            inputProps={{
-                                min: 1000,
-                                max: transaction.amount,
-                                step: 1000,
+                            slotProps={{
+                                htmlInput: {
+                                    min: 1000,
+                                    max: transaction.amount,
+                                    step: 1000,
+                                },
                             }}
                             sx={{
                                 "& .MuiOutlinedInput-root": {
-                                    borderRadius: "12px",
-                                    fontWeight: 700,
+                                    borderRadius: "8px",
+                                    fontWeight: 600,
                                 },
                             }}
                         />
-                        <span className="text-[11px] text-slate-400 mt-1 block">
+                        <span className="text-[11px] text-[#5d5f60] mt-1 block tabular-nums">
                             Tối đa: {formatCurrency(transaction.amount)}
                         </span>
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                        <label className="text-xs font-semibold text-[#131416] block mb-1.5">
                             Phương thức hoàn tiền
                         </label>
                         <FormControl fullWidth size="small">
                             <Select
                                 value={refundMethod}
                                 onChange={(e) => setRefundMethod(e.target.value)}
-                                sx={{ borderRadius: "12px", fontSize: "12px", fontWeight: 600 }}
+                                sx={{ borderRadius: "8px", fontSize: "12px", fontWeight: 500 }}
                             >
                                 <MenuItem value="GATEWAY_ORIGINAL" sx={{ fontSize: "12px" }}>
                                     Hoàn về tài khoản / thẻ gốc qua cổng ({transaction.gateway})
@@ -191,14 +197,14 @@ export default function RefundTransactionModal({
                     </div>
 
                     <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-1.5">
+                        <label className="text-xs font-semibold text-[#131416] block mb-1.5">
                             Lý do hoàn tiền
                         </label>
                         <FormControl fullWidth size="small">
                             <Select
                                 value={reason}
                                 onChange={(e) => setReason(e.target.value)}
-                                sx={{ borderRadius: "12px", fontSize: "12px", fontWeight: 600 }}
+                                sx={{ borderRadius: "8px", fontSize: "12px", fontWeight: 500 }}
                             >
                                 <MenuItem value="CUSTOMER_REQUEST" sx={{ fontSize: "12px" }}>
                                     Khách hàng yêu cầu hủy vé hợp lệ trước giờ chiếu
@@ -227,53 +233,34 @@ export default function RefundTransactionModal({
                             rows={2}
                             sx={{
                                 "& .MuiOutlinedInput-root": {
-                                    borderRadius: "12px",
+                                    borderRadius: "8px",
                                     fontSize: "12px",
                                 },
                             }}
                         />
                     )}
                 </div>
-            </DialogContent>
+            </div>
 
-            {/* Modal Actions */}
-            <DialogActions
-                sx={{
-                    p: 2.5,
-                    px: 3,
-                    borderTop: "1px solid #F1F5F9",
-                    backgroundColor: "#FFFFFF",
-                }}
-            >
-                <Button
-                    variant="outlined"
+            {/* 3. MODAL FOOTER (AdminModalFooter spec) */}
+            <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-end gap-2 shrink-0">
+                <button
+                    type="button"
                     onClick={onClose}
-                    sx={{
-                        textTransform: "none",
-                        fontWeight: 700,
-                        fontSize: "12px",
-                        borderRadius: "12px",
-                    }}
+                    className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                 >
                     Hủy bỏ
-                </Button>
+                </button>
 
-                <Button
-                    variant="contained"
-                    color="error"
+                <button
+                    type="button"
                     onClick={handleSubmit}
-                    startIcon={<CurrencyExchangeOutlinedIcon />}
-                    sx={{
-                        textTransform: "none",
-                        fontWeight: 800,
-                        fontSize: "12px",
-                        borderRadius: "12px",
-                        boxShadow: "0 10px 20px -5px rgba(225, 29, 72, 0.35)",
-                    }}
+                    className="h-8 px-4 rounded-md bg-[#c4242a] hover:bg-[#831c1e] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors tabular-nums"
                 >
-                    Xác nhận hoàn tiền {formatCurrency(Number(refundAmount))}
-                </Button>
-            </DialogActions>
+                    <CurrencyExchangeOutlinedIcon sx={{ fontSize: 15 }} />
+                    <span>Xác nhận hoàn tiền {formatCurrency(Number(refundAmount))}</span>
+                </button>
+            </div>
         </Dialog>
     );
 }

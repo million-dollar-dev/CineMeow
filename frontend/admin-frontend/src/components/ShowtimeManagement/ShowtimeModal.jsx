@@ -9,7 +9,6 @@ import {
     FormHelperText,
     Autocomplete,
     CircularProgress,
-    Tooltip,
 } from "@mui/material";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -23,12 +22,8 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import MovieCreationOutlinedIcon from "@mui/icons-material/MovieCreationOutlined";
-import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
-import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 
@@ -265,12 +260,12 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
             maxWidth="lg"
             slotProps={{
                 paper: {
+                    elevation: 0,
                     sx: {
-                        borderRadius: "24px",
+                        borderRadius: "12px",
                         overflow: "hidden",
-                        boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
                         background: "#ffffff",
-                        border: "1px solid rgba(226, 232, 240, 0.8)",
+                        border: "1px solid #e8eaec",
                         maxHeight: "92vh",
                         display: "flex",
                         flexDirection: "column",
@@ -278,41 +273,26 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                 },
             }}
         >
-            {/* Top Gradient Stripe */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-
             {/* 1. MODAL HEADER */}
-            <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-                <div className="flex items-center gap-3.5">
-                    <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${
-                            mode === "add"
-                                ? "bg-violet-50 text-violet-600 border border-violet-100"
-                                : "bg-indigo-50 text-indigo-600 border border-indigo-100"
-                        }`}
-                    >
+            <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#f4f6f8] text-[#1d5fbf] flex items-center justify-center shrink-0">
                         {mode === "add" ? (
-                            <CalendarMonthOutlinedIcon sx={{ fontSize: 24 }} />
+                            <CalendarMonthOutlinedIcon sx={{ fontSize: 20 }} />
                         ) : (
-                            <EditOutlinedIcon sx={{ fontSize: 24 }} />
+                            <EditOutlinedIcon sx={{ fontSize: 20 }} />
                         )}
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                                {mode === "add" ? "Lập Lịch Suất Chiếu Mới" : "Cập Nhật Thông Tin Suất Chiếu"}
+                            <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
+                                {mode === "add" ? "Lập lịch suất chiếu mới" : "Cập nhật thông tin suất chiếu"}
                             </h2>
-                            <span
-                                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border tracking-wider ${
-                                    mode === "add"
-                                        ? "bg-violet-50 text-violet-700 border-violet-200"
-                                        : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                                }`}
-                            >
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0">
                                 {mode === "add" ? "Tạo mới" : "Hiệu chỉnh"}
                             </span>
                         </div>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">
+                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate">
                             {mode === "add"
                                 ? "Phân bổ phòng chiếu, khung giờ phát sóng và đồng bộ trạng thái mở bán vé"
                                 : `Đang điều chỉnh lịch chiếu cho phim "${showtimeData?.movieTitle || ""}"`}
@@ -320,34 +300,32 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                     </div>
                 </div>
 
-                {/* Close Button */}
                 <button
                     type="button"
                     onClick={onClose}
-                    className="w-9 h-9 rounded-xl border border-slate-200/80 hover:bg-slate-100/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer"
+                    className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                     title="Đóng cửa sổ"
                 >
                     <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                 </button>
             </div>
 
-            {/* 2. FORM BODY WITH 2-COLUMN SPLIT (FORM vs REAL-TIME TICKET PREVIEW) */}
+            {/* 2. FORM BODY */}
             <form onSubmit={handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-                <div className="flex-1 overflow-y-auto px-6 py-6">
-                    <div className="grid grid-cols-12 gap-7 items-start">
+                <div className="flex-1 overflow-y-auto px-6 py-5">
+                    <div className="grid grid-cols-12 gap-6 items-start">
                         {/* LEFT COLUMN: FORM CONTROLS (7 cols) */}
                         <div className="col-span-12 lg:col-span-7 flex flex-col gap-5">
-                            {/* Card 1: Chọn Tác Phẩm Điện Ảnh */}
-                            <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <div className="flex flex-col gap-4 p-5 rounded-lg bg-white border border-[#e8eaec]">
+                                <div className="flex items-center justify-between border-b border-[#f0f1f2] pb-2.5">
                                     <div className="flex items-center gap-2">
-                                        <MovieCreationOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                            1. Tác Phẩm Điện Ảnh
+                                        <MovieCreationOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                        <h3 className="text-xs font-semibold text-[#131416]">
+                                            1. Tác phẩm điện ảnh
                                         </h3>
                                     </div>
                                     {currentMovie && (
-                                        <span className="text-[11px] font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-md border border-violet-100">
+                                        <span className="text-[11px] font-medium text-[#1d5fbf] bg-[#eef4fc] px-2 py-0.5 rounded tabular-nums">
                                             {currentMovie.duration ? `${currentMovie.duration} phút` : "Chưa rõ thời lượng"}
                                         </span>
                                     )}
@@ -356,7 +334,7 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                 <Controller
                                     name="movieId"
                                     control={control}
-                                    render={({ field }) => (
+                                    render={() => (
                                         <Autocomplete
                                             value={currentMovie}
                                             onChange={(_, newValue) => handleMovieChange(newValue)}
@@ -365,12 +343,12 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                             isOptionEqualToValue={(opt, val) => opt?.id === val?.id}
                                             loading={isLoadingMovies}
                                             renderOption={(props, opt) => (
-                                                <li {...props} key={opt.id} className="py-2.5 px-3 hover:bg-slate-50 cursor-pointer">
+                                                <li {...props} key={opt.id} className="py-2 px-3 hover:bg-[#f4f6f8] cursor-pointer">
                                                     <div className="flex items-center gap-3 w-full">
                                                         <img
                                                             src={opt.posterPath || opt.poster}
                                                             alt={opt.title}
-                                                            className="w-10 h-14 object-cover rounded-md border border-slate-200 shrink-0"
+                                                            className="w-10 h-14 object-cover rounded border border-[#e8eaec] shrink-0"
                                                             onError={(e) => {
                                                                 e.target.onerror = null;
                                                                 e.target.src = "https://placehold.co/100x140?text=Movie";
@@ -378,17 +356,17 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                         />
                                                         <div className="min-w-0 flex-1">
                                                             <div className="flex items-center gap-1.5">
-                                                                <h4 className="text-sm font-bold text-slate-900 truncate">
+                                                                <h4 className="text-sm font-semibold text-[#131416] truncate">
                                                                     {opt.title}
                                                                 </h4>
                                                                 {opt.rating && (
-                                                                    <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
+                                                                    <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#fffbeb] text-[#92400e] border border-[#a86f0c]/20 shrink-0">
                                                                         {opt.rating}
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <p className="text-xs text-slate-400 mt-0.5 truncate">
-                                                                {opt.subtitle || opt.director || "Điện ảnh"} • {opt.duration} phút
+                                                            <p className="text-xs text-[#5d5f60] mt-0.5 truncate tabular-nums">
+                                                                {opt.subtitle || opt.director || "Điện ảnh"} · {opt.duration} phút
                                                             </p>
                                                         </div>
                                                     </div>
@@ -405,7 +383,7 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                     slotProps={{
                                                         input: {
                                                             ...params.InputProps,
-                                                            sx: { borderRadius: "12px", minHeight: "44px" },
+                                                            sx: { borderRadius: "8px", minHeight: "42px" },
                                                         },
                                                     }}
                                                 />
@@ -415,17 +393,15 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                 />
                             </div>
 
-                            {/* Card 2: Cụm Rạp & Phòng Chiếu */}
-                            <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                                    <StorefrontOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                        2. Địa Điểm Cụm Rạp & Phòng Chiếu
+                            <div className="flex flex-col gap-4 p-5 rounded-lg bg-white border border-[#e8eaec]">
+                                <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                    <StorefrontOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                    <h3 className="text-xs font-semibold text-[#131416]">
+                                        2. Địa điểm cụm rạp & phòng chiếu
                                     </h3>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                    {/* Cinema Select */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <Controller
                                         name="cinemaId"
                                         control={control}
@@ -435,7 +411,7 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                 onChange={(_, newValue) => {
                                                     field.onChange(newValue?.id || "");
                                                     setSelectedCinemaId(newValue?.id || "");
-                                                    setValue("roomId", ""); // reset room when cinema changes
+                                                    setValue("roomId", "");
                                                 }}
                                                 options={cinemas}
                                                 getOptionLabel={(c) => c?.name || ""}
@@ -444,9 +420,9 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                 renderOption={(props, c) => (
                                                     <li {...props} key={c.id}>
                                                         <div className="py-1">
-                                                            <p className="text-xs font-bold text-slate-900">{c.name}</p>
+                                                            <p className="text-xs font-semibold text-[#131416]">{c.name}</p>
                                                             {c.address && (
-                                                                <p className="text-[11px] text-slate-400 truncate">{c.address}</p>
+                                                                <p className="text-[11px] text-[#5d5f60] truncate">{c.address}</p>
                                                             )}
                                                         </div>
                                                     </li>
@@ -462,7 +438,7 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                         slotProps={{
                                                             input: {
                                                                 ...params.InputProps,
-                                                                sx: { borderRadius: "12px" },
+                                                                sx: { borderRadius: "8px" },
                                                             },
                                                         }}
                                                     />
@@ -471,7 +447,6 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                         )}
                                     />
 
-                                    {/* Room Select */}
                                     <Controller
                                         name="roomId"
                                         control={control}
@@ -483,7 +458,7 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                     labelId="room-label"
                                                     label="Phòng chiếu *"
                                                     value={rooms.some((r) => r.id === field.value) ? field.value : ""}
-                                                    sx={{ borderRadius: "12px" }}
+                                                    sx={{ borderRadius: "8px" }}
                                                     disabled={!selectedCinemaId}
                                                 >
                                                     {isLoadingRooms ? (
@@ -496,12 +471,12 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                         rooms.map((room) => (
                                                             <MenuItem key={room.id} value={room.id}>
                                                                 <div className="flex items-center justify-between w-full">
-                                                                    <span className="text-xs font-semibold text-slate-800">
+                                                                    <span className="text-xs font-medium text-[#131416]">
                                                                         {room.name}
                                                                     </span>
                                                                     {room.roomType && (
                                                                         <span
-                                                                            className="inline-flex items-center justify-center text-[10px] font-extrabold uppercase px-2 rounded bg-violet-50 text-violet-700 border border-violet-100 ml-2 shadow-2xs select-none"
+                                                                            className="inline-flex items-center justify-center text-[11px] font-medium px-1.5 rounded bg-[#eef4fc] text-[#1d5fbf] ml-2 select-none"
                                                                             style={{ height: "18px", lineHeight: "1" }}
                                                                         >
                                                                             {room.roomType}
@@ -522,17 +497,15 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                 </div>
                             </div>
 
-                            {/* Card 3: Khung Giờ & Trạng Thái */}
-                            <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                                    <AccessTimeOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                        3. Khung Giờ Chiếu & Trạng Thái Mở Bán
+                            <div className="flex flex-col gap-4 p-5 rounded-lg bg-white border border-[#e8eaec]">
+                                <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                    <AccessTimeOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                    <h3 className="text-xs font-semibold text-[#131416]">
+                                        3. Khung giờ chiếu & trạng thái mở bán
                                     </h3>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                    {/* Start Time */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <Controller
                                         name="startTime"
                                         control={control}
@@ -544,7 +517,7 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                 size="small"
                                                 slotProps={{
                                                     inputLabel: { shrink: true },
-                                                    input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.startTime}
                                                 helperText={errors.startTime?.message}
@@ -553,7 +526,6 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                         )}
                                     />
 
-                                    {/* End Time (Computed automatically) */}
                                     <Controller
                                         name="endTime"
                                         control={control}
@@ -565,21 +537,20 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                 size="small"
                                                 slotProps={{
                                                     inputLabel: { shrink: true },
-                                                    input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.endTime}
                                                 helperText={
                                                     errors.endTime?.message ||
                                                     (currentMovie?.duration
-                                                        ? `Tự động cộng ${currentMovie.duration} phút thời lượng phim (hệ thống tự cộng thêm 15 phút thời gian đệm chuyển tiếp)`
-                                                        : "Hệ thống tự động cộng thêm 15 phút đệm chuyển tiếp giữa 2 suất chiếu")
+                                                        ? `Tự động cộng ${currentMovie.duration} phút thời lượng phim`
+                                                        : "Tự động tính theo thời lượng phim")
                                                 }
                                             />
                                         )}
                                     />
                                 </div>
 
-                                {/* Status Select */}
                                 <Controller
                                     name="status"
                                     control={control}
@@ -593,13 +564,13 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                                 renderValue={(val) => (
                                                     <StatusChip status={val} configs={SHOWTIME_STATUS_CONFIG} />
                                                 )}
-                                                sx={{ borderRadius: "12px" }}
+                                                sx={{ borderRadius: "8px" }}
                                             >
                                                 {Object.values(SHOWTIME_STATUS_CONFIG).map((opt) => (
                                                     <MenuItem key={opt.value} value={opt.value}>
                                                         <div className="flex items-center gap-2">
                                                             <StatusChip status={opt.value} configs={SHOWTIME_STATUS_CONFIG} />
-                                                            <span className="text-xs text-slate-500 font-medium ml-1">
+                                                            <span className="text-xs text-[#5d5f60] ml-1">
                                                                 ({opt.label})
                                                             </span>
                                                         </div>
@@ -615,35 +586,32 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
 
                         {/* RIGHT COLUMN: LIVE CINEMA TICKET PASS PREVIEW (5 cols) */}
                         <div className="col-span-12 lg:col-span-5">
-                            <div className="sticky top-2 space-y-3">
+                            <div className="sticky top-2 space-y-2.5">
                                 <div className="flex items-center justify-between px-1">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                                        <h4 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                            Live Showtime Ticket Pass
+                                        <span className="w-2 h-2 rounded-full bg-[#1e7b4f]" />
+                                        <h4 className="text-xs font-semibold text-[#131416]">
+                                            Xem trước vé suất chiếu
                                         </h4>
                                     </div>
-                                    <span className="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
-                                        Bản xem trước vé
+                                    <span className="text-[11px] font-medium text-[#1d5fbf] bg-[#eef4fc] px-2 py-0.5 rounded">
+                                        Ticket Pass
                                     </span>
                                 </div>
 
-                                {/* Realistic Cinema Ticket Card */}
-                                <div className="relative rounded-3xl bg-[#090a10] border border-zinc-800 shadow-2xl text-white overflow-hidden">
-                                    {/* Movie Backdrop Top Banner */}
-                                    <div className="relative h-36 w-full overflow-hidden bg-slate-900">
+                                <div className="relative rounded-xl bg-[#131416] border border-[#353736] text-white overflow-hidden">
+                                    <div className="relative h-36 w-full overflow-hidden bg-[#131416]">
                                         {currentMovie?.backdropPath ? (
                                             <img
                                                 src={currentMovie.backdropPath}
                                                 alt="Backdrop"
-                                                className="w-full h-full object-cover opacity-60 filter blur-[1px] scale-105"
+                                                className="w-full h-full object-cover opacity-55"
                                             />
                                         ) : (
-                                            <div className="w-full h-full bg-gradient-to-r from-violet-900 via-indigo-900 to-purple-900 opacity-80" />
+                                            <div className="w-full h-full bg-[#1d5fbf]/20" />
                                         )}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-[#090a10] via-[#090a10]/50 to-transparent" />
+                                        <div className="absolute inset-0 bg-[#131416]/50" />
 
-                                        {/* Status Chip overlay top right */}
                                         <div className="absolute top-3 right-3 z-10">
                                             <StatusChip
                                                 status={watchedValues?.status || "AVAILABLE"}
@@ -652,116 +620,106 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                                         </div>
                                     </div>
 
-                                    {/* Ticket Content Body */}
                                     <div className="p-5 space-y-4">
-                                        {/* Movie Poster & Title Header */}
                                         <div className="flex gap-3.5 -mt-12 relative z-10 items-end">
-                                            <div className="w-20 h-28 rounded-xl overflow-hidden bg-zinc-900 border-2 border-white/20 shadow-xl shrink-0">
+                                            <div className="w-20 h-28 rounded-lg overflow-hidden bg-[#131416] border-2 border-white/20 shrink-0">
                                                 <img
                                                     src={currentMovie?.posterPath || currentMovie?.poster}
                                                     alt={currentMovie?.title || "Poster"}
                                                     className="w-full h-full object-cover"
                                                     onError={(e) => {
                                                         e.target.onerror = null;
-                                                        e.target.src = "https://placehold.co/120x170?text=Poster";
+                                                        e.target.src = "https://placehold.co/120x170/1d5fbf/ffffff?text=Poster";
                                                     }}
                                                 />
                                             </div>
 
                                             <div className="min-w-0 flex-1 pb-1">
-                                                <h3 className="text-base font-black text-white leading-tight line-clamp-2">
+                                                <h3 className="text-base font-semibold text-white leading-tight line-clamp-2">
                                                     {currentMovie?.title || "Vui lòng chọn phim..."}
                                                 </h3>
-                                                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                                                <div className="flex items-center gap-2 mt-1.5 flex-wrap tabular-nums">
                                                     {currentMovie?.rating && (
-                                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-amber-500 text-white leading-none">
+                                                        <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#a86f0c] text-white leading-none">
                                                             {currentMovie.rating}
                                                         </span>
                                                     )}
-                                                    <span className="text-xs text-zinc-400 font-medium">
+                                                    <span className="text-xs text-[#cdced1]">
                                                         {currentMovie?.duration ? `${currentMovie.duration} phút` : "--"}
                                                     </span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        {/* Dashed Ticket Divider with Notches */}
                                         <div className="relative py-1">
-                                            <div className="border-b border-dashed border-zinc-700/80 w-full" />
-                                            <div className="absolute -left-7 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-100" />
-                                            <div className="absolute -right-7 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-slate-100" />
+                                            <div className="border-b border-dashed border-white/20 w-full" />
                                         </div>
 
-                                        {/* Showtime Information Specs */}
                                         <div className="grid grid-cols-2 gap-3 text-xs">
-                                            {/* Cinema Info */}
                                             <div className="space-y-0.5">
-                                                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                                                <span className="text-[11px] font-medium text-[#cdced1]">
                                                     Cụm rạp
                                                 </span>
-                                                <p className="font-bold text-zinc-200 truncate" title={currentCinema?.name}>
+                                                <p className="font-semibold text-white truncate" title={currentCinema?.name}>
                                                     {currentCinema?.name || "Chưa chọn rạp"}
                                                 </p>
-                                                <p className="text-[10px] text-zinc-500 truncate">
+                                                <p className="text-[11px] text-[#cdced1] truncate">
                                                     {currentCinema?.address || "Toàn quốc"}
                                                 </p>
                                             </div>
 
-                                            {/* Room Info */}
                                             <div className="space-y-0.5">
-                                                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                                                <span className="text-[11px] font-medium text-[#cdced1]">
                                                     Phòng chiếu
                                                 </span>
                                                 <div className="flex items-center gap-1.5">
-                                                    <p className="font-bold text-zinc-200 truncate">
+                                                    <p className="font-semibold text-white truncate">
                                                         {currentRoom?.name || "Chưa chọn phòng"}
                                                     </p>
                                                     {currentRoom?.roomType && (
-                                                        <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-600/30 text-violet-300 border border-violet-500/40">
+                                                        <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#1d5fbf]/30 text-[#eef4fc] border border-[#1d5fbf]/40">
                                                             {currentRoom.roomType}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <p className="text-[10px] text-zinc-500">
-                                                    {currentRoom?.totalSeats ? `${currentRoom.totalSeats} ghế ngồi` : "Chuẩn rạp"}
+                                                <p className="text-[11px] text-[#cdced1] tabular-nums">
+                                                    {currentRoom?.totalSeats ? `${currentRoom.totalSeats} ghế` : "Chuẩn rạp"}
                                                 </p>
                                             </div>
 
-                                            {/* Showtime Slot (Big highlight) */}
-                                            <div className="col-span-2 p-3 rounded-2xl bg-gradient-to-r from-violet-950/60 to-indigo-950/60 border border-violet-800/40 flex items-center justify-between">
+                                            <div className="col-span-2 p-3 rounded-lg bg-[#1d5fbf]/20 border border-[#1d5fbf]/40 flex items-center justify-between tabular-nums">
                                                 <div>
-                                                    <span className="text-[10px] font-bold text-violet-300 uppercase tracking-wider block">
+                                                    <span className="text-[11px] font-medium text-[#eef4fc] block">
                                                         Giờ chiếu chính thức
                                                     </span>
                                                     <div className="flex items-baseline gap-2 mt-0.5">
-                                                        <span className="text-xl font-black text-white tracking-tight">
+                                                        <span className="text-xl font-semibold text-white tracking-tight">
                                                             {ticketInfo.startTime}
                                                         </span>
-                                                        <ArrowForwardOutlinedIcon sx={{ fontSize: 13 }} className="text-violet-400" />
-                                                        <span className="text-sm font-bold text-zinc-300">
+                                                        <ArrowForwardOutlinedIcon sx={{ fontSize: 13 }} className="text-[#eef4fc]" />
+                                                        <span className="text-sm font-medium text-[#cdced1]">
                                                             {ticketInfo.endTime}
                                                         </span>
                                                     </div>
                                                 </div>
 
                                                 <div className="text-right">
-                                                    <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                                                    <span className="text-[11px] font-medium text-[#cdced1] block">
                                                         Ngày chiếu
                                                     </span>
-                                                    <span className="text-xs font-black text-amber-300 mt-0.5 block">
+                                                    <span className="text-xs font-semibold text-white mt-0.5 block">
                                                         {ticketInfo.date}
                                                     </span>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        {/* Ticket Barcode Mockup */}
-                                        <div className="pt-2 flex items-center justify-between border-t border-zinc-800/80 text-[10px] text-zinc-500">
+                                        <div className="pt-2 flex items-center justify-between border-t border-white/10 text-[11px] text-[#cdced1]">
                                             <div className="flex items-center gap-1.5">
-                                                <QrCode2OutlinedIcon sx={{ fontSize: 20 }} className="text-zinc-400" />
-                                                <span className="font-mono tracking-wider">CMW-SHOWTIME-PASS</span>
+                                                <QrCode2OutlinedIcon sx={{ fontSize: 18 }} />
+                                                <code>CMW-SHOWTIME-PASS</code>
                                             </div>
-                                            <span className="font-mono">#SHOWTIME-{mode.toUpperCase()}</span>
+                                            <code>#SHOWTIME-{mode.toUpperCase()}</code>
                                         </div>
                                     </div>
                                 </div>
@@ -771,33 +729,33 @@ export default function ShowtimeModal({ open, onClose, mode = "add", showtimeDat
                 </div>
 
                 {/* 3. MODAL FOOTER */}
-                <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between shrink-0">
-                    <span className="text-xs text-slate-400 font-medium">
+                <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-between shrink-0">
+                    <span className="text-xs text-[#5d5f60]">
                         * Các trường có dấu sao đỏ là bắt buộc nhập
                     </span>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100/80 text-xs font-semibold cursor-pointer transition"
+                            className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                         >
                             Hủy bỏ
                         </button>
                         <button
                             type="submit"
                             disabled={isCreating || isUpdating}
-                            className="px-6 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition disabled:opacity-50"
+                            className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                         >
                             {isCreating || isUpdating ? (
                                 <>
-                                    <CircularProgress size={15} color="inherit" />
+                                    <CircularProgress size={14} color="inherit" />
                                     <span>Đang xử lý...</span>
                                 </>
                             ) : (
                                 <>
-                                    <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 16 }} />
-                                    <span>{mode === "add" ? "Tạo Suất Chiếu" : "Lưu Thay Đổi"}</span>
+                                    <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                                    <span>{mode === "add" ? "Tạo suất chiếu" : "Lưu thay đổi"}</span>
                                 </>
                             )}
                         </button>

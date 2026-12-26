@@ -1,12 +1,5 @@
 import React, { useState } from "react";
-import {
-    Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
-    Button,
-    Tooltip,
-} from "@mui/material";
+import { Dialog, Tooltip } from "@mui/material";
 import dayjs from "dayjs";
 
 // Icons
@@ -17,7 +10,6 @@ import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import MailOutlineOutlinedIcon from "@mui/icons-material/MailOutlineOutlined";
 import CurrencyExchangeOutlinedIcon from "@mui/icons-material/CurrencyExchangeOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
-import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import TheatersOutlinedIcon from "@mui/icons-material/TheatersOutlined";
 import FastfoodOutlinedIcon from "@mui/icons-material/FastfoodOutlined";
@@ -26,17 +18,10 @@ import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOu
 import QrCode2OutlinedIcon from "@mui/icons-material/QrCode2Outlined";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
-import StarOutlineOutlinedIcon from "@mui/icons-material/StarOutlineOutlined";
 
-// Components
+// Components & Constants
 import StatusChip from "../StatusChip.jsx";
-
-// Constants
-import {
-    BOOKING_STATUSES,
-    BOOKING_STATUS_CONFIG,
-    PAYMENT_METHODS,
-} from "../../constants/bookingConstants.js";
+import { BOOKING_STATUS_CONFIG, PAYMENT_METHODS } from "../../constants/bookingConstants.js";
 import { MEMBERSHIP_TIERS } from "../../constants/accountConstants.js";
 
 export default function BookingDetailModal({
@@ -52,11 +37,10 @@ export default function BookingDetailModal({
 
     if (!booking) return null;
 
-    const statusConfig = BOOKING_STATUSES[booking.orderStatus] || BOOKING_STATUSES.PENDING;
     const paymentMethodConfig = PAYMENT_METHODS[booking.paymentMethod] || {
         label: booking.paymentMethod,
         shortLabel: booking.paymentMethod,
-        bgLight: "bg-slate-100 text-slate-700",
+        bgLight: "bg-[#f4f6f8] text-[#5d5f60]",
     };
 
     const handleCopyTicketCode = () => {
@@ -96,45 +80,38 @@ export default function BookingDetailModal({
             onClose={onClose}
             maxWidth="md"
             fullWidth
-            PaperProps={{
-                sx: {
-                    borderRadius: "24px",
-                    maxHeight: "92vh",
-                    boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
-                    overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
+            slotProps={{
+                paper: {
+                    elevation: 0,
+                    sx: {
+                        borderRadius: "12px",
+                        overflow: "hidden",
+                        background: "#ffffff",
+                        border: "1px solid #e8eaec",
+                        maxHeight: "92vh",
+                        display: "flex",
+                        flexDirection: "column",
+                    },
                 },
             }}
         >
-            {/* Top Stripe Gradient */}
-            <div className="h-1.5 bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-
-            {/* Modal Header */}
-            <DialogTitle
-                sx={{
-                    p: 3,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    borderBottom: "1px solid #F1F5F9",
-                }}
-            >
-                <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center border border-violet-100 shadow-2xs">
-                        <ReceiptLongOutlinedIcon sx={{ fontSize: 24 }} />
+            {/* 1. MODAL HEADER (AdminModalHeader spec) */}
+            <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#f4f6f8] text-[#1d5fbf] flex items-center justify-center shrink-0">
+                        <ReceiptLongOutlinedIcon sx={{ fontSize: 20 }} />
                     </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h3 className="text-lg font-black text-slate-900 tracking-tight">
-                                Chi Tiết Đơn Đặt Vé
-                            </h3>
-                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                            <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
+                                Chi tiết đơn đặt vé
+                            </h2>
+                            <code className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f4f6f8] text-[#131416] border border-[#e8eaec] shrink-0">
                                 {booking.orderCode}
-                            </span>
+                            </code>
                             <StatusChip status={booking.orderStatus} configs={BOOKING_STATUS_CONFIG} />
                         </div>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">
+                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate tabular-nums">
                             Khởi tạo lúc: {dayjs(booking.createdAt).format("HH:mm:ss - DD/MM/YYYY")}
                         </p>
                     </div>
@@ -143,100 +120,101 @@ export default function BookingDetailModal({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer"
+                    className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    title="Đóng cửa sổ"
+                    aria-label="Đóng cửa sổ"
                 >
-                    <CloseOutlinedIcon sx={{ fontSize: 20 }} />
+                    <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                 </button>
-            </DialogTitle>
+            </div>
 
             {/* Sub-Header Navigation Tabs */}
-            <div className="px-6 pt-3 border-b border-slate-100 bg-slate-50/50 flex items-center gap-2 shrink-0">
+            <div className="px-6 border-b border-[#f0f1f2] bg-white flex items-center gap-5 shrink-0">
                 <button
                     type="button"
                     onClick={() => setActiveTab("TICKET")}
-                    className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition cursor-pointer ${
+                    className={`flex items-center gap-2 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                         activeTab === "TICKET"
-                            ? "border-violet-600 text-violet-600 bg-white rounded-t-xl"
-                            : "border-transparent text-slate-500 hover:text-slate-800"
+                            ? "border-[#1d5fbf] text-[#1d5fbf]"
+                            : "border-transparent text-[#5d5f60] hover:text-[#131416]"
                     }`}
                 >
-                    <ConfirmationNumberOutlinedIcon sx={{ fontSize: 17 }} />
-                    <span>Vé & Suất chiếu</span>
+                    <ConfirmationNumberOutlinedIcon sx={{ fontSize: 16 }} />
+                    <span>Vé &amp; Suất chiếu</span>
                 </button>
 
                 <button
                     type="button"
                     onClick={() => setActiveTab("PAYMENT")}
-                    className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition cursor-pointer ${
+                    className={`flex items-center gap-2 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                         activeTab === "PAYMENT"
-                            ? "border-violet-600 text-violet-600 bg-white rounded-t-xl"
-                            : "border-transparent text-slate-500 hover:text-slate-800"
+                            ? "border-[#1d5fbf] text-[#1d5fbf]"
+                            : "border-transparent text-[#5d5f60] hover:text-[#131416]"
                     }`}
                 >
-                    <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 17 }} />
-                    <span>Thanh toán & Khách hàng</span>
+                    <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16 }} />
+                    <span>Thanh toán &amp; Khách hàng</span>
                 </button>
 
                 <button
                     type="button"
                     onClick={() => setActiveTab("HISTORY")}
-                    className={`flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition cursor-pointer ${
+                    className={`flex items-center gap-2 py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer ${
                         activeTab === "HISTORY"
-                            ? "border-violet-600 text-violet-600 bg-white rounded-t-xl"
-                            : "border-transparent text-slate-500 hover:text-slate-800"
+                            ? "border-[#1d5fbf] text-[#1d5fbf]"
+                            : "border-transparent text-[#5d5f60] hover:text-[#131416]"
                     }`}
                 >
-                    <HistoryOutlinedIcon sx={{ fontSize: 17 }} />
+                    <HistoryOutlinedIcon sx={{ fontSize: 16 }} />
                     <span>Lịch sử xử lý ({booking.history?.length || 0})</span>
                 </button>
             </div>
 
-            {/* Modal Body Content */}
-            <DialogContent sx={{ p: 3 }} className="overflow-y-auto space-y-5">
+            {/* 2. MODAL BODY */}
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-white">
                 {/* TAB 1: THÔNG TIN VÉ & SUẤT CHIẾU */}
                 {activeTab === "TICKET" && (
                     <div className="space-y-4">
-                        {/* 1.1 Ticket Code Banner with Barcode / QR Visual */}
-                        <div className="p-4 rounded-2xl bg-gradient-to-r from-violet-900 via-indigo-900 to-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+                        {/* 1.1 Ticket Code Banner */}
+                        <div className="p-4 rounded-lg bg-[#131416] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#353736]">
                             <div>
-                                <span className="text-[11px] font-semibold tracking-wider uppercase text-violet-300">
+                                <span className="text-[11px] font-medium text-[#cdced1]">
                                     Mã vé điện tử CineMeow
                                 </span>
                                 <div className="flex items-center gap-2 mt-1">
-                                    <span className="font-mono text-xl sm:text-2xl font-black tracking-widest text-white">
+                                    <code className="text-xl sm:text-2xl font-bold tracking-wider text-white">
                                         {booking.ticketCode}
-                                    </span>
+                                    </code>
                                     <Tooltip title={copied ? "Đã sao chép!" : "Sao chép mã vé"} arrow>
                                         <button
                                             type="button"
                                             onClick={handleCopyTicketCode}
-                                            className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                                            className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
                                         >
-                                            <ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />
+                                            <ContentCopyOutlinedIcon sx={{ fontSize: 15 }} />
                                         </button>
                                     </Tooltip>
                                 </div>
-                                <p className="text-xs text-slate-300 mt-1">
+                                <p className="text-xs text-[#cdced1] mt-1">
                                     Dùng mã này để quét trực tiếp tại cửa soát vé hoặc in vé tại quầy Kiosk
                                 </p>
                             </div>
 
-                            {/* Ticket Mock QR / Barcode */}
-                            <div className="flex items-center gap-3 bg-white/10 p-2.5 rounded-xl backdrop-blur-xs shrink-0 border border-white/15">
-                                <QrCode2OutlinedIcon sx={{ fontSize: 48 }} className="text-violet-200" />
-                                <div className="border-l border-white/20 pl-3">
-                                    <div className="text-[10px] text-violet-300 uppercase font-bold">
+                            <div className="flex items-center gap-3 bg-white/10 p-2.5 rounded-lg shrink-0 border border-white/15">
+                                <QrCode2OutlinedIcon sx={{ fontSize: 42 }} className="text-[#eef4fc]" />
+                                <div className="border-l border-white/15 pl-3">
+                                    <div className="text-[11px] text-[#cdced1] font-medium">
                                         Trạng thái vào rạp
                                     </div>
-                                    <div className="text-xs font-black text-white mt-0.5">
+                                    <div className="text-xs font-semibold text-white mt-0.5">
                                         {booking.orderStatus === "CHECKED_IN"
-                                            ? "ĐÃ CHECK-IN"
+                                            ? "Đã check-in"
                                             : booking.orderStatus === "PAID"
-                                            ? "HỢP LỆ - CHƯA VÀO"
-                                            : "CHƯA KHẢ DỤNG"}
+                                            ? "Hợp lệ - Chưa vào"
+                                            : "Chưa khả dụng"}
                                     </div>
                                     {booking.checkedInAt && (
-                                        <div className="text-[10px] text-slate-300">
+                                        <div className="text-[11px] text-[#cdced1] tabular-nums">
                                             {dayjs(booking.checkedInAt).format("HH:mm - DD/MM")}
                                         </div>
                                     )}
@@ -245,63 +223,61 @@ export default function BookingDetailModal({
                         </div>
 
                         {/* 1.2 Movie & Showtime Details Card */}
-                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-col md:flex-row gap-4">
-                            {/* Poster */}
+                        <div className="p-5 rounded-lg bg-white border border-[#e8eaec] flex flex-col md:flex-row gap-4">
                             <img
                                 src={booking.movie?.poster}
                                 alt={booking.movie?.title}
-                                className="w-24 h-36 object-cover rounded-xl shadow-sm border border-slate-200 shrink-0"
+                                className="w-24 h-36 object-cover rounded-lg border border-[#e8eaec] shrink-0"
                                 onError={(e) => {
                                     e.currentTarget.src =
-                                        "https://placehold.co/160x228/6366f1/ffffff?text=CineMeow";
+                                        "https://placehold.co/160x228/1d5fbf/ffffff?text=CineMeow";
                                 }}
                             />
 
-                            {/* Movie Details */}
-                            <div className="flex-1 min-w-0 space-y-2">
+                            <div className="flex-1 min-w-0 space-y-2.5">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="px-2 py-0.5 text-[11px] font-black rounded-md bg-rose-600 text-white">
+                                    <span className="px-2 py-0.5 text-[11px] font-semibold rounded bg-[#c4242a] text-white">
                                         {booking.movie?.rating || "P"}
                                     </span>
-                                    <h4 className="text-base font-black text-slate-900 tracking-tight">
+                                    <h4 className="text-base font-semibold text-[#131416] tracking-tight">
                                         {booking.movie?.title}
                                     </h4>
-                                    <span className="text-xs text-slate-400 font-medium">
+                                    <span className="text-xs text-[#5d5f60]">
                                         ({booking.movie?.subtitle})
                                     </span>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                                        <span className="text-[11px] font-semibold text-slate-400 block">
-                                            Cụm rạp & Phòng chiếu:
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec]">
+                                        <span className="text-[11px] font-medium text-[#5d5f60] block">
+                                            Cụm rạp &amp; Phòng chiếu:
                                         </span>
-                                        <span className="font-bold text-slate-800">
+                                        <span className="font-semibold text-[#131416]">
                                             {booking.cinema?.name}
                                         </span>
-                                        <div className="text-violet-600 font-semibold text-[11px] mt-0.5">
+                                        <div className="text-[#1d5fbf] font-medium text-[11px] mt-0.5">
                                             {booking.cinema?.roomName} ({booking.cinema?.roomType})
                                         </div>
                                     </div>
 
-                                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60">
-                                        <span className="text-[11px] font-semibold text-slate-400 block">
+                                    <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] tabular-nums">
+                                        <span className="text-[11px] font-medium text-[#5d5f60] block">
                                             Suất chiếu:
                                         </span>
-                                        <span className="font-bold text-slate-800">
+                                        <span className="font-semibold text-[#131416]">
                                             {booking.showtime?.startTime} - {booking.showtime?.endTime}
                                         </span>
-                                        <div className="text-slate-600 font-medium text-[11px] mt-0.5">
+                                        <div className="text-[#5d5f60] text-[11px] mt-0.5">
                                             {dayjs(booking.showtime?.date).format("dddd, DD/MM/YYYY")}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 pt-1 text-xs">
-                                    <span className="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 font-bold border border-violet-100">
+                                <div className="flex items-center gap-2 pt-0.5 text-xs">
+                                    <span className="px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] font-semibold border border-[#1d5fbf]/20">
                                         {booking.showtime?.format}
                                     </span>
-                                    <span className="text-slate-400 font-medium">
+                                    <span className="text-[#5d5f60] tabular-nums">
                                         Thời lượng: {booking.movie?.duration} phút
                                     </span>
                                 </div>
@@ -309,13 +285,13 @@ export default function BookingDetailModal({
                         </div>
 
                         {/* 1.3 Seats Information Grid */}
-                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
-                            <div className="flex items-center justify-between">
-                                <h5 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                    <TheatersOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
+                        <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-3">
+                            <div className="flex items-center justify-between border-b border-[#f0f1f2] pb-2.5">
+                                <h3 className="text-xs font-semibold text-[#131416] flex items-center gap-2">
+                                    <TheatersOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
                                     <span>Danh sách ghế đã đặt ({booking.seats?.length} ghế)</span>
-                                </h5>
-                                <span className="text-xs font-black text-slate-900">
+                                </h3>
+                                <span className="text-xs font-semibold text-[#131416] tabular-nums">
                                     Tổng tiền ghế: {formatCurrency(booking.ticketAmount)}
                                 </span>
                             </div>
@@ -324,16 +300,16 @@ export default function BookingDetailModal({
                                 {booking.seats?.map((seat, idx) => (
                                     <div
                                         key={idx}
-                                        className="px-3.5 py-2 rounded-xl bg-violet-50/70 border border-violet-200/80 flex items-center gap-3 shadow-2xs"
+                                        className="px-3 py-2 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] flex items-center gap-2.5"
                                     >
-                                        <div className="w-8 h-8 rounded-lg bg-violet-600 text-white font-mono font-black text-sm flex items-center justify-center shadow-xs">
+                                        <code className="w-8 h-8 rounded-md bg-[#1d5fbf] text-white font-semibold text-xs flex items-center justify-center">
                                             {seat.code}
-                                        </div>
+                                        </code>
                                         <div>
-                                            <div className="text-xs font-black text-slate-800">
+                                            <div className="text-xs font-semibold text-[#131416]">
                                                 Ghế {seat.type}
                                             </div>
-                                            <div className="text-[11px] font-bold text-violet-700">
+                                            <div className="text-[11px] font-semibold text-[#1d5fbf] tabular-nums">
                                                 {formatCurrency(seat.price)}
                                             </div>
                                         </div>
@@ -342,16 +318,16 @@ export default function BookingDetailModal({
                             </div>
                         </div>
 
-                        {/* 1.4 F&B Combos (if any) */}
+                        {/* 1.4 F&B Combos */}
                         {booking.fnbItems && booking.fnbItems.length > 0 && (
-                            <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <h5 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                        <FastfoodOutlinedIcon sx={{ fontSize: 16 }} className="text-amber-500" />
-                                        <span>Bắp nước & Combo đi kèm ({booking.fnbItems.length} món)</span>
-                                    </h5>
-                                    <span className="text-xs font-black text-slate-900">
-                                        Tổng tiền F&B: {formatCurrency(booking.fnbAmount)}
+                            <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-3">
+                                <div className="flex items-center justify-between border-b border-[#f0f1f2] pb-2.5">
+                                    <h3 className="text-xs font-semibold text-[#131416] flex items-center gap-2">
+                                        <FastfoodOutlinedIcon sx={{ fontSize: 17 }} className="text-[#a86f0c]" />
+                                        <span>Bắp nước &amp; Combo đi kèm ({booking.fnbItems.length} món)</span>
+                                    </h3>
+                                    <span className="text-xs font-semibold text-[#131416] tabular-nums">
+                                        Tổng tiền F&amp;B: {formatCurrency(booking.fnbAmount)}
                                     </span>
                                 </div>
 
@@ -359,17 +335,17 @@ export default function BookingDetailModal({
                                     {booking.fnbItems.map((fnb, idx) => (
                                         <div
                                             key={idx}
-                                            className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-between text-xs"
+                                            className="p-2.5 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] flex items-center justify-between text-xs"
                                         >
                                             <div className="flex items-center gap-2">
-                                                <span className="w-6 h-6 rounded-md bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-[11px]">
+                                                <span className="w-6 h-6 rounded bg-[#fffbeb] border border-[#a86f0c]/25 text-[#92400e] font-semibold flex items-center justify-center text-[11px] tabular-nums">
                                                     {fnb.quantity}x
                                                 </span>
-                                                <span className="font-bold text-slate-800">
+                                                <span className="font-semibold text-[#131416]">
                                                     {fnb.name}
                                                 </span>
                                             </div>
-                                            <span className="font-extrabold text-slate-700">
+                                            <span className="font-semibold text-[#131416] tabular-nums">
                                                 {formatCurrency(fnb.price * fnb.quantity)}
                                             </span>
                                         </div>
@@ -383,40 +359,37 @@ export default function BookingDetailModal({
                 {/* TAB 2: THANH TOÁN & KHÁCH HÀNG */}
                 {activeTab === "PAYMENT" && (
                     <div className="space-y-4">
-                        {/* 2.1 Customer Profile Info - Synchronized with User Management */}
-                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
-                            <h5 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                <PersonOutlineOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
-                                <span>Thông tin khách hàng thành viên</span>
-                            </h5>
+                        <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-3">
+                            <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                <PersonOutlineOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                <h3 className="text-xs font-semibold text-[#131416]">
+                                    Thông tin khách hàng thành viên
+                                </h3>
+                            </div>
 
-                            {/* Header Profile Card with Avatar & Tier Badge */}
-                            <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-white to-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+                            <div className="p-4 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                                    {/* Gradient Avatar */}
-                                    <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 text-white font-black text-sm flex items-center justify-center shadow-xs shrink-0">
+                                    <div className="w-10 h-10 rounded-lg bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/20 font-semibold text-xs flex items-center justify-center shrink-0">
                                         {customerInitials}
-                                        <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full ring-2 ring-white bg-emerald-500" />
                                     </div>
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <h3 className="text-base font-black text-slate-900 leading-snug truncate">
+                                            <h4 className="text-sm font-semibold text-[#131416] leading-snug truncate">
                                                 {booking.customer?.name}
-                                            </h3>
-                                            <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-200/60 px-1.5 py-0.5 rounded shrink-0">
+                                            </h4>
+                                            <code className="text-[11px] font-medium text-[#5d5f60] bg-white border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
                                                 {booking.customer?.membershipCode || "MEM-GUEST"}
-                                            </span>
+                                            </code>
                                         </div>
-                                        <p className="text-xs text-slate-400 font-medium mt-1 truncate">
+                                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate tabular-nums">
                                             {booking.customer?.phone} • {booking.customer?.email}
                                         </p>
                                     </div>
                                 </div>
 
-                                {/* Tier Badge */}
                                 <div
-                                    className="px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 shrink-0 shadow-2xs"
+                                    className="px-3 py-1 rounded-md border text-xs font-semibold flex items-center gap-1.5 shrink-0"
                                     style={{
                                         backgroundColor: customerTier.bgColor,
                                         color: customerTier.color,
@@ -424,112 +397,114 @@ export default function BookingDetailModal({
                                         height: "fit-content",
                                     }}
                                 >
-                                    <WorkspacePremiumOutlinedIcon sx={{ fontSize: 16 }} />
+                                    <WorkspacePremiumOutlinedIcon sx={{ fontSize: 15 }} />
                                     <span>{customerTier.label}</span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* 2.2 Payment Breakdown Receipt */}
-                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3">
-                            <h5 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                <ReceiptLongOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
-                                <span>Chi tiết chi phí & Khấu trừ</span>
-                            </h5>
+                        <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-3">
+                            <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                <ReceiptLongOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                <h3 className="text-xs font-semibold text-[#131416]">
+                                    Chi tiết chi phí &amp; Khấu trừ
+                                </h3>
+                            </div>
 
-                            <div className="space-y-2 text-xs divide-y divide-slate-100">
-                                <div className="flex justify-between py-1.5 text-slate-600">
+                            <div className="space-y-2 text-xs divide-y divide-[#f0f1f2] tabular-nums">
+                                <div className="flex justify-between py-1.5 text-[#5d5f60]">
                                     <span>Tiền vé xem phim ({booking.seats?.length} ghế):</span>
-                                    <span className="font-bold text-slate-800">
+                                    <span className="font-semibold text-[#131416]">
                                         {formatCurrency(booking.ticketAmount)}
                                     </span>
                                 </div>
 
-                                <div className="flex justify-between py-1.5 text-slate-600">
-                                    <span>Bắp nước & Dịch vụ đi kèm:</span>
-                                    <span className="font-bold text-slate-800">
+                                <div className="flex justify-between py-1.5 text-[#5d5f60]">
+                                    <span>Bắp nước &amp; Dịch vụ đi kèm:</span>
+                                    <span className="font-semibold text-[#131416]">
                                         {formatCurrency(booking.fnbAmount)}
                                     </span>
                                 </div>
 
                                 {booking.discountAmount > 0 && (
-                                    <div className="flex justify-between py-1.5 text-emerald-600 font-medium">
+                                    <div className="flex justify-between py-1.5 text-[#1e7b4f] font-medium">
                                         <span>
                                             Giảm giá Voucher ({booking.voucherCode || "Khuyến mãi"}):
                                         </span>
-                                        <span className="font-black">
+                                        <span className="font-semibold">
                                             -{formatCurrency(booking.discountAmount)}
                                         </span>
                                     </div>
                                 )}
 
                                 {booking.pointsUsed > 0 && (
-                                    <div className="flex justify-between py-1.5 text-violet-600 font-medium">
+                                    <div className="flex justify-between py-1.5 text-[#1d5fbf] font-medium">
                                         <span>Điểm thưởng CinePoints đã dùng:</span>
-                                        <span className="font-black">
+                                        <span className="font-semibold">
                                             -{formatCurrency(booking.pointsUsed)}
                                         </span>
                                     </div>
                                 )}
 
-                                <div className="flex justify-between pt-3 text-sm font-black text-slate-900 border-t border-slate-200">
+                                <div className="flex justify-between pt-3 text-sm font-semibold text-[#131416] border-t border-[#e8eaec]">
                                     <span>Tổng số tiền thanh toán cuối cùng:</span>
-                                    <span className="text-base text-violet-700">
+                                    <span className="text-base text-[#1d5fbf]">
                                         {formatCurrency(booking.totalAmount)}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        {/* 2.3 Payment Gateway & Transaction Info */}
-                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-                            <h5 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 16 }} className="text-blue-600" />
-                                <span>Cổng giao dịch & Đối soát</span>
-                            </h5>
+                        <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-3">
+                            <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                <AccountBalanceWalletOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                <h3 className="text-xs font-semibold text-[#131416]">
+                                    Cổng giao dịch &amp; Đối soát
+                                </h3>
+                            </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                <div className="p-3 rounded-xl bg-white border border-slate-200/60 space-y-1">
-                                    <span className="text-[11px] text-slate-400 font-semibold block">
+                                <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1">
+                                    <span className="text-[11px] text-[#5d5f60] font-medium block">
                                         Phương thức thanh toán:
                                     </span>
                                     <div className="flex items-center gap-2">
                                         <span
-                                            className={`px-2 py-0.5 rounded-lg text-xs font-black border ${paymentMethodConfig.bgLight}`}
+                                            className={`px-2 py-0.5 rounded text-xs font-semibold border ${paymentMethodConfig.bgLight}`}
                                         >
                                             {paymentMethodConfig.shortLabel}
                                         </span>
-                                        <span className="font-bold text-slate-800">
+                                        <span className="font-semibold text-[#131416]">
                                             {paymentMethodConfig.label}
                                         </span>
                                     </div>
                                 </div>
 
-                                <div className="p-3 rounded-xl bg-white border border-slate-200/60 space-y-1 font-mono">
-                                    <span className="text-[11px] text-slate-400 font-semibold block font-sans">
+                                <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1">
+                                    <span className="text-[11px] text-[#5d5f60] font-medium block">
                                         Mã giao dịch đối soát (Transaction ID):
                                     </span>
-                                    <span className="font-black text-slate-800 text-xs">
+                                    <code className="font-semibold text-[#131416] text-xs">
                                         {booking.transactionId || "Chưa phát sinh"}
-                                    </span>
+                                    </code>
                                 </div>
 
-                                <div className="p-3 rounded-xl bg-white border border-slate-200/60 space-y-1">
-                                    <span className="text-[11px] text-slate-400 font-semibold block">
+                                <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1 tabular-nums">
+                                    <span className="text-[11px] text-[#5d5f60] font-medium block">
                                         Thời gian khớp lệnh thanh toán:
                                     </span>
-                                    <span className="font-bold text-slate-800">
+                                    <span className="font-semibold text-[#131416]">
                                         {booking.paidAt
                                             ? dayjs(booking.paidAt).format("HH:mm:ss - DD/MM/YYYY")
                                             : "Chưa thanh toán"}
                                     </span>
                                 </div>
 
-                                <div className="p-3 rounded-xl bg-white border border-slate-200/60 space-y-1">
-                                    <span className="text-[11px] text-slate-400 font-semibold block">
+                                <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1">
+                                    <span className="text-[11px] text-[#5d5f60] font-medium block">
                                         Trạng thái cổng thanh toán:
                                     </span>
-                                    <span className="font-extrabold text-emerald-700 flex items-center gap-1">
+                                    <span className="font-semibold text-[#1e7b4f] flex items-center gap-1">
                                         <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 15 }} />
                                         {booking.paymentStatus === "PAID"
                                             ? "Giao dịch thành công (IPN Verified)"
@@ -543,166 +518,109 @@ export default function BookingDetailModal({
                     </div>
                 )}
 
-                {/* TAB 3: LỊCH SỬ XỬ LÝ & NHẬT KÝ HỆ THỐNG */}
+                {/* TAB 3: LỊCH SỬ XỬ LÝ */}
                 {activeTab === "HISTORY" && (
-                    <div className="space-y-4">
-                        <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-4">
-                            <div className="flex items-center justify-between">
-                                <h5 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                                    <HistoryOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
-                                    <span>Nhật ký hành trình đơn vé ({booking.history?.length || 0} mốc)</span>
-                                </h5>
-                                <span className="text-[11px] text-slate-400 font-medium">
-                                    Ghi nhận tự động từ CineMeow Core Event Bus
-                                </span>
-                            </div>
+                    <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-4">
+                        <div className="flex items-center justify-between border-b border-[#f0f1f2] pb-2.5">
+                            <h3 className="text-xs font-semibold text-[#131416] flex items-center gap-2">
+                                <HistoryOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                <span>Nhật ký hành trình đơn vé ({booking.history?.length || 0} mốc)</span>
+                            </h3>
+                            <span className="text-[11px] text-[#5d5f60]">
+                                Ghi nhận tự động từ CineMeow Core Event Bus
+                            </span>
+                        </div>
 
-                            {/* Timeline Stepper */}
-                            <div className="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-                                {booking.history?.map((step, idx) => {
-                                    const isDone = true;
-                                    return (
-                                        <div key={idx} className="relative">
-                                            {/* Dot */}
-                                            <div
-                                                className={`absolute -left-6 top-1 w-4 h-4 rounded-full border-2 border-white shadow-xs flex items-center justify-center ${
-                                                    step.status === "CHECKED_IN"
-                                                        ? "bg-violet-600"
-                                                        : step.status === "PAID"
-                                                        ? "bg-emerald-500"
-                                                        : step.status === "REFUNDED"
-                                                        ? "bg-sky-500"
-                                                        : step.status === "CANCELLED"
-                                                        ? "bg-rose-500"
-                                                        : "bg-amber-400"
-                                                }`}
-                                            />
+                        <div className="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#e8eaec]">
+                            {booking.history?.map((step, idx) => (
+                                <div key={idx} className="relative">
+                                    <div
+                                        className={`absolute -left-6 top-1.5 w-3.5 h-3.5 rounded-full border-2 border-white ${
+                                            step.status === "CHECKED_IN"
+                                                ? "bg-[#1d5fbf]"
+                                                : step.status === "PAID"
+                                                ? "bg-[#1e7b4f]"
+                                                : step.status === "REFUNDED"
+                                                ? "bg-[#0284c7]"
+                                                : step.status === "CANCELLED"
+                                                ? "bg-[#c4242a]"
+                                                : "bg-[#a86f0c]"
+                                        }`}
+                                    />
 
-                                            {/* Step Card */}
-                                            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1">
-                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                                                    <span className="text-xs font-black text-slate-900">
-                                                        {step.action}
-                                                    </span>
-                                                    <span className="text-[11px] font-mono text-slate-400">
-                                                        {dayjs(step.timestamp).format("HH:mm:ss - DD/MM/YYYY")}
-                                                    </span>
-                                                </div>
-
-                                                <div className="flex items-center gap-2 text-[11px]">
-                                                    <span className="font-semibold text-slate-500">
-                                                        Thực hiện bởi:
-                                                    </span>
-                                                    <span className="font-bold text-violet-700 bg-violet-50 px-2 py-0.5 rounded-md border border-violet-100">
-                                                        {step.actor}
-                                                    </span>
-                                                </div>
-
-                                                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                                                    {step.notes}
-                                                </p>
-                                            </div>
+                                    <div className="p-3 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                            <span className="text-xs font-semibold text-[#131416]">
+                                                {step.action}
+                                            </span>
+                                            <code className="text-[11px] text-[#5d5f60] tabular-nums">
+                                                {dayjs(step.timestamp).format("HH:mm:ss - DD/MM/YYYY")}
+                                            </code>
                                         </div>
-                                    );
-                                })}
-                            </div>
+
+                                        <div className="flex items-center gap-2 text-[11px]">
+                                            <span className="text-[#5d5f60]">Thực hiện bởi:</span>
+                                            <span className="font-medium text-[#1d5fbf] bg-[#eef4fc] px-2 py-0.5 rounded border border-[#1d5fbf]/20">
+                                                {step.actor}
+                                            </span>
+                                        </div>
+
+                                        <p className="text-xs text-[#5d5f60] mt-1 leading-relaxed">
+                                            {step.notes}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     </div>
                 )}
-            </DialogContent>
+            </div>
 
-            {/* Modal Footer with Actions */}
-            <DialogActions
-                sx={{
-                    p: 2.5,
-                    px: 3,
-                    borderTop: "1px solid #F1F5F9",
-                    backgroundColor: "#FFFFFF",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                }}
-            >
-                <Button
-                    variant="outlined"
+            {/* 3. MODAL FOOTER (AdminModalFooter spec) */}
+            <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-between gap-3 shrink-0">
+                <button
+                    type="button"
                     onClick={onClose}
-                    sx={{
-                        textTransform: "none",
-                        fontWeight: 700,
-                        fontSize: "12px",
-                        borderRadius: "12px",
-                        borderColor: "#E2E8F0",
-                        color: "#64748B",
-                        "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
-                    }}
+                    className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                 >
                     Đóng cửa sổ
-                </Button>
+                </button>
 
                 <div className="flex items-center gap-2">
-                    {/* Resend ticket info (SMS/Email) */}
                     {(booking.orderStatus === "PAID" || booking.orderStatus === "CHECKED_IN") && (
-                        <Button
-                            variant="outlined"
+                        <button
+                            type="button"
                             onClick={() => onResendTicket(booking)}
-                            startIcon={<MailOutlineOutlinedIcon sx={{ fontSize: 16 }} />}
-                            sx={{
-                                textTransform: "none",
-                                fontWeight: 700,
-                                fontSize: "12px",
-                                borderRadius: "12px",
-                                borderColor: "#E2E8F0",
-                                color: "#475569",
-                                "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
-                            }}
+                            className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                            Gửi lại vé điện tử
-                        </Button>
+                            <MailOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                            <span>Gửi lại vé điện tử</span>
+                        </button>
                     )}
 
-                    {/* Refund button */}
                     {(booking.orderStatus === "PAID" || booking.orderStatus === "CHECKED_IN") && (
-                        <Button
-                            variant="outlined"
+                        <button
+                            type="button"
                             onClick={() => onRefund(booking)}
-                            startIcon={<CurrencyExchangeOutlinedIcon sx={{ fontSize: 16 }} />}
-                            sx={{
-                                textTransform: "none",
-                                fontWeight: 700,
-                                fontSize: "12px",
-                                borderRadius: "12px",
-                                borderColor: "#FECDD3",
-                                color: "#E11D48",
-                                "&:hover": { borderColor: "#FDA4AF", backgroundColor: "#FFF1F2" },
-                            }}
+                            className="h-8 px-3.5 rounded-md border border-[#c4242a]/30 bg-[#ffedea] hover:bg-[#ffdcd6] text-[#c4242a] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                            Hủy & Hoàn tiền
-                        </Button>
+                            <CurrencyExchangeOutlinedIcon sx={{ fontSize: 15 }} />
+                            <span>Hủy &amp; Hoàn tiền</span>
+                        </button>
                     )}
 
-                    {/* Check-in / Print Ticket Action */}
                     {booking.orderStatus === "PAID" && (
-                        <Button
-                            variant="contained"
+                        <button
+                            type="button"
                             onClick={() => onCheckIn(booking)}
-                            startIcon={<PrintOutlinedIcon sx={{ fontSize: 16 }} />}
-                            sx={{
-                                textTransform: "none",
-                                fontWeight: 800,
-                                fontSize: "12px",
-                                borderRadius: "12px",
-                                background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                                boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                                "&:hover": {
-                                    background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                                },
-                            }}
+                            className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                            In vé & Check-in ngay
-                        </Button>
+                            <PrintOutlinedIcon sx={{ fontSize: 15 }} />
+                            <span>In vé &amp; Check-in ngay</span>
+                        </button>
                     )}
                 </div>
-            </DialogActions>
+            </div>
         </Dialog>
     );
 }
