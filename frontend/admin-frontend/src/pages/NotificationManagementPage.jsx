@@ -143,7 +143,7 @@ export default function NotificationManagementPage() {
                 subtitle: "Nhật ký vận hành rạp chiếu",
                 icon: <NotificationsNoneOutlinedIcon fontSize="medium" />,
                 bigIcon: <NotificationsNoneOutlinedIcon fontSize="inherit" />,
-                bgColor: "#7C3AED", // Violet
+                bgColor: "#1976d2",
             },
             {
                 title: "Thông báo chưa đọc",
@@ -151,7 +151,7 @@ export default function NotificationManagementPage() {
                 subtitle: "Cần phản hồi hoặc xem xét",
                 icon: <NotificationsActiveOutlinedIcon fontSize="medium" />,
                 bigIcon: <NotificationsActiveOutlinedIcon fontSize="inherit" />,
-                bgColor: "#E11D48", // Rose / Red
+                bgColor: "#e11d48",
             },
             {
                 title: "Cảnh báo khẩn & quan trọng",
@@ -159,7 +159,7 @@ export default function NotificationManagementPage() {
                 subtitle: "Ưu tiên xử lý ngay trong ca trực",
                 icon: <ErrorOutlineOutlinedIcon fontSize="medium" />,
                 bigIcon: <ErrorOutlineOutlinedIcon fontSize="inherit" />,
-                bgColor: "#D97706", // Amber
+                bgColor: "#f57c00",
             },
             {
                 title: "Nhận trong hôm nay",
@@ -167,7 +167,7 @@ export default function NotificationManagementPage() {
                 subtitle: `Ngày ${dayjs().format("DD/MM/YYYY")}`,
                 icon: <AccessTimeOutlinedIcon fontSize="medium" />,
                 bigIcon: <AccessTimeOutlinedIcon fontSize="inherit" />,
-                bgColor: "#0284C7", // Sky
+                bgColor: "#0284c7",
             },
         ],
         [totalCount, unreadCount, criticalCount, todayCount]
@@ -383,31 +383,33 @@ export default function NotificationManagementPage() {
 
     return (
         <div className="py-6 space-y-6">
-            {/* 1. PAGE HEADER (STANDARD PAGE HEADER BANNER) */}
+            {/* 1. PAGE HEADER */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <NotificationsActiveOutlinedIcon className="text-violet-600" />
+                    <h2 className="text-2xl font-bold text-[#131416] tracking-tight flex items-center gap-2.5">
+                        <NotificationsActiveOutlinedIcon className="text-[#1d5fbf]" />
                         <span>Thông Báo Hệ Thống & Vận Hành</span>
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
+                    <p className="text-xs text-[#5d5f60] mt-1">
                         Cập nhật tức thời các đơn vé mới, biến động suất chiếu, cảnh báo kho bắp nước và báo cáo tài chính
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                     <Button
                         variant="outlined"
                         onClick={handleRefresh}
                         startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
                         sx={{
+                            height: "36px",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
+                            borderRadius: "8px",
+                            borderColor: "#e8eaec",
+                            backgroundColor: "#ffffff",
+                            color: "#131416",
+                            "&:hover": { borderColor: "#cdced1", backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Làm mới
@@ -419,16 +421,18 @@ export default function NotificationManagementPage() {
                         disabled={unreadCount === 0}
                         startIcon={<DoneAllOutlinedIcon />}
                         sx={{
+                            height: "36px",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
+                            borderRadius: "8px",
+                            borderColor: "#e8eaec",
+                            backgroundColor: "#ffffff",
+                            color: "#131416",
+                            "&:hover": { borderColor: "#cdced1", backgroundColor: "#f4f6f8" },
                             "&:disabled": {
-                                color: "#94A3B8",
-                                borderColor: "#E2E8F0",
+                                color: "#9aa0a6",
+                                borderColor: "#e8eaec",
                             },
                         }}
                     >
@@ -437,17 +441,18 @@ export default function NotificationManagementPage() {
 
                     <Button
                         variant="contained"
+                        disableElevation
                         onClick={() => setClearReadDialogOpen(true)}
                         startIcon={<DeleteSweepOutlinedIcon />}
                         sx={{
+                            height: "36px",
                             textTransform: "none",
-                            fontWeight: 800,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
+                            borderRadius: "8px",
+                            backgroundColor: "#1d5fbf",
                             "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
+                                backgroundColor: "#174ca0",
                             },
                         }}
                     >
@@ -570,9 +575,9 @@ export default function NotificationManagementPage() {
 
             {/* 4. BATCH ACTIONS BAR (Appears when items are checked) */}
             {selectedIds.length > 0 && (
-                <div className="p-3 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-between gap-3 animate-fadeIn">
+                <div className="p-3 rounded-lg bg-[#eef4fc] border border-[#1d5fbf]/25 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-violet-900">
+                        <span className="text-xs font-semibold text-[#131416] tabular-nums">
                             Đã chọn {selectedIds.length} thông báo
                         </span>
                     </div>
@@ -581,7 +586,7 @@ export default function NotificationManagementPage() {
                         <button
                             type="button"
                             onClick={handleBatchMarkAsRead}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-violet-700 border border-violet-200 hover:bg-violet-100/60 transition cursor-pointer shadow-2xs"
+                            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold bg-white text-[#1d5fbf] border border-[#1d5fbf]/30 hover:bg-[#dfeafa] transition-colors cursor-pointer"
                         >
                             <MarkEmailReadOutlinedIcon sx={{ fontSize: 15 }} />
                             <span>Đánh dấu đã đọc</span>
@@ -590,7 +595,7 @@ export default function NotificationManagementPage() {
                         <button
                             type="button"
                             onClick={handleBatchDelete}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition cursor-pointer shadow-xs"
+                            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold bg-[#c4242a] text-white hover:bg-[#a61c22] transition-colors cursor-pointer"
                         >
                             <DeleteOutlineOutlinedIcon sx={{ fontSize: 15 }} />
                             <span>Xóa các mục chọn</span>
@@ -599,7 +604,7 @@ export default function NotificationManagementPage() {
                         <button
                             type="button"
                             onClick={() => setSelectedIds([])}
-                            className="text-xs font-bold text-slate-500 hover:text-slate-800 px-2 py-1 transition cursor-pointer"
+                            className="text-xs font-semibold text-[#5d5f60] hover:text-[#131416] px-2 py-1 transition-colors cursor-pointer"
                         >
                             Bỏ chọn
                         </button>
@@ -608,9 +613,9 @@ export default function NotificationManagementPage() {
             )}
 
             {/* 5. NOTIFICATIONS FEED LIST */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div className="bg-white rounded-lg border border-[#e8eaec] overflow-hidden">
                 {/* Table Header Row with Select All */}
-                <div className="px-5 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <div className="px-5 py-3 border-b border-[#f0f1f2] bg-[#f4f6f8] flex items-center justify-between text-xs font-semibold text-[#5d5f60]">
                     <div className="flex items-center gap-3">
                         <input
                             type="checkbox"
@@ -619,19 +624,19 @@ export default function NotificationManagementPage() {
                                 paginatedNotifications.every((n) => selectedIds.includes(n.id))
                             }
                             onChange={handleSelectAll}
-                            className="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
+                            className="w-4 h-4 rounded border-[#cdced1] accent-[#1d5fbf] cursor-pointer"
                         />
-                        <span>Danh Sách Thông Báo ({filteredNotifications.length})</span>
+                        <span>Danh sách thông báo ({filteredNotifications.length})</span>
                     </div>
 
-                    <span className="hidden sm:block text-[11px] font-medium text-slate-400 lowercase">
+                    <span className="hidden sm:block text-[11px] font-medium text-[#787a7d] tabular-nums">
                         Trang {currentPage} / {totalPages}
                     </span>
                 </div>
 
                 {/* Notification Items List */}
                 {paginatedNotifications.length > 0 ? (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-[#f0f1f2]">
                         {paginatedNotifications.map((item) => {
                             const isChecked = selectedIds.includes(item.id);
                             const category = NOTIFICATION_CATEGORIES[item.category] || NOTIFICATION_CATEGORIES.SYSTEM;
@@ -640,11 +645,11 @@ export default function NotificationManagementPage() {
                             return (
                                 <div
                                     key={item.id}
-                                    className={`p-4 md:p-5 flex items-start gap-4 transition group ${
+                                    className={`p-4 md:p-5 flex items-start gap-4 transition-colors group ${
                                         item.unread
-                                            ? "bg-violet-50/20 hover:bg-violet-50/40"
-                                            : "hover:bg-slate-50/80"
-                                    } ${isChecked ? "bg-violet-50/40" : ""}`}
+                                            ? "bg-[#eef4fc]/35 hover:bg-[#eef4fc]/60"
+                                            : "hover:bg-[#f9fbfc]"
+                                    } ${isChecked ? "bg-[#eef4fc]/60" : ""}`}
                                 >
                                     {/* Selection Checkbox */}
                                     <div className="pt-1">
@@ -652,14 +657,14 @@ export default function NotificationManagementPage() {
                                             type="checkbox"
                                             checked={isChecked}
                                             onChange={() => handleToggleSelectOne(item.id)}
-                                            className="w-4 h-4 rounded border-slate-300 text-violet-600 focus:ring-violet-500 cursor-pointer"
+                                            className="w-4 h-4 rounded border-[#cdced1] accent-[#1d5fbf] cursor-pointer"
                                         />
                                     </div>
 
                                     {/* Category Icon Badge */}
                                     <div
-                                        className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs mt-0.5 border ${
-                                            category.bgColor ? "" : "bg-slate-100 text-slate-700"
+                                        className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border ${
+                                            category.bgColor ? "" : "bg-[#f4f6f8] text-[#131416] border-[#e8eaec]"
                                         }`}
                                         style={{
                                             backgroundColor: category.bgColor,
@@ -676,15 +681,15 @@ export default function NotificationManagementPage() {
                                         <div className="flex items-center gap-2 flex-wrap">
                                             {/* Unread indicator */}
                                             {item.unread && (
-                                                <span className="w-2 h-2 rounded-full bg-violet-600 shrink-0 animate-pulse" />
+                                                <span className="w-2 h-2 rounded-full bg-[#1d5fbf] shrink-0" />
                                             )}
 
                                             <h4
                                                 onClick={() => handleViewDetail(item)}
-                                                className={`text-xs md:text-sm leading-snug cursor-pointer transition ${
+                                                className={`text-xs md:text-sm leading-snug cursor-pointer transition-colors ${
                                                     item.unread
-                                                        ? "font-black text-slate-900 hover:text-violet-700"
-                                                        : "font-bold text-slate-700 hover:text-violet-600"
+                                                        ? "font-bold text-[#131416] hover:text-[#1d5fbf]"
+                                                        : "font-semibold text-[#5d5f60] hover:text-[#1d5fbf]"
                                                 }`}
                                             >
                                                 {item.title}
@@ -692,7 +697,7 @@ export default function NotificationManagementPage() {
 
                                             {/* Category Pill */}
                                             <span
-                                                className="px-2 py-0.5 rounded-md text-[10px] font-extrabold border shrink-0"
+                                                className="px-2 py-0.5 rounded-md text-[11px] font-semibold border shrink-0"
                                                 style={{
                                                     backgroundColor: category.bgColor,
                                                     color: category.color,
@@ -704,7 +709,7 @@ export default function NotificationManagementPage() {
 
                                             {/* Priority Pill */}
                                             <span
-                                                className="px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0"
+                                                className="px-2 py-0.5 rounded-md text-[11px] font-semibold border shrink-0"
                                                 style={{
                                                     backgroundColor: priority.bgColor,
                                                     color: priority.color,
@@ -714,26 +719,26 @@ export default function NotificationManagementPage() {
                                                 {priority.badge}
                                             </span>
 
-                                            <span className="text-[10px] font-mono font-bold text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded shrink-0">
+                                            <code className="text-[11px] font-semibold text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
                                                 {item.id}
-                                            </span>
+                                            </code>
                                         </div>
 
                                         {/* Description */}
-                                        <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                                        <p className="text-xs text-[#5d5f60] leading-relaxed">
                                             {item.desc}
                                         </p>
 
                                         {/* Bottom Meta & Branch info */}
-                                        <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium flex-wrap pt-0.5">
+                                        <div className="flex items-center gap-4 text-[11px] text-[#787a7d] font-medium flex-wrap pt-0.5 tabular-nums">
                                             <span className="flex items-center gap-1">
                                                 <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} />
                                                 <span>{dayjs(item.createdAt).fromNow()}</span>
-                                                <span className="text-slate-300">•</span>
+                                                <span className="text-[#cdced1]">•</span>
                                                 <span>{dayjs(item.createdAt).format("HH:mm - DD/MM/YYYY")}</span>
                                             </span>
 
-                                            <span className="flex items-center gap-1 text-slate-500">
+                                            <span className="flex items-center gap-1 text-[#5d5f60]">
                                                 <StorefrontOutlinedIcon sx={{ fontSize: 13 }} />
                                                 <span>{item.branch}</span>
                                             </span>
@@ -747,7 +752,7 @@ export default function NotificationManagementPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleViewDetail(item)}
-                                                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+                                                className="p-1.5 text-[#5d5f60] hover:text-[#131416] hover:bg-[#f4f6f8] rounded-md transition-colors cursor-pointer"
                                             >
                                                 <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
                                             </button>
@@ -758,10 +763,10 @@ export default function NotificationManagementPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleToggleRead(item)}
-                                                className={`p-1.5 rounded-lg transition cursor-pointer ${
+                                                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
                                                     item.unread
-                                                        ? "text-violet-600 hover:bg-violet-50"
-                                                        : "text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                                                        ? "text-[#1d5fbf] hover:bg-[#eef4fc]"
+                                                        : "text-[#5d5f60] hover:text-[#131416] hover:bg-[#f4f6f8]"
                                                 }`}
                                             >
                                                 <MarkEmailReadOutlinedIcon sx={{ fontSize: 17 }} />
@@ -774,7 +779,7 @@ export default function NotificationManagementPage() {
                                                 <button
                                                     type="button"
                                                     onClick={() => navigate(category.targetRoute)}
-                                                    className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition cursor-pointer"
+                                                    className="p-1.5 text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] rounded-md transition-colors cursor-pointer"
                                                 >
                                                     <ArrowForwardOutlinedIcon sx={{ fontSize: 17 }} />
                                                 </button>
@@ -786,7 +791,7 @@ export default function NotificationManagementPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => handleDeleteSingle(item)}
-                                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer"
+                                                className="p-1.5 text-[#5d5f60] hover:text-[#c4242a] hover:bg-[#ffedea] rounded-md transition-colors cursor-pointer"
                                             >
                                                 <DeleteOutlineOutlinedIcon sx={{ fontSize: 17 }} />
                                             </button>
@@ -799,13 +804,13 @@ export default function NotificationManagementPage() {
                 ) : (
                     /* Empty State */
                     <div className="p-12 text-center space-y-3">
-                        <div className="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto shadow-inner">
-                            <NotificationsNoneOutlinedIcon sx={{ fontSize: 28 }} />
+                        <div className="w-12 h-12 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] text-[#787a7d] flex items-center justify-center mx-auto">
+                            <NotificationsNoneOutlinedIcon sx={{ fontSize: 26 }} />
                         </div>
-                        <h4 className="text-sm font-black text-slate-800">
+                        <h4 className="text-sm font-bold text-[#131416]">
                             Không tìm thấy thông báo nào
                         </h4>
-                        <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+                        <p className="text-xs text-[#5d5f60] max-w-sm mx-auto leading-relaxed">
                             {isFiltered
                                 ? "Không có thông báo nào phù hợp với bộ lọc hiện tại. Thử đặt lại bộ lọc để xem toàn bộ danh sách."
                                 : "Hệ thống vận hành trơn tru! Hiện chưa có thông báo mới nào phát sinh."}
@@ -814,7 +819,7 @@ export default function NotificationManagementPage() {
                             <button
                                 type="button"
                                 onClick={handleResetFilters}
-                                className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 transition cursor-pointer shadow-2xs"
+                                className="h-8 px-3.5 rounded-md text-xs font-semibold text-[#1d5fbf] bg-[#eef4fc] hover:bg-[#dfeafa] transition-colors cursor-pointer"
                             >
                                 Đặt lại bộ lọc
                             </button>
@@ -861,141 +866,150 @@ export default function NotificationManagementPage() {
             <Dialog
                 open={deleteDialogOpen}
                 onClose={() => setDeleteDialogOpen(false)}
+                maxWidth="xs"
+                fullWidth
                 PaperProps={{
+                    elevation: 0,
                     sx: {
-                        borderRadius: "20px",
-                        p: 1,
-                        maxWidth: "400px",
-                        width: "100%",
+                        borderRadius: "12px",
+                        border: "1px solid #e8eaec",
+                        overflow: "hidden",
                     },
                 }}
             >
-                <DialogTitle sx={{ pb: 1, pt: 2 }}>
-                    <div className="flex items-center gap-2.5 text-rose-600">
-                        <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
-                            <WarningAmberOutlinedIcon sx={{ fontSize: 20 }} />
-                        </div>
-                        <div>
-                            <h3 className="text-sm font-black text-slate-900 leading-snug">
-                                Xóa thông báo
-                            </h3>
-                            <p className="text-[11px] font-normal text-slate-400">
-                                Hành động này không thể hoàn tác
-                            </p>
-                        </div>
+                <div className="px-6 py-4 border-b border-[#f0f1f2] bg-white flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#ffedea] text-[#c4242a] flex items-center justify-center shrink-0">
+                        <WarningAmberOutlinedIcon sx={{ fontSize: 19 }} />
                     </div>
-                </DialogTitle>
+                    <div>
+                        <h3 className="text-sm font-bold text-[#131416] leading-snug">
+                            Xóa thông báo
+                        </h3>
+                        <p className="text-xs text-[#5d5f60]">
+                            Hành động này không thể hoàn tác
+                        </p>
+                    </div>
+                </div>
 
-                <DialogContent sx={{ py: 1.5 }}>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                <div className="px-6 py-4 bg-white">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Bạn có chắc chắn muốn xóa thông báo{" "}
-                        <strong className="text-slate-900 font-bold">
+                        <code className="px-1.5 py-0.5 rounded bg-[#f4f6f8] border border-[#e8eaec] text-[#131416] font-semibold">
                             #{notificationToDelete?.id}
-                        </strong>{" "}
+                        </code>{" "}
                         khỏi nhật ký vận hành không?
                     </p>
-                </DialogContent>
+                </div>
 
-                <DialogActions sx={{ px: 2, pb: 2, pt: 1 }}>
+                <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-end gap-2">
                     <Button
                         onClick={() => setDeleteDialogOpen(false)}
                         sx={{
-                            color: "#64748B",
+                            height: "32px",
+                            color: "#5d5f60",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "10px",
+                            borderRadius: "6px",
+                            border: "1px solid #e8eaec",
+                            backgroundColor: "#ffffff",
                             px: 2,
-                            "&:hover": { backgroundColor: "#F1F5F9" },
+                            "&:hover": { backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Hủy bỏ
                     </Button>
                     <Button
                         variant="contained"
+                        disableElevation
                         onClick={handleConfirmDeleteSingle}
                         sx={{
-                            backgroundColor: "#E11D48",
-                            "&:hover": { backgroundColor: "#BE123C" },
+                            height: "32px",
+                            backgroundColor: "#c4242a",
+                            "&:hover": { backgroundColor: "#a61c22" },
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "10px",
+                            borderRadius: "6px",
                             px: 2.5,
-                            boxShadow: "0 4px 12px rgba(225, 29, 72, 0.25)",
                         }}
                     >
                         Xác nhận xóa
                     </Button>
-                </DialogActions>
+                </div>
             </Dialog>
 
             {/* Clear All Read Notifications Dialog */}
             <Dialog
                 open={clearReadDialogOpen}
                 onClose={() => setClearReadDialogOpen(false)}
+                maxWidth="xs"
+                fullWidth
                 PaperProps={{
+                    elevation: 0,
                     sx: {
-                        borderRadius: "20px",
-                        p: 1,
-                        maxWidth: "420px",
-                        width: "100%",
+                        borderRadius: "12px",
+                        border: "1px solid #e8eaec",
+                        overflow: "hidden",
                     },
                 }}
             >
-                <DialogTitle sx={{ pb: 1, pt: 2 }}>
-                    <div className="flex items-center gap-2.5 text-indigo-600">
-                        <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0">
-                            <DeleteSweepOutlinedIcon sx={{ fontSize: 20 }} />
-                        </div>
-                        <div>
-                            <h3 className="text-sm font-black text-slate-900 leading-snug">
-                                Dọn dẹp thông báo đã đọc
-                            </h3>
-                            <p className="text-[11px] font-normal text-slate-400">
-                                Giữ lại các thông báo chưa xử lý
-                            </p>
-                        </div>
+                <div className="px-6 py-4 border-b border-[#f0f1f2] bg-white flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#eef4fc] text-[#1d5fbf] flex items-center justify-center shrink-0">
+                        <DeleteSweepOutlinedIcon sx={{ fontSize: 19 }} />
                     </div>
-                </DialogTitle>
+                    <div>
+                        <h3 className="text-sm font-bold text-[#131416] leading-snug">
+                            Dọn dẹp thông báo đã đọc
+                        </h3>
+                        <p className="text-xs text-[#5d5f60]">
+                            Giữ lại các thông báo chưa xử lý
+                        </p>
+                    </div>
+                </div>
 
-                <DialogContent sx={{ py: 1.5 }}>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                <div className="px-6 py-4 bg-white">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Hệ thống sẽ xóa toàn bộ các thông báo đã đọc để nhật ký vận hành gọn gàng hơn. Các thông báo chưa đọc sẽ được giữ nguyên. Bạn có muốn tiếp tục?
                     </p>
-                </DialogContent>
+                </div>
 
-                <DialogActions sx={{ px: 2, pb: 2, pt: 1 }}>
+                <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-end gap-2">
                     <Button
                         onClick={() => setClearReadDialogOpen(false)}
                         sx={{
-                            color: "#64748B",
+                            height: "32px",
+                            color: "#5d5f60",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "10px",
+                            borderRadius: "6px",
+                            border: "1px solid #e8eaec",
+                            backgroundColor: "#ffffff",
                             px: 2,
-                            "&:hover": { backgroundColor: "#F1F5F9" },
+                            "&:hover": { backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Hủy bỏ
                     </Button>
                     <Button
                         variant="contained"
+                        disableElevation
                         onClick={handleClearAllRead}
                         sx={{
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            "&:hover": { background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)", },
+                            height: "32px",
+                            backgroundColor: "#1d5fbf",
+                            "&:hover": { backgroundColor: "#174ca0" },
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "10px",
+                            borderRadius: "6px",
                             px: 2.5,
                         }}
                     >
                         Dọn dẹp ngay
                     </Button>
-                </DialogActions>
+                </div>
             </Dialog>
         </div>
     );

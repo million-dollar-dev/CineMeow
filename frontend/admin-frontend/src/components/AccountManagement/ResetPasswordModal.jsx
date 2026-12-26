@@ -14,7 +14,10 @@ export default function ResetPasswordModal({
     onClose,
     account,
     onSubmit,
+    onConfirmReset,
 }) {
+    const submitHandler = onSubmit || onConfirmReset;
+
     const [tempPassword, setTempPassword] = useState("");
     const [copied, setCopied] = useState(false);
     const [requireChangeOnLogin, setRequireChangeOnLogin] = useState(true);
@@ -46,12 +49,14 @@ export default function ResetPasswordModal({
     };
 
     const handleSubmit = (e) => {
-        e.preventDefault();
+        if (e) e.preventDefault();
         if (!tempPassword) return;
 
         setIsSubmitting(true);
         setTimeout(() => {
-            onSubmit(account, tempPassword, requireChangeOnLogin);
+            if (submitHandler) {
+                submitHandler(account, tempPassword, requireChangeOnLogin);
+            }
             setIsSubmitting(false);
             onClose();
         }, 300);
@@ -66,7 +71,7 @@ export default function ResetPasswordModal({
             maxWidth="sm"
             mode="edit"
             icon={<LockResetOutlinedIcon />}
-            title="Đặt Lại Mật Khẩu Quản Trị"
+            title="Đặt lại mật khẩu quản trị"
             subtitle={`Cấp phát mật khẩu tạm thời cho tài khoản @${account.username} (${account.fullName})`}
             badgeText="Bảo mật"
             isSubmitting={isSubmitting}
@@ -74,25 +79,23 @@ export default function ResetPasswordModal({
             submitLabel="Xác nhận cấp lại"
             requiredHint="* Vui lòng sao chép mật khẩu gửi nhân sự"
         >
-            <form onSubmit={handleSubmit} className="p-6 space-y-5">
-                {/* Warning notice */}
-                <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/60 text-amber-900 text-xs flex items-start gap-2.5">
-                    <WarningAmberOutlinedIcon sx={{ fontSize: 18 }} className="text-amber-600 shrink-0 mt-0.5" />
+            <form onSubmit={handleSubmit} className="p-6 space-y-5 bg-white">
+                <div className="p-3.5 rounded-lg border border-[#a86f0c]/25 bg-[#fffbeb] text-[#92400e] text-xs flex items-start gap-2.5">
+                    <WarningAmberOutlinedIcon sx={{ fontSize: 18 }} className="text-[#a86f0c] shrink-0 mt-0.5" />
                     <p className="leading-relaxed">
                         Mật khẩu cũ của quản trị viên sẽ bị vô hiệu hóa ngay lập tức. Hãy sao chép mật khẩu mới bên dưới và bàn giao an toàn qua kênh nội bộ.
                     </p>
                 </div>
 
-                {/* Password generator field */}
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-slate-800">
+                        <label className="text-xs font-semibold text-[#131416]">
                             Mật khẩu tạm thời mới
                         </label>
                         <button
                             type="button"
                             onClick={generateRandomPassword}
-                            className="text-[11px] font-bold text-violet-600 hover:text-violet-800 flex items-center gap-1 cursor-pointer transition"
+                            className="text-[11px] font-semibold text-[#1d5fbf] hover:text-[#174ca0] flex items-center gap-1 cursor-pointer transition-colors"
                         >
                             <AutorenewOutlinedIcon sx={{ fontSize: 14 }} />
                             <span>Tạo chuỗi ngẫu nhiên</span>
@@ -105,7 +108,7 @@ export default function ResetPasswordModal({
                                 type="text"
                                 value={tempPassword}
                                 onChange={(e) => setTempPassword(e.target.value)}
-                                className="w-full px-3.5 py-2.5 font-mono text-sm font-bold text-slate-800 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-violet-500 focus:outline-none transition shadow-2xs tracking-wider"
+                                className="w-full px-3.5 py-2 text-sm font-semibold text-[#131416] rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors tracking-wider"
                             />
                         </div>
 
@@ -113,10 +116,10 @@ export default function ResetPasswordModal({
                             <button
                                 type="button"
                                 onClick={handleCopy}
-                                className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 cursor-pointer shadow-2xs ${
+                                className={`h-9 px-3.5 rounded-lg text-xs font-semibold border transition-colors flex items-center gap-1.5 cursor-pointer ${
                                     copied
-                                        ? "bg-emerald-50 text-emerald-700 border-emerald-300"
-                                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                                        ? "bg-[#dcfae5] text-[#04250e] border-[#1e7b4f]/30"
+                                        : "bg-white text-[#131416] border-[#e8eaec] hover:bg-[#f4f6f8]"
                                 }`}
                             >
                                 {copied ? (
@@ -135,13 +138,12 @@ export default function ResetPasswordModal({
                     </div>
                 </div>
 
-                {/* Require password change switch */}
-                <div className="p-3 rounded-xl border border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3">
+                <div className="p-3.5 rounded-lg border border-[#e8eaec] bg-[#f4f6f8] flex items-center justify-between gap-3">
                     <div className="space-y-0.5">
-                        <span className="text-xs font-bold text-slate-800">
+                        <span className="text-xs font-semibold text-[#131416]">
                             Bắt buộc đổi mật khẩu ở lần đăng nhập tới
                         </span>
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-[#5d5f60]">
                             Người dùng sẽ phải thiết lập mật khẩu cá nhân mới trước khi được truy cập dashboard.
                         </p>
                     </div>
@@ -152,7 +154,7 @@ export default function ResetPasswordModal({
                             onChange={(e) => setRequireChangeOnLogin(e.target.checked)}
                             className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-violet-600" />
+                        <div className="w-11 h-6 bg-[#e8eaec] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#cdced1] after:border after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:bg-[#1d5fbf]" />
                     </label>
                 </div>
             </form>

@@ -16,17 +16,13 @@ import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
-import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import PhoneInTalkOutlinedIcon from "@mui/icons-material/PhoneInTalkOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
-import TheaterComedyOutlinedIcon from "@mui/icons-material/TheaterComedyOutlined";
 import EventSeatOutlinedIcon from "@mui/icons-material/EventSeatOutlined";
-import TheatersOutlinedIcon from "@mui/icons-material/TheatersOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 
@@ -168,7 +164,7 @@ export default function CinemaManagementPage() {
                 subtitle: "Định dạng IMAX, 3D, VIP, 2D",
                 icon: <MeetingRoomOutlinedIcon fontSize="medium" />,
                 bigIcon: <MeetingRoomOutlinedIcon fontSize="inherit" />,
-                bgColor: "#7c3aed", // Violet gradient
+                bgColor: "#0284c7",
             },
             {
                 title: "Khu vực phủ sóng",
@@ -289,10 +285,9 @@ export default function CinemaManagementPage() {
                 const row = params.row;
                 return (
                     <div className="flex items-center gap-3.5 py-2 w-full min-w-0">
-                        {/* Cinema Photo Thumbnail */}
                         <div
                             onClick={() => setPreviewCinema(row)}
-                            className="relative w-16 h-16 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-2xs shrink-0 group/img cursor-pointer hover:shadow-md transition-all"
+                            className="relative w-14 h-14 rounded-lg overflow-hidden bg-[#f4f6f8] border border-[#e8eaec] shrink-0 group/img cursor-pointer"
                         >
                             <img
                                 src={row.imageUrl}
@@ -303,9 +298,8 @@ export default function CinemaManagementPage() {
                                     e.target.src = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=150";
                                 }}
                             />
-                            {/* Brand Logo Mini Avatar */}
                             {row.brand?.logoUrl && (
-                                <div className="absolute bottom-1 right-1 w-5 h-5 rounded-full overflow-hidden border border-white shadow-sm bg-white">
+                                <div className="absolute bottom-1 right-1 w-4 h-4 rounded-full overflow-hidden border border-white bg-white">
                                     <img
                                         src={row.brand.logoUrl}
                                         alt={row.brandName}
@@ -313,36 +307,33 @@ export default function CinemaManagementPage() {
                                     />
                                 </div>
                             )}
-                            <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
+                            <div className="absolute inset-0 bg-[#131416]/35 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
                                 <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
                             </div>
                         </div>
 
-                        {/* Title, Brand & City */}
                         <div className="min-w-0 flex-1 py-1 flex flex-col justify-center">
                             <h3
                                 onClick={() => setPreviewCinema(row)}
-                                className="text-sm font-extrabold text-slate-900 truncate hover:text-violet-600 cursor-pointer transition-colors leading-snug"
+                                className="text-sm font-semibold text-[#131416] truncate hover:text-[#1d5fbf] cursor-pointer transition-colors leading-snug"
                                 title={row.name}
                             >
                                 {row.name}
                             </h3>
 
-                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                                {/* Brand Badge */}
+                            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                                 <span
-                                    className="inline-flex items-center justify-center text-[10px] font-black uppercase px-2 rounded-md bg-violet-50 text-violet-700 border border-violet-100 shadow-2xs shrink-0 select-none"
-                                    style={{ height: "20px", minHeight: "20px", maxHeight: "20px", lineHeight: "1" }}
+                                    className="inline-flex items-center justify-center text-[11px] font-medium px-2 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0 select-none"
+                                    style={{ height: "20px", lineHeight: "1" }}
                                 >
                                     {row.brandName}
                                 </span>
 
-                                {/* City Pill */}
                                 <span
-                                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80 shrink-0 select-none"
-                                    style={{ height: "20px", minHeight: "20px", maxHeight: "20px", lineHeight: "1" }}
+                                    className="inline-flex items-center gap-1 text-[11px] font-medium px-2 rounded bg-[#f4f6f8] text-[#5d5f60] border border-[#e8eaec] shrink-0 select-none"
+                                    style={{ height: "20px", lineHeight: "1" }}
                                 >
-                                    <LocationOnOutlinedIcon sx={{ fontSize: 12 }} className="text-slate-400" />
+                                    <LocationOnOutlinedIcon sx={{ fontSize: 12 }} className="text-[#5d5f60]" />
                                     <span>{row.city}</span>
                                 </span>
                             </div>
@@ -364,24 +355,22 @@ export default function CinemaManagementPage() {
                         className="flex flex-col justify-center gap-1.5 py-1 min-w-0 w-full"
                         style={{ lineHeight: "1.4" }}
                     >
-                        {/* Detailed Address */}
                         <div className="flex items-center gap-1.5 min-w-0">
-                            <LocationOnOutlinedIcon sx={{ fontSize: 16 }} className="text-rose-500 shrink-0" />
+                            <LocationOnOutlinedIcon sx={{ fontSize: 15 }} className="text-[#c4242a] shrink-0" />
                             <Tooltip title={row.address} arrow disableInteractive>
-                                <span className="text-xs font-semibold text-slate-700 truncate cursor-help">
+                                <span className="text-xs font-medium text-[#131416] truncate cursor-help">
                                     {row.address}
                                 </span>
                             </Tooltip>
                         </div>
 
-                        {/* Contact Hotline & Open Hours */}
-                        <div className="flex items-center gap-3 min-w-0 text-[11px] text-slate-500">
+                        <div className="flex items-center gap-3 min-w-0 text-[11px] text-[#5d5f60] tabular-nums">
                             <span className="flex items-center gap-1 shrink-0 font-medium">
-                                <PhoneInTalkOutlinedIcon sx={{ fontSize: 13 }} className="text-emerald-600" />
+                                <PhoneInTalkOutlinedIcon sx={{ fontSize: 13 }} className="text-[#1e7b4f]" />
                                 <span>{row.hotline}</span>
                             </span>
                             <span className="flex items-center gap-1 shrink-0 font-medium">
-                                <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-slate-400" />
+                                <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-[#5d5f60]" />
                                 <span>{row.openHours}</span>
                             </span>
                         </div>
@@ -401,24 +390,22 @@ export default function CinemaManagementPage() {
                         className="flex flex-col justify-center gap-1.5 py-1 w-full"
                         style={{ lineHeight: "1.4" }}
                     >
-                        {/* Total Rooms Pill */}
                         <div className="flex items-center gap-1.5">
                             <span
-                                className="inline-flex items-center gap-1 text-xs font-extrabold text-violet-700 bg-violet-50/80 border border-violet-200/70 px-2.5 rounded-lg shadow-2xs select-none shrink-0"
-                                style={{ height: "22px", minHeight: "22px", maxHeight: "22px", lineHeight: "1" }}
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1d5fbf] bg-[#eef4fc] px-2 rounded select-none shrink-0 tabular-nums"
+                                style={{ height: "22px", lineHeight: "1" }}
                             >
-                                <MeetingRoomOutlinedIcon sx={{ fontSize: 14 }} className="text-violet-500" />
+                                <MeetingRoomOutlinedIcon sx={{ fontSize: 14 }} />
                                 <span>{row.totalRoom} phòng chiếu</span>
                             </span>
                         </div>
 
-                        {/* Tech Room Type Badges */}
                         <div className="flex items-center gap-1 flex-wrap">
                             {row.roomTypes?.map((t, i) => (
                                 <span
                                     key={i}
-                                    className="inline-flex items-center justify-center text-[10px] font-black uppercase px-1.5 rounded bg-slate-100 text-slate-700 border border-slate-200/60 shadow-2xs select-none shrink-0"
-                                    style={{ height: "18px", minHeight: "18px", maxHeight: "18px", lineHeight: "1" }}
+                                    className="inline-flex items-center justify-center text-[11px] font-medium px-1.5 rounded bg-[#f4f6f8] text-[#131416] border border-[#e8eaec] select-none shrink-0"
+                                    style={{ height: "18px", lineHeight: "1" }}
                                 >
                                     {t}
                                 </span>
@@ -452,7 +439,7 @@ export default function CinemaManagementPage() {
                         <button
                             type="button"
                             onClick={() => setPreviewCinema(params.row)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition cursor-pointer"
+                            className="p-1.5 rounded-md text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] transition-colors cursor-pointer"
                         >
                             <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
                         </button>
@@ -461,7 +448,7 @@ export default function CinemaManagementPage() {
                         <button
                             type="button"
                             onClick={() => handleEditClick(params.row)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                            className="p-1.5 rounded-md text-[#5d5f60] hover:text-[#131416] hover:bg-[#ebedee] transition-colors cursor-pointer"
                         >
                             <EditOutlinedIcon sx={{ fontSize: 18 }} />
                         </button>
@@ -470,7 +457,7 @@ export default function CinemaManagementPage() {
                         <button
                             type="button"
                             onClick={() => handleOpenRooms(params.row)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition cursor-pointer"
+                            className="p-1.5 rounded-md text-[#5d5f60] hover:text-[#92400e] hover:bg-[#fffbeb] transition-colors cursor-pointer"
                         >
                             <MeetingRoomOutlinedIcon sx={{ fontSize: 18 }} />
                         </button>
@@ -479,7 +466,7 @@ export default function CinemaManagementPage() {
                         <button
                             type="button"
                             onClick={() => handleDeleteClick(params.row)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            className="p-1.5 rounded-md text-[#5d5f60] hover:text-[#c4242a] hover:bg-[#ffedea] transition-colors cursor-pointer"
                         >
                             <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
                         </button>
@@ -490,7 +477,7 @@ export default function CinemaManagementPage() {
     ];
 
     return (
-        <div className="py-6 space-y-6">
+        <div className="py-6 space-y-5">
             {/* Modal Quản lý Rạp & Phòng chiếu */}
             <CinemaModal
                 open={openModal}
@@ -500,31 +487,32 @@ export default function CinemaManagementPage() {
                 initialTab={modalTab}
             />
 
-            {/* 1. HEADER SECTION (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            {/* 1. HEADER SECTION */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <TheatersOutlinedIcon className="text-violet-600" />
-                        <span>Quản Lý Cụm Rạp</span>
+                    <h2 className="text-[22px] font-semibold text-[#131416] tracking-tight">
+                        Cụm rạp & Phòng chiếu
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
-                        Quản lý hệ sinh thái rạp chiếu phim, sơ đồ phòng máy, thương hiệu và công nghệ phòng chiếu trên toàn quốc
+                    <p className="text-xs text-[#5d5f60] mt-1">
+                        Quản lý hệ thống cụm rạp, sơ đồ phòng máy và thương hiệu liên kết
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                     <Button
                         variant="outlined"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
+                        startIcon={<RefreshOutlinedIcon sx={{ fontSize: 16 }} className={isRefreshing ? "animate-spin" : ""} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 500,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
+                            borderRadius: "6px",
+                            borderColor: "#e8eaec",
+                            color: "#131416",
+                            bgcolor: "#ffffff",
+                            "&:hover": { borderColor: "#cdced1", backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Làm mới
@@ -533,17 +521,15 @@ export default function CinemaManagementPage() {
                     <Button
                         variant="contained"
                         onClick={handleAddClick}
-                        startIcon={<AddOutlinedIcon />}
+                        startIcon={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 800,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                            "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                            },
+                            borderRadius: "6px",
+                            backgroundColor: "#1d5fbf",
+                            "&:hover": { backgroundColor: "#174ca0" },
                         }}
                     >
                         Thêm cụm rạp mới
@@ -551,15 +537,15 @@ export default function CinemaManagementPage() {
                 </div>
             </div>
 
-            {/* 2. STATS ROW (4 JEWEL CARDS) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* 2. STATS ROW */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, idx) => (
                     <StatCard key={idx} {...stat} loading={isLoadingCinemas} />
                 ))}
             </div>
 
             {/* 3. MULTI-FILTER TOOLBAR */}
-            <FilterToolbar className="mb-6">
+            <FilterToolbar>
                 <FilterToolbarHeader>
                     <FilterTabs
                         tabs={[
@@ -573,7 +559,7 @@ export default function CinemaManagementPage() {
                         activeTab={selectedCityFilter}
                         onChange={setSelectedCityFilter}
                     />
-                    <div className="flex items-center gap-2.5 shrink-0 self-end md:self-auto">
+                    <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
                         <ResetFilterButton
                             hasActiveFilters={hasActiveFilters}
                             onClick={handleResetFilters}
@@ -610,11 +596,10 @@ export default function CinemaManagementPage() {
                 sx={{
                     height: 650,
                     width: "100%",
-                    borderRadius: "20px",
+                    borderRadius: "8px",
                     overflow: "hidden",
-                    border: "1px solid #E2E8F0",
+                    border: "1px solid #e8eaec",
                     background: "#ffffff",
-                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
                 }}
             >
                 <DataGrid
@@ -631,31 +616,29 @@ export default function CinemaManagementPage() {
                         border: "none",
                         fontFamily: "inherit",
                         "& .MuiDataGrid-columnHeaders": {
-                            backgroundColor: "#F8FAFC",
-                            borderBottom: "1px solid #E2E8F0",
-                            color: "#475569",
+                            backgroundColor: "#f9fbfc",
+                            borderBottom: "1px solid #e8eaec",
+                            color: "#5d5f60",
                             fontSize: "12px",
-                            fontWeight: 800,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.05em",
+                            fontWeight: 500,
                         },
                         "& .MuiDataGrid-row": {
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             "&:hover": {
-                                backgroundColor: "#F8FAFC",
+                                backgroundColor: "#f4f6f8",
                             },
                         },
                         "& .MuiDataGrid-cell": {
                             display: "flex",
                             alignItems: "center",
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             lineHeight: "normal !important",
                         },
                         "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
                             outline: "none !important",
                         },
                         "& .MuiDataGrid-footerContainer": {
-                            borderTop: "1px solid #E2E8F0",
+                            borderTop: "1px solid #e8eaec",
                         },
                     }}
                 />
@@ -669,12 +652,12 @@ export default function CinemaManagementPage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "24px",
+                            borderRadius: "12px",
                             overflow: "hidden",
-                            background: "#090A10",
-                            color: "#ffffff",
-                            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+                            background: "#ffffff",
+                            border: "1px solid #e8eaec",
                         },
                     },
                 }}
@@ -682,86 +665,80 @@ export default function CinemaManagementPage() {
                 {previewCinema && (
                     <div className="relative">
                         {/* Banner Image */}
-                        <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+                        <div className="relative h-40 w-full overflow-hidden bg-[#131416]">
                             <img
                                 src={previewCinema.imageUrl}
                                 alt={previewCinema.name}
-                                className="w-full h-full object-cover opacity-60 filter blur-[1px] scale-105"
+                                className="w-full h-full object-cover opacity-55"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#090A10] via-[#090A10]/50 to-transparent" />
+                            <div className="absolute inset-0 bg-[#131416]/50" />
 
-                            {/* Close Button */}
                             <button
                                 type="button"
                                 onClick={() => setPreviewCinema(null)}
-                                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition cursor-pointer"
+                                className="absolute top-3.5 right-3.5 w-8 h-8 rounded-md bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                             </button>
 
-                            {/* Status Chip */}
-                            <div className="absolute top-4 left-5">
+                            <div className="absolute top-3.5 left-5">
                                 <StatusChip status={previewCinema.status} configs={CINEMA_STATUS_CONFIG} />
                             </div>
                         </div>
 
                         {/* Cinema Details */}
                         <div className="p-6 space-y-4">
-                            {/* Brand Logo & Cinema Title Header */}
-                            <div className="flex gap-4 -mt-14 relative z-10 items-end">
-                                <div className="w-20 h-20 rounded-2xl overflow-hidden bg-zinc-900 border-2 border-white/20 shadow-2xl shrink-0">
+                            <div className="flex gap-4 -mt-12 relative z-10 items-end">
+                                <div className="w-18 h-18 rounded-xl overflow-hidden bg-white border border-[#e8eaec] shrink-0">
                                     <img
                                         src={previewCinema.brand?.logoUrl || previewCinema.imageUrl}
                                         alt={previewCinema.brandName}
                                         className="w-full h-full object-cover"
                                     />
                                 </div>
-                                <div className="min-w-0 flex-1 pb-1">
-                                    <h3 className="text-lg font-black text-white leading-tight">
+                                <div className="min-w-0 flex-1 pb-0.5 pt-8">
+                                    <h3 className="text-base font-semibold text-[#131416] leading-tight">
                                         {previewCinema.name}
                                     </h3>
-                                    <div className="flex items-center gap-2 mt-1.5">
-                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-violet-600/30 text-violet-300 border border-violet-500/40">
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf]">
                                             {previewCinema.brandName}
                                         </span>
-                                        <span className="text-xs text-zinc-400 font-semibold">
+                                        <span className="text-xs text-[#5d5f60]">
                                             {previewCinema.city}
                                         </span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Dashed Separator */}
-                            <div className="border-b border-dashed border-zinc-700/80 my-3" />
+                            <div className="border-b border-[#f0f1f2]" />
 
-                            {/* Specs Info Grid */}
                             <div className="grid grid-cols-2 gap-4 text-xs">
                                 <div className="col-span-2">
-                                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                                    <span className="text-xs font-medium text-[#5d5f60]">
                                         Địa chỉ cụm rạp
                                     </span>
-                                    <p className="font-semibold text-zinc-200 mt-0.5">{previewCinema.address}</p>
+                                    <p className="font-medium text-[#131416] mt-0.5">{previewCinema.address}</p>
                                 </div>
 
                                 <div>
-                                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                                    <span className="text-xs font-medium text-[#5d5f60]">
                                         Hotline chăm sóc
                                     </span>
-                                    <p className="font-bold text-zinc-200 mt-0.5">{previewCinema.hotline}</p>
+                                    <p className="font-semibold text-[#131416] tabular-nums mt-0.5">{previewCinema.hotline}</p>
                                 </div>
 
                                 <div>
-                                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                                    <span className="text-xs font-medium text-[#5d5f60]">
                                         Giờ hoạt động
                                     </span>
-                                    <p className="font-bold text-zinc-200 mt-0.5">{previewCinema.openHours}</p>
+                                    <p className="font-semibold text-[#131416] tabular-nums mt-0.5">{previewCinema.openHours}</p>
                                 </div>
                             </div>
 
-                            {/* Rooms Showcase */}
-                            <div className="pt-2">
+                            <div className="pt-1">
                                 <div className="flex items-center justify-between mb-2">
-                                    <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wide">
+                                    <span className="text-xs font-medium text-[#5d5f60]">
                                         Danh sách phòng máy ({previewCinema.rooms?.length || previewCinema.totalRoom} phòng)
                                     </span>
                                     <button
@@ -770,7 +747,7 @@ export default function CinemaManagementPage() {
                                             setPreviewCinema(null);
                                             handleOpenRooms(previewCinema);
                                         }}
-                                        className="text-[11px] font-bold text-violet-400 hover:text-violet-300 transition"
+                                        className="text-xs font-semibold text-[#1d5fbf] hover:text-[#174ca0] transition-colors cursor-pointer"
                                     >
                                         Quản lý phòng chiếu →
                                     </button>
@@ -780,16 +757,16 @@ export default function CinemaManagementPage() {
                                     {previewCinema.rooms?.map((r, i) => (
                                         <div
                                             key={i}
-                                            className="p-2.5 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-center justify-between"
+                                            className="p-2.5 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] flex items-center justify-between"
                                         >
                                             <div className="min-w-0 pr-2">
-                                                <p className="text-xs font-bold text-zinc-200 truncate">{r.name}</p>
-                                                <p className="text-[10px] text-zinc-500 flex items-center gap-1 mt-0.5">
+                                                <p className="text-xs font-semibold text-[#131416] truncate">{r.name}</p>
+                                                <p className="text-[11px] text-[#5d5f60] flex items-center gap-1 mt-0.5 tabular-nums">
                                                     <EventSeatOutlinedIcon sx={{ fontSize: 11 }} />
-                                                    <span>{r.seatCount || 150} ghế ngồi</span>
+                                                    <span>{r.seatCount || 150} ghế</span>
                                                 </p>
                                             </div>
-                                            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-violet-600/30 text-violet-300 border border-violet-500/40 shrink-0">
+                                            <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0">
                                                 {r.roomType || "2D"}
                                             </span>
                                         </div>
@@ -797,12 +774,11 @@ export default function CinemaManagementPage() {
                                 </div>
                             </div>
 
-                            {/* Footer Buttons */}
-                            <div className="border-t border-zinc-800/80 pt-4 flex items-center justify-end gap-2">
+                            <div className="border-t border-[#f0f1f2] pt-4 flex items-center justify-end gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setPreviewCinema(null)}
-                                    className="px-4 py-2 rounded-xl border border-zinc-700 hover:bg-zinc-800 text-zinc-300 text-xs font-semibold cursor-pointer transition"
+                                    className="h-8 px-3.5 rounded-md border border-[#e8eaec] hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                                 >
                                     Đóng
                                 </button>
@@ -812,9 +788,9 @@ export default function CinemaManagementPage() {
                                         setPreviewCinema(null);
                                         handleEditClick(previewCinema);
                                     }}
-                                    className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold cursor-pointer transition flex items-center gap-1.5"
+                                    className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5"
                                 >
-                                    <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                                    <EditOutlinedIcon sx={{ fontSize: 15 }} />
                                     <span>Chỉnh sửa rạp</span>
                                 </button>
                             </div>
@@ -829,39 +805,41 @@ export default function CinemaManagementPage() {
                 onClose={() => setOpenDeleteDialog(false)}
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "20px",
+                            borderRadius: "12px",
+                            border: "1px solid #e8eaec",
                             p: 1,
                             maxWidth: 420,
                         },
                     },
                 }}
             >
-                <DialogTitle sx={{ fontWeight: 800, fontSize: "16px", color: "#0F172A" }}>
+                <DialogTitle sx={{ fontWeight: 600, fontSize: "16px", color: "#131416" }}>
                     Xác nhận gỡ bỏ cụm rạp?
                 </DialogTitle>
                 <DialogContent>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Bạn có chắc chắn muốn gỡ bỏ cụm rạp{" "}
-                        <span className="font-bold text-slate-900">"{cinemaToDelete?.name}"</span> khỏi hệ thống CineMeow không? Thao tác này sẽ cập nhật trạng thái phân phối lịch chiếu tại cụm rạp.
+                        <span className="font-semibold text-[#131416]">"{cinemaToDelete?.name}"</span> khỏi hệ thống CineMeow không? Thao tác này sẽ cập nhật trạng thái phân phối lịch chiếu tại cụm rạp.
                     </p>
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2 }}>
                     <Button
                         onClick={() => setOpenDeleteDialog(false)}
-                        sx={{ textTransform: "none", fontWeight: 600, color: "#64748B" }}
+                        sx={{ textTransform: "none", fontWeight: 500, color: "#5d5f60" }}
                     >
                         Hủy bỏ
                     </Button>
                     <Button
                         variant="contained"
-                        color="error"
                         onClick={handleConfirmDelete}
                         sx={{
                             textTransform: "none",
-                            fontWeight: 700,
-                            borderRadius: "10px",
-                            boxShadow: "none",
+                            fontWeight: 600,
+                            borderRadius: "6px",
+                            bgcolor: "#c4242a",
+                            "&:hover": { bgcolor: "#831c1e" },
                         }}
                     >
                         Xác nhận gỡ bỏ

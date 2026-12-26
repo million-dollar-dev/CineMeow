@@ -6,13 +6,13 @@ import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutli
 /**
  * Standard Dialog Paper configuration adhering to CineMeow Design System
  */
-export const ADMIN_MODAL_PAPER_PROPS = {
+const ADMIN_MODAL_PAPER_PROPS = {
+    elevation: 0,
     sx: {
-        borderRadius: "24px",
+        borderRadius: "12px",
         overflow: "hidden",
-        boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
         background: "#ffffff",
-        border: "1px solid rgba(226, 232, 240, 0.8)",
+        border: "1px solid #e8eaec",
         maxHeight: "92vh",
         display: "flex",
         flexDirection: "column",
@@ -20,12 +20,10 @@ export const ADMIN_MODAL_PAPER_PROPS = {
 };
 
 /**
- * Top Gradient Stripe Component
+ * Retained empty component for caller compatibility (flat framed-sheet modals omit decorative stripes)
  */
 export function AdminModalTopStripe() {
-    return (
-        <div className="h-1.5 w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-    );
+    return null;
 }
 
 /**
@@ -44,37 +42,25 @@ export function AdminModalHeader({
     const badgeLabel = badgeText || (isAdd ? "Tạo mới" : "Cập nhật");
 
     return (
-        <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+        <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
             {/* Left: Icon & Title info */}
-            <div className="flex items-center gap-3.5">
-                <div
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${
-                        isAdd
-                            ? "bg-violet-50 text-violet-600 border border-violet-100"
-                            : "bg-indigo-50 text-indigo-600 border border-indigo-100"
-                    }`}
-                >
+            <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-[#f4f6f8] text-[#1d5fbf] flex items-center justify-center shrink-0">
                     {icon}
                 </div>
 
-                <div>
+                <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <h2 className="text-lg font-black text-slate-900 tracking-tight">
+                        <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
                             {title}
                         </h2>
-                        <span
-                            className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border tracking-wider ${
-                                isAdd
-                                    ? "bg-violet-50 text-violet-700 border-violet-200"
-                                    : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                            }`}
-                        >
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f4f6f8] text-[#5d5f60] shrink-0">
                             {badgeLabel}
                         </span>
                     </div>
 
                     {subtitle && (
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">
+                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate">
                             {subtitle}
                         </p>
                     )}
@@ -82,15 +68,16 @@ export function AdminModalHeader({
             </div>
 
             {/* Right: Actions & Close Button */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 shrink-0">
                 {children}
 
                 {onClose && (
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-xl border border-slate-200/80 hover:bg-slate-100/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer"
+                        className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                         title="Đóng cửa sổ"
+                        aria-label="Đóng cửa sổ"
                     >
                         <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                     </button>
@@ -108,24 +95,24 @@ export function AdminModalFooter({
     onSubmit,
     isSubmitting = false,
     cancelLabel = "Hủy bỏ",
-    submitLabel = "Lưu Thay Đổi",
+    submitLabel = "Lưu thay đổi",
     submitIcon = <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 16 }} />,
     requiredHint = "* Các trường có dấu sao đỏ là bắt buộc nhập",
     showSubmit = true,
     submitDisabled = false,
 }) {
     return (
-        <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between shrink-0">
-            <span className="text-xs text-slate-400 font-medium">
+        <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-between gap-3 shrink-0">
+            <span className="text-xs text-[#5d5f60]">
                 {requiredHint}
             </span>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
                 {onClose && (
                     <button
                         type="button"
                         onClick={onClose}
-                        className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100/80 text-xs font-semibold cursor-pointer transition"
+                        className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                     >
                         {cancelLabel}
                     </button>
@@ -136,11 +123,11 @@ export function AdminModalFooter({
                         type={onSubmit ? "button" : "submit"}
                         onClick={onSubmit}
                         disabled={isSubmitting || submitDisabled}
-                        className="px-6 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition disabled:opacity-50"
+                        className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                     >
                         {isSubmitting ? (
                             <>
-                                <CircularProgress size={15} color="inherit" />
+                                <CircularProgress size={14} color="inherit" />
                                 <span>Đang xử lý...</span>
                             </>
                         ) : (

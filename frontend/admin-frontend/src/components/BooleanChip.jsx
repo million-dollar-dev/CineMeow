@@ -1,31 +1,33 @@
 import React from 'react';
-import {Box, Chip, Tooltip} from "@mui/material";
+import { Box, Tooltip } from "@mui/material";
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import DoneOutlinedIcon from '@mui/icons-material/DoneOutlined';
 
 const BooleanChip = (value) => {
-    const isTrue = Boolean(value);
+    const rawValue =
+        value && typeof value === "object" && "value" in value ? value.value : value;
+    const isTrue = Boolean(rawValue);
 
     const iconStyle = {
-        fontSize: 22, // to hơn
-        color: isTrue ? "#2e7d32" : "#c62828", // đậm hơn
+        fontSize: 18,
+        color: isTrue ? "#1e7b4f" : "#c4242a",
     };
 
-    const bgColor = isTrue ? "#e0f2f1" : "#ffebee"; // nền nhạt
-    const hoverBg = isTrue ? "#b2dfdb" : "#ffcdd2"; // hover nhẹ (hoặc bỏ nếu không cần)
+    const bgColor = isTrue ? "#dcfae5" : "#ffedea";
+    const hoverBg = isTrue ? "#c6f6d5" : "#ffd9d2";
 
     return (
         <Tooltip title={isTrue ? "Có" : "Không"} arrow>
             <Box
                 sx={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: "8px",
+                    width: 28,
+                    height: 28,
+                    borderRadius: "6px",
                     backgroundColor: bgColor,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    transition: "0.2s",
+                    transition: "background-color 150ms ease",
                     "&:hover": {
                         backgroundColor: hoverBg,
                     },

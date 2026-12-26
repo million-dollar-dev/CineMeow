@@ -9,7 +9,6 @@ import {
     FormHelperText,
     Autocomplete,
     CircularProgress,
-    Tooltip,
 } from "@mui/material";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -121,8 +120,8 @@ const RATING_CONFIGS = [
         value: "NC17",
         label: "NC-17 (Quốc tế)",
         desc: "Cấm tuyệt đối khán giả dưới 17 tuổi",
-        badgeClass: "bg-purple-50 text-purple-700 border-purple-300 font-bold",
-        solidClass: "bg-purple-600 text-white font-bold",
+        badgeClass: "bg-rose-50 text-rose-800 border-rose-300 font-bold",
+        solidClass: "bg-rose-700 text-white font-bold",
     },
     {
         value: "PG",
@@ -140,9 +139,7 @@ const RATING_CONFIGS = [
     },
 ];
 
-const getRatingConfig = (val) => {
-    return RATING_CONFIGS.find((c) => c.value === val) || RATING_CONFIGS[2]; // Default T13
-};
+const padTwo = (n) => (Number(n) < 10 ? `0${n}` : String(n));
 
 // 3. Exact Client-Frontend Rating Card Mapping
 const CLIENT_RATING_MAP = {
@@ -161,7 +158,11 @@ const CLIENT_RATING_MAP = {
     C18: { bg: "bg-rose-600", text: "text-white", label: "T18" },
     T18: { bg: "bg-rose-600", text: "text-white", label: "T18" },
     R: { bg: "bg-rose-600", text: "text-white", label: "R" },
-    NC17: { bg: "bg-purple-600", text: "text-white", label: "18+" },
+    NC17: { bg: "bg-rose-700", text: "text-white", label: "18+" },
+};
+
+const getRatingConfig = (val) => {
+    return RATING_CONFIGS.find((c) => c.value === val) || RATING_CONFIGS[2]; // Default T13
 };
 
 const ClientRatingBadge = ({ rating = "P", className = "" }) => {
@@ -170,7 +171,7 @@ const ClientRatingBadge = ({ rating = "P", className = "" }) => {
 
     return (
         <span
-            className={`inline-flex items-center justify-center font-bold text-[11px] sm:text-xs px-2 py-0.5 rounded shadow-sm leading-none tracking-tight shrink-0 select-none ${info.bg} ${info.text} ${className}`}
+            className={`inline-flex items-center justify-center font-bold text-[11px] sm:text-xs px-2 py-0.5 rounded leading-none tracking-tight shrink-0 select-none ${info.bg} ${info.text} ${className}`}
         >
             {info.label}
         </span>
@@ -329,7 +330,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
 
     // Queries & Mutations
     const { data: genresData = [], isLoading: isLoadingGenres } = useGetAllGenresQuery();
-    const genres = genresData.data ?? [];
+    const genres = useMemo(() => genresData?.data ?? [], [genresData]);
 
     const [createMovie, { isLoading: isCreating, isError: isCreateError, error: createError }] =
         useCreateMovieMutation();
@@ -396,7 +397,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
             if (movieData.releaseDate) {
                 if (Array.isArray(movieData.releaseDate) && movieData.releaseDate.length >= 3) {
                     const [y, m, d] = movieData.releaseDate;
-                    cleanReleaseDate = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                    cleanReleaseDate = `${y}-${padTwo(m)}-${padTwo(d)}`;
                 } else if (typeof movieData.releaseDate === "string") {
                     cleanReleaseDate = movieData.releaseDate.substring(0, 10);
                 }
@@ -562,13 +563,13 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
     const statusConfig = useMemo(() => {
         switch (watchedValues?.status) {
             case "NOW_PLAYING":
-                return { label: "Đang Chiếu", icon: "🔥", badgeClass: "bg-rose-600 shadow-rose-600/40" };
+                return { label: "Đang Chiếu", badgeClass: "bg-[#c4242a]" };
             case "COMING_SOON":
-                return { label: "Sắp Chiếu", icon: "✨", badgeClass: "bg-amber-600 shadow-amber-600/40" };
+                return { label: "Sắp Chiếu", badgeClass: "bg-[#a86f0c]" };
             case "RELEASED":
-                return { label: "Đã Chiếu", icon: "🎬", badgeClass: "bg-zinc-800 shadow-zinc-800/40" };
+                return { label: "Đã Chiếu", badgeClass: "bg-[#131416]" };
             default:
-                return { label: "Hậu Kỳ", icon: "⚙️", badgeClass: "bg-indigo-600 shadow-indigo-600/40" };
+                return { label: "Hậu Kỳ", badgeClass: "bg-[#1d5fbf]" };
         }
     }, [watchedValues?.status]);
 
@@ -581,11 +582,11 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
             slotProps={{
                 paper: {
                     sx: {
-                        borderRadius: "24px",
+                        borderRadius: "16px",
                         overflow: "hidden",
-                        boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
+                        boxShadow: "0 20px 50px -12px rgba(19, 20, 22, 0.18)",
                         background: "#ffffff",
-                        border: "1px solid rgba(226, 232, 240, 0.8)",
+                        border: "1px solid #e8eaec",
                         maxHeight: "92vh",
                         display: "flex",
                         flexDirection: "column",
@@ -593,41 +594,26 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                 },
             }}
         >
-            {/* Top Gradient Stripe */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-
             {/* 1. MODAL HEADER */}
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
+            <div className="px-6 py-4 border-b border-[#e8eaec] flex items-center justify-between bg-white shrink-0">
                 <div className="flex items-center gap-3.5">
-                    <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${
-                            mode === "add"
-                                ? "bg-violet-50 text-violet-600 border border-violet-100"
-                                : "bg-indigo-50 text-indigo-600 border border-indigo-100"
-                        }`}
-                    >
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/20">
                         {mode === "add" ? (
-                            <MovieCreationOutlinedIcon sx={{ fontSize: 24 }} />
+                            <MovieCreationOutlinedIcon sx={{ fontSize: 22 }} />
                         ) : (
-                            <EditOutlinedIcon sx={{ fontSize: 24 }} />
+                            <EditOutlinedIcon sx={{ fontSize: 22 }} />
                         )}
                     </div>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-lg font-black text-slate-900 tracking-tight">
+                            <h2 className="text-[17px] font-bold text-[#131416] tracking-tight">
                                 {mode === "add" ? "Thêm Phim Điện Ảnh Mới" : "Chỉnh Sửa Thông Tin Phim"}
                             </h2>
-                            <span
-                                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border tracking-wider ${
-                                    mode === "add"
-                                        ? "bg-violet-50 text-violet-700 border-violet-200"
-                                        : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                                }`}
-                            >
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-[#eef4fc] text-[#1d5fbf] border-[#1d5fbf]/20">
                                 {mode === "add" ? "Tạo mới" : "Cập nhật"}
                             </span>
                         </div>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">
+                        <p className="text-xs text-[#5d5f60] mt-0.5">
                             {mode === "add"
                                 ? "Điền đầy đủ thông số phát hành và hình ảnh truyền thông cho hệ thống CineMeow"
                                 : `Đang hiệu chỉnh tác phẩm "${movieData?.title || ""}"`}
@@ -638,9 +624,9 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                 {/* Right Header Actions */}
                 <div className="flex items-center gap-2.5">
                     {mode === "add" && (
-                        <div className="hidden sm:flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl p-1">
-                            <span className="text-[11px] font-semibold text-slate-400 px-2 flex items-center gap-1">
-                                <AutoFixHighOutlinedIcon sx={{ fontSize: 14 }} className="text-amber-500" />
+                        <div className="hidden sm:flex items-center gap-1.5 bg-[#f5f7fb] border border-[#e8eaec] rounded-lg p-1">
+                            <span className="text-[11px] font-medium text-[#5d5f60] px-2 flex items-center gap-1">
+                                <AutoFixHighOutlinedIcon sx={{ fontSize: 14 }} className="text-[#a86f0c]" />
                                 Mẫu thử:
                             </span>
                             {SAMPLE_TEMPLATES.map((tmpl) => (
@@ -648,7 +634,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                     key={tmpl.name}
                                     type="button"
                                     onClick={() => handleApplySample(tmpl)}
-                                    className="px-2.5 py-1 text-xs font-semibold text-slate-700 hover:text-violet-700 hover:bg-white rounded-lg transition-all cursor-pointer shadow-2xs hover:shadow-xs"
+                                    className="px-2.5 py-1 text-xs font-medium text-[#131416] hover:text-[#1d5fbf] hover:bg-white rounded-md transition-colors cursor-pointer"
                                 >
                                     {tmpl.name}
                                 </button>
@@ -660,7 +646,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-xl border border-slate-200/80 hover:bg-slate-100/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer"
+                        className="w-8.5 h-8.5 rounded-lg border border-[#e8eaec] hover:bg-[#f5f7fb] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                         title="Đóng cửa sổ"
                     >
                         <CloseOutlinedIcon sx={{ fontSize: 18 }} />
@@ -671,24 +657,24 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
             {/* 2. FORM BODY WITH TABS & LIVE CLIENT DETAIL PREVIEW */}
             <form
                 onSubmit={handleSubmit(onSubmit, onFormError)}
-                className="flex-1 flex flex-col min-h-0 overflow-hidden"
+                className="flex-1 flex flex-col min-h-0 overflow-hidden bg-[#f5f7fb]"
             >
                 {/* Navigation Tabs Bar */}
-                <div className="px-6 py-2.5 bg-slate-50/80 border-b border-slate-200/60 flex items-center justify-between shrink-0">
+                <div className="px-6 py-2.5 bg-white border-b border-[#e8eaec] flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2">
                         {/* Tab 1 */}
                         <button
                             type="button"
                             onClick={() => setActiveTab(1)}
-                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                                 activeTab === 1
-                                    ? "bg-white text-violet-700 shadow-sm border border-slate-200/90"
-                                    : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
+                                    ? "bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/25"
+                                    : "text-[#5d5f60] hover:text-[#131416] hover:bg-[#f5f7fb] border border-transparent"
                             }`}
                         >
                             <span
-                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
-                                    activeTab === 1 ? "bg-violet-600 text-white" : "bg-slate-200 text-slate-600"
+                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold ${
+                                    activeTab === 1 ? "bg-[#1d5fbf] text-white" : "bg-[#e8eaec] text-[#5d5f60]"
                                 }`}
                             >
                                 1
@@ -696,7 +682,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                             <span>Thông tin tác phẩm</span>
                             {tabErrors[1] && (
                                 <span
-                                    className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"
+                                    className="w-2 h-2 rounded-full bg-[#c4242a]"
                                     title="Tab có trường chưa hợp lệ"
                                 />
                             )}
@@ -706,15 +692,15 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                         <button
                             type="button"
                             onClick={() => setActiveTab(2)}
-                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                                 activeTab === 2
-                                    ? "bg-white text-violet-700 shadow-sm border border-slate-200/90"
-                                    : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
+                                    ? "bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/25"
+                                    : "text-[#5d5f60] hover:text-[#131416] hover:bg-[#f5f7fb] border border-transparent"
                             }`}
                         >
                             <span
-                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
-                                    activeTab === 2 ? "bg-violet-600 text-white" : "bg-slate-200 text-slate-600"
+                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold ${
+                                    activeTab === 2 ? "bg-[#1d5fbf] text-white" : "bg-[#e8eaec] text-[#5d5f60]"
                                 }`}
                             >
                                 2
@@ -722,7 +708,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                             <span>Phân loại & Phát hành</span>
                             {tabErrors[2] && (
                                 <span
-                                    className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"
+                                    className="w-2 h-2 rounded-full bg-[#c4242a]"
                                     title="Tab có trường chưa hợp lệ"
                                 />
                             )}
@@ -732,15 +718,15 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                         <button
                             type="button"
                             onClick={() => setActiveTab(3)}
-                            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                                 activeTab === 3
-                                    ? "bg-white text-violet-700 shadow-sm border border-slate-200/90"
-                                    : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
+                                    ? "bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/25"
+                                    : "text-[#5d5f60] hover:text-[#131416] hover:bg-[#f5f7fb] border border-transparent"
                             }`}
                         >
                             <span
-                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black ${
-                                    activeTab === 3 ? "bg-violet-600 text-white" : "bg-slate-200 text-slate-600"
+                                className={`w-5 h-5 rounded-md flex items-center justify-center text-[11px] font-bold ${
+                                    activeTab === 3 ? "bg-[#1d5fbf] text-white" : "bg-[#e8eaec] text-[#5d5f60]"
                                 }`}
                             >
                                 3
@@ -748,35 +734,35 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                             <span>Đội ngũ & Media</span>
                             {tabErrors[3] && (
                                 <span
-                                    className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"
+                                    className="w-2 h-2 rounded-full bg-[#c4242a]"
                                     title="Tab có trường chưa hợp lệ"
                                 />
                             )}
                         </button>
                     </div>
 
-                    <div className="hidden md:flex items-center gap-2 text-xs text-slate-400">
-                        <span className="font-semibold text-slate-600">Client Detail Preview</span>
-                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="hidden md:flex items-center gap-2 text-xs text-[#5d5f60]">
+                        <span className="font-medium text-[#131416]">Client Detail Preview</span>
+                        <span className="inline-block w-2 h-2 rounded-full bg-[#1e7b4f]" />
                     </div>
                 </div>
 
                 {/* Main Content Area: 2-Column Split View (Form Inputs vs Exact Client Banner Preview) */}
                 <div className="flex-1 overflow-y-auto px-6 py-5">
-                    <div className="grid grid-cols-12 gap-7">
+                    <div className="grid grid-cols-12 gap-6">
                         {/* LEFT COLUMN: The Input Fields for Active Tab (col-span-12 lg:col-span-6) */}
                         <div className="col-span-12 lg:col-span-6 flex flex-col gap-5">
                             {/* TAB 1: THÔNG TIN TÁC PHẨM */}
                             {activeTab === 1 && (
-                                <div className="flex flex-col gap-5 animate-fadeIn">
+                                <div className="flex flex-col gap-5">
                                     {/* Card: Tên Phim & Định Danh */}
-                                    <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                    <div className="flex flex-col gap-4 p-5 rounded-xl bg-white border border-[#e8eaec]">
+                                        <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-3">
                                             <MovieCreationOutlinedIcon
                                                 sx={{ fontSize: 18 }}
-                                                className="text-violet-600"
+                                                className="text-[#1d5fbf]"
                                             />
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                                            <h3 className="text-[13px] font-semibold text-[#131416]">
                                                 Tên Phim & Định Danh
                                             </h3>
                                         </div>
@@ -791,12 +777,12 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                             fullWidth
                                             size="small"
                                             slotProps={{
-                                                input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                             }}
                                         />
 
                                         {/* Grid: Subtitle & Tagline */}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <TextField
                                                 label="Tên gốc / Tên tiếng Anh (Subtitle) *"
                                                 {...register("subtitle")}
@@ -806,7 +792,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                 fullWidth
                                                 size="small"
                                                 slotProps={{
-                                                    input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                             />
 
@@ -819,25 +805,25 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                 fullWidth
                                                 size="small"
                                                 slotProps={{
-                                                    input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                             />
                                         </div>
                                     </div>
 
                                     {/* Card: Tóm tắt kịch bản (Overview) */}
-                                    <div className="flex flex-col gap-4 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                    <div className="flex flex-col gap-4 p-5 rounded-xl bg-white border border-[#e8eaec]">
+                                        <div className="flex items-center justify-between border-b border-[#f0f1f2] pb-3">
                                             <div className="flex items-center gap-2">
                                                 <VisibilityOutlinedIcon
                                                     sx={{ fontSize: 18 }}
-                                                    className="text-violet-600"
+                                                    className="text-[#1d5fbf]"
                                                 />
-                                                <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                                                <h3 className="text-[13px] font-semibold text-[#131416]">
                                                     Tóm Tắt Nội Dung Phim *
                                                 </h3>
                                             </div>
-                                            <span className="text-[11px] font-semibold text-slate-400">
+                                            <span className="text-[11px] font-medium text-[#5d5f60] tabular-nums">
                                                 {(watchedValues?.overview || "").length} / 1000 ký tự
                                             </span>
                                         </div>
@@ -853,7 +839,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                             slotProps={{
                                                 input: {
                                                     sx: {
-                                                        borderRadius: "14px",
+                                                        borderRadius: "8px",
                                                         fontSize: "13px",
                                                         lineHeight: 1.6,
                                                     },
@@ -867,7 +853,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab(2)}
-                                            className="px-5 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold flex items-center gap-2 transition cursor-pointer border border-violet-200/60"
+                                            className="px-4 py-2 rounded-lg bg-[#eef4fc] hover:bg-[#e1ecfa] text-[#1d5fbf] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer border border-[#1d5fbf]/25"
                                         >
                                             <span>Tiếp theo: Phân loại & Phát hành</span>
                                             <ArrowForwardOutlinedIcon sx={{ fontSize: 16 }} />
@@ -878,20 +864,20 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
 
                             {/* TAB 2: PHÂN LOẠI & PHÁT HÀNH */}
                             {activeTab === 2 && (
-                                <div className="flex flex-col gap-5 animate-fadeIn">
+                                <div className="flex flex-col gap-5">
                                     {/* Card: Trạng thái & Phân loại độ tuổi */}
-                                    <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                    <div className="flex flex-col gap-4 p-5 rounded-xl bg-white border border-[#e8eaec]">
+                                        <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-3">
                                             <CategoryOutlinedIcon
                                                 sx={{ fontSize: 18 }}
-                                                className="text-violet-600"
+                                                className="text-[#1d5fbf]"
                                             />
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                                            <h3 className="text-[13px] font-semibold text-[#131416]">
                                                 Trạng Thái & Phân Loại Độ Tuổi
                                             </h3>
                                         </div>
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             {/* Status Dropdown */}
                                             <Controller
                                                 name="status"
@@ -906,7 +892,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             renderValue={(val) => (
                                                                 <StatusChip status={val} configs={MOVIE_STATUS_CONFIG} />
                                                             )}
-                                                            sx={{ borderRadius: "12px" }}
+                                                            sx={{ borderRadius: "8px" }}
                                                         >
                                                             {STATUS_OPTIONS.map((opt) => (
                                                                 <MenuItem key={opt.value} value={opt.value}>
@@ -915,7 +901,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                                             status={opt.value}
                                                                             configs={MOVIE_STATUS_CONFIG}
                                                                         />
-                                                                        <span className="text-xs text-slate-500 font-medium ml-1">
+                                                                        <span className="text-xs text-[#5d5f60] font-medium ml-1">
                                                                             ({opt.label})
                                                                         </span>
                                                                     </div>
@@ -943,32 +929,32 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                                 return (
                                                                     <div className="flex items-center gap-2">
                                                                         <span
-                                                                            className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border ${cfg.badgeClass}`}
+                                                                            className={`text-[10px] font-bold px-2 py-0.5 rounded border ${cfg.badgeClass}`}
                                                                         >
                                                                             {cfg.value}
                                                                         </span>
-                                                                        <span className="text-xs font-semibold text-slate-800">
+                                                                        <span className="text-xs font-semibold text-[#131416]">
                                                                             {cfg.label}
                                                                         </span>
                                                                     </div>
                                                                 );
                                                             }}
-                                                            sx={{ borderRadius: "12px" }}
+                                                            sx={{ borderRadius: "8px" }}
                                                         >
                                                             {RATING_CONFIGS.map((cfg) => (
                                                                 <MenuItem key={cfg.value} value={cfg.value}>
                                                                     <div className="flex flex-col py-0.5">
                                                                         <div className="flex items-center gap-2">
                                                                             <span
-                                                                                className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${cfg.badgeClass}`}
+                                                                                className={`text-[10px] font-bold px-2 py-0.5 rounded border ${cfg.badgeClass}`}
                                                                             >
                                                                                 {cfg.value}
                                                                             </span>
-                                                                            <span className="text-xs font-bold text-slate-800">
+                                                                            <span className="text-xs font-semibold text-[#131416]">
                                                                                 {cfg.label}
                                                                             </span>
                                                                         </div>
-                                                                        <span className="text-[11px] text-slate-400 mt-0.5 ml-0.5">
+                                                                        <span className="text-[11px] text-[#5d5f60] mt-0.5 ml-0.5">
                                                                             {cfg.desc}
                                                                         </span>
                                                                     </div>
@@ -981,7 +967,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                             />
                                         </div>
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             {/* Duration Input */}
                                             <TextField
                                                 label="Thời lượng (phút) *"
@@ -997,11 +983,11 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                 size="small"
                                                 slotProps={{
                                                     input: {
-                                                        sx: { borderRadius: "12px", fontSize: "14px" },
+                                                        sx: { borderRadius: "8px", fontSize: "14px" },
                                                         startAdornment: (
                                                             <AccessTimeOutlinedIcon
                                                                 sx={{ fontSize: 16 }}
-                                                                className="text-slate-400 mr-1.5"
+                                                                className="text-[#5d5f60] mr-1.5"
                                                             />
                                                         ),
                                                     },
@@ -1020,11 +1006,11 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                         slotProps={{
                                                             inputLabel: { shrink: true },
                                                             input: {
-                                                                sx: { borderRadius: "12px", fontSize: "14px" },
+                                                                sx: { borderRadius: "8px", fontSize: "14px" },
                                                                 startAdornment: (
                                                                     <CalendarTodayOutlinedIcon
                                                                         sx={{ fontSize: 15 }}
-                                                                        className="text-slate-400 mr-1.5"
+                                                                        className="text-[#5d5f60] mr-1.5"
                                                                     />
                                                                 ),
                                                             },
@@ -1040,13 +1026,13 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                     </div>
 
                                     {/* Card: Thể loại & Quốc gia xuất bản */}
-                                    <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                    <div className="flex flex-col gap-4 p-5 rounded-xl bg-white border border-[#e8eaec]">
+                                        <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-3">
                                             <CategoryOutlinedIcon
                                                 sx={{ fontSize: 18 }}
-                                                className="text-violet-600"
+                                                className="text-[#1d5fbf]"
                                             />
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                                            <h3 className="text-[13px] font-semibold text-[#131416]">
                                                 Thể Loại & Quốc Gia Xuất Bản
                                             </h3>
                                         </div>
@@ -1075,7 +1061,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                                 <span
                                                                     key={key}
                                                                     {...tagProps}
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-violet-50 text-violet-700 border border-violet-200 mr-1 mb-0.5"
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/25 mr-1 mb-0.5"
                                                                 >
                                                                     {option.name}
                                                                 </span>
@@ -1093,7 +1079,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             slotProps={{
                                                                 input: {
                                                                     ...params.InputProps,
-                                                                    sx: { borderRadius: "12px", minHeight: "44px" },
+                                                                    sx: { borderRadius: "8px", minHeight: "42px" },
                                                                 },
                                                             }}
                                                         />
@@ -1103,7 +1089,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                         />
 
                                         {/* Country & Language */}
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <Controller
                                                 name="originCountry"
                                                 control={control}
@@ -1126,12 +1112,12 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                                 slotProps={{
                                                                     input: {
                                                                         ...params.InputProps,
-                                                                        sx: { borderRadius: "12px", fontSize: "14px" },
+                                                                        sx: { borderRadius: "8px", fontSize: "14px" },
                                                                         startAdornment: (
                                                                             <>
                                                                                 <PublicOutlinedIcon
                                                                                     sx={{ fontSize: 16 }}
-                                                                                    className="text-slate-400 mr-1.5"
+                                                                                    className="text-[#5d5f60] mr-1.5"
                                                                                 />
                                                                                 {params.InputProps.startAdornment}
                                                                             </>
@@ -1166,12 +1152,12 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                                 slotProps={{
                                                                     input: {
                                                                         ...params.InputProps,
-                                                                        sx: { borderRadius: "12px", fontSize: "14px" },
+                                                                        sx: { borderRadius: "8px", fontSize: "14px" },
                                                                         startAdornment: (
                                                                             <>
                                                                                 <LanguageOutlinedIcon
                                                                                     sx={{ fontSize: 16 }}
-                                                                                    className="text-slate-400 mr-1.5"
+                                                                                    className="text-[#5d5f60] mr-1.5"
                                                                                 />
                                                                                 {params.InputProps.startAdornment}
                                                                             </>
@@ -1191,7 +1177,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab(1)}
-                                            className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+                                            className="px-4 py-2 rounded-lg border border-[#e8eaec] bg-white text-[#5d5f60] hover:bg-[#f5f7fb] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                                         >
                                             <ArrowBackOutlinedIcon sx={{ fontSize: 16 }} />
                                             <span>Quay lại: Thông tin tác phẩm</span>
@@ -1199,7 +1185,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab(3)}
-                                            className="px-5 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold flex items-center gap-2 transition cursor-pointer border border-violet-200/60"
+                                            className="px-4 py-2 rounded-lg bg-[#eef4fc] hover:bg-[#e1ecfa] text-[#1d5fbf] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer border border-[#1d5fbf]/25"
                                         >
                                             <span>Tiếp theo: Đội ngũ & Media</span>
                                             <ArrowForwardOutlinedIcon sx={{ fontSize: 16 }} />
@@ -1210,15 +1196,15 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
 
                             {/* TAB 3: ĐỘI NGŨ & MEDIA */}
                             {activeTab === 3 && (
-                                <div className="flex flex-col gap-5 animate-fadeIn">
+                                <div className="flex flex-col gap-5">
                                     {/* Card: Đạo diễn & Diễn viên chính */}
-                                    <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                    <div className="flex flex-col gap-4 p-5 rounded-xl bg-white border border-[#e8eaec]">
+                                        <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-3">
                                             <PeopleOutlineOutlinedIcon
                                                 sx={{ fontSize: 18 }}
-                                                className="text-violet-600"
+                                                className="text-[#1d5fbf]"
                                             />
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                                            <h3 className="text-[13px] font-semibold text-[#131416]">
                                                 Đạo Diễn & Diễn Viên Chính
                                             </h3>
                                         </div>
@@ -1233,7 +1219,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                             fullWidth
                                             size="small"
                                             slotProps={{
-                                                input: { sx: { borderRadius: "12px", fontSize: "14px" } },
+                                                input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                             }}
                                         />
 
@@ -1263,7 +1249,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                                 <span
                                                                     key={key}
                                                                     {...tagProps}
-                                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200/80 mr-1 mb-1"
+                                                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/25 mr-1 mb-1"
                                                                 >
                                                                     <PeopleOutlineOutlinedIcon sx={{ fontSize: 13 }} />
                                                                     {option}
@@ -1285,7 +1271,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             slotProps={{
                                                                 input: {
                                                                     ...params.InputProps,
-                                                                    sx: { borderRadius: "12px", minHeight: "44px" },
+                                                                    sx: { borderRadius: "8px", minHeight: "42px" },
                                                                 },
                                                             }}
                                                         />
@@ -1296,13 +1282,13 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                     </div>
 
                                     {/* Card: Media URLs (Trailer, Poster, Backdrop) */}
-                                    <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                                    <div className="flex flex-col gap-4 p-5 rounded-xl bg-white border border-[#e8eaec]">
+                                        <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-3">
                                             <VideoLibraryOutlinedIcon
                                                 sx={{ fontSize: 18 }}
-                                                className="text-violet-600"
+                                                className="text-[#1d5fbf]"
                                             />
-                                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                                            <h3 className="text-[13px] font-semibold text-[#131416]">
                                                 Đường Dẫn Media & Hình Ảnh
                                             </h3>
                                         </div>
@@ -1318,11 +1304,11 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                             size="small"
                                             slotProps={{
                                                 input: {
-                                                    sx: { borderRadius: "12px", fontSize: "14px" },
+                                                    sx: { borderRadius: "8px", fontSize: "14px" },
                                                     startAdornment: (
                                                         <PlayArrowRoundedIcon
                                                             sx={{ fontSize: 18 }}
-                                                            className="text-rose-500 mr-1.5"
+                                                            className="text-[#c4242a] mr-1.5"
                                                         />
                                                     ),
                                                     endAdornment: watchedValues?.trailerUrl ? (
@@ -1330,7 +1316,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             href={watchedValues.trailerUrl}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="text-xs font-bold text-violet-600 hover:text-violet-800 flex items-center gap-1 shrink-0 ml-2"
+                                                            className="text-xs font-semibold text-[#1d5fbf] hover:text-[#174ca0] flex items-center gap-1 shrink-0 ml-2"
                                                         >
                                                             <span>Xem thử</span>
                                                             <OpenInNewOutlinedIcon sx={{ fontSize: 14 }} />
@@ -1351,11 +1337,11 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                             size="small"
                                             slotProps={{
                                                 input: {
-                                                    sx: { borderRadius: "12px", fontSize: "14px" },
+                                                    sx: { borderRadius: "8px", fontSize: "14px" },
                                                     startAdornment: (
                                                         <ImageOutlinedIcon
                                                             sx={{ fontSize: 18 }}
-                                                            className="text-slate-400 mr-1.5"
+                                                            className="text-[#5d5f60] mr-1.5"
                                                         />
                                                     ),
                                                 },
@@ -1373,11 +1359,11 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                             size="small"
                                             slotProps={{
                                                 input: {
-                                                    sx: { borderRadius: "12px", fontSize: "14px" },
+                                                    sx: { borderRadius: "8px", fontSize: "14px" },
                                                     startAdornment: (
                                                         <PhotoCameraBackOutlinedIcon
                                                             sx={{ fontSize: 18 }}
-                                                            className="text-slate-400 mr-1.5"
+                                                            className="text-[#5d5f60] mr-1.5"
                                                         />
                                                     ),
                                                 },
@@ -1390,7 +1376,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                         <button
                                             type="button"
                                             onClick={() => setActiveTab(2)}
-                                            className="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold flex items-center gap-2 transition cursor-pointer"
+                                            className="px-4 py-2 rounded-lg border border-[#e8eaec] bg-white text-[#5d5f60] hover:bg-[#f5f7fb] text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer"
                                         >
                                             <ArrowBackOutlinedIcon sx={{ fontSize: 16 }} />
                                             <span>Quay lại: Phân loại & Phát hành</span>
@@ -1400,71 +1386,52 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                             )}
                         </div>
 
-                        {/* RIGHT COLUMN: EXACT CLIENT DETAIL PAGE PREVIEW (col-span-12 lg:col-span-6) */}
+                        {/* RIGHT COLUMN: CLIENT DETAIL PAGE PREVIEW (col-span-12 lg:col-span-6) */}
                         <div className="col-span-12 lg:col-span-6">
                             <div className="sticky top-2 space-y-2">
                                 {/* Preview Top Bar */}
                                 <div className="flex items-center justify-between px-1 text-xs">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                                        <span className="font-extrabold uppercase tracking-wider text-slate-800 text-[11px]">
-                                            Live Preview: Giao Diện Chi Tiết Phim Khách Hàng
+                                        <span className="w-2 h-2 rounded-full bg-[#1e7b4f]" />
+                                        <span className="font-semibold text-[#131416] text-xs">
+                                            Live Preview: Giao diện chi tiết phim
                                         </span>
                                     </div>
-                                    <span className="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
+                                    <code className="text-[11px] font-medium text-[#1d5fbf] bg-[#eef4fc] border border-[#1d5fbf]/25 px-2.5 py-0.5 rounded-full">
                                         client-frontend / MovieDetailPage
-                                    </span>
+                                    </code>
                                 </div>
 
-                                {/* EXACT CLIENT-FRONTEND BANNER REPLICA */}
-                                <div className="relative w-full overflow-hidden bg-[#07070b] p-5 sm:p-6 select-none border border-zinc-800/80 rounded-3xl shadow-2xl">
-                                    {/* 1. Backdrop Background Artwork with Soft Cinematic Blur & Neon Glows */}
+                                {/* CLIENT-FRONTEND BANNER PREVIEW */}
+                                <div className="relative w-full overflow-hidden bg-[#0f1014] p-5 sm:p-6 select-none border border-[#27272a] rounded-xl">
+                                    {/* 1. Backdrop Background Artwork with Neutral Photo Scrim */}
                                     <div className="absolute inset-0 overflow-hidden pointer-events-none">
                                         {watchedValues?.backdropPath ? (
                                             <img
                                                 src={watchedValues.backdropPath}
                                                 alt={watchedValues?.title || "Backdrop"}
-                                                className="w-full h-full object-cover object-[center_25%] filter blur-[3px] brightness-[0.88] contrast-[1.1] saturate-[1.15] scale-[1.03] opacity-85 transition-all duration-700"
+                                                className="w-full h-full object-cover object-[center_25%] filter blur-[2px] brightness-[0.8] contrast-[1.05] opacity-75 transition-opacity duration-500"
                                                 onError={(e) => {
                                                     e.target.onerror = null;
                                                     e.target.src =
-                                                        "https://placehold.co/800x450/1e1b4b/ffffff?text=CineMeow+Backdrop";
+                                                        "https://placehold.co/800x450/18181b/ffffff?text=CineMeow+Backdrop";
                                                 }}
                                             />
                                         ) : (
-                                            <div className="w-full h-full bg-gradient-to-br from-zinc-950 via-slate-950 to-violet-950/40 opacity-90" />
+                                            <div className="w-full h-full bg-[#14161b]" />
                                         )}
 
-                                        {/* Halftone Texture Overlay */}
-                                        <div
-                                            aria-hidden="true"
-                                            className="absolute inset-0 pointer-events-none z-[2] opacity-20"
-                                            style={{
-                                                backgroundImage:
-                                                    "radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 0)",
-                                                backgroundSize: "16px 16px",
-                                            }}
-                                        />
-
-                                        {/* Directional Vignette & Gradient Overlays */}
-                                        <div className="absolute inset-y-0 left-0 w-full sm:w-[65%] bg-gradient-to-r from-[#07070b] via-[#07070b]/85 via-40% to-transparent z-[1]" />
-                                        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#07070b] via-[#07070b]/75 to-transparent z-[1]" />
-                                        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#07070b]/80 via-[#07070b]/40 to-transparent z-[1]" />
-                                        <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#07070b]/50 to-transparent z-[1]" />
-
-                                        {/* Ambient Neon Spotlights */}
-                                        <div className="absolute top-1/4 right-1/4 w-[280px] h-[280px] bg-violet-600/18 rounded-full blur-[100px] pointer-events-none mix-blend-screen" />
-                                        <div className="absolute bottom-1/3 left-1/4 w-[240px] h-[240px] bg-fuchsia-600/15 rounded-full blur-[90px] pointer-events-none mix-blend-screen" />
-                                        <div className="absolute top-8 right-12 w-40 h-40 bg-cyan-500/10 rounded-full blur-[70px] pointer-events-none mix-blend-screen" />
+                                        {/* Neutral Scrim Over Photo */}
+                                        <div className="absolute inset-0 bg-[#0f1014]/75 z-[1]" />
                                     </div>
 
                                     {/* 2. Main Content Container */}
                                     <div className="relative z-10 space-y-4">
                                         {/* Breadcrumbs */}
                                         <nav className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                                            <span className="hover:text-violet-400">Trang chủ</span>
+                                            <span className="hover:text-[#93c5fd]">Trang chủ</span>
                                             <ChevronRightOutlinedIcon sx={{ fontSize: 11 }} className="text-zinc-600" />
-                                            <span className="hover:text-violet-400">Phim đang chiếu</span>
+                                            <span className="hover:text-[#93c5fd]">Phim đang chiếu</span>
                                             <ChevronRightOutlinedIcon sx={{ fontSize: 11 }} className="text-zinc-600" />
                                             <span className="text-zinc-200 font-medium truncate max-w-[180px]">
                                                 {watchedValues?.title || "Tên phim..."}
@@ -1473,9 +1440,9 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
 
                                         {/* Banner Split: Poster + Metadata */}
                                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                                            {/* LEFT COLUMN: 3D Poster Showcase + Trailer Action */}
+                                            {/* LEFT COLUMN: Poster Showcase + Trailer Action */}
                                             <div className="sm:col-span-5 flex flex-col items-center sm:items-start">
-                                                <div className="relative group w-full max-w-[210px] aspect-[2/3] rounded-2xl overflow-hidden border border-white/10 shadow-2xl shadow-violet-950/40 bg-zinc-900">
+                                                <div className="relative group w-full max-w-[210px] aspect-[2/3] rounded-xl overflow-hidden border border-white/15 bg-zinc-900">
                                                     {watchedValues?.posterPath ? (
                                                         <img
                                                             src={watchedValues.posterPath}
@@ -1484,24 +1451,23 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             onError={(e) => {
                                                                 e.target.onerror = null;
                                                                 e.target.src =
-                                                                    "https://placehold.co/300x450/4c1d95/ffffff?text=Poster";
+                                                                    "https://placehold.co/300x450/1d5fbf/ffffff?text=Poster";
                                                             }}
                                                         />
                                                     ) : (
                                                         <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 p-4 text-center">
                                                             <ImageOutlinedIcon sx={{ fontSize: 32 }} className="text-slate-600 mb-1" />
                                                             <span className="text-[11px] font-semibold text-zinc-400">Chưa có Poster</span>
-                                                            <span className="text-[9px] text-zinc-600">Tỉ lệ 2:3 (Tab 3)</span>
+                                                            <span className="text-[10px] text-zinc-500">Tỉ lệ 2:3 (Tab 3)</span>
                                                         </div>
                                                     )}
 
                                                     {/* Status badge top-left */}
                                                     <div className="absolute top-2.5 left-2.5 z-10">
                                                         <span
-                                                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-white text-[10px] font-black uppercase tracking-wider shadow-lg ${statusConfig.badgeClass}`}
+                                                            className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-white text-[11px] font-semibold ${statusConfig.badgeClass}`}
                                                         >
-                                                            <span>{statusConfig.icon}</span>
-                                                            <span>{statusConfig.label}</span>
+                                                            {statusConfig.label}
                                                         </span>
                                                     </div>
 
@@ -1516,13 +1482,13 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             href={watchedValues.trailerUrl}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="absolute inset-0 bg-black/40 group-hover:bg-black/20 flex flex-col items-center justify-center gap-1.5 text-white opacity-0 group-hover:opacity-100 transition-all duration-300 cursor-pointer backdrop-blur-[2px]"
+                                                            className="absolute inset-0 bg-black/45 group-hover:bg-black/30 flex flex-col items-center justify-center gap-1.5 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer"
                                                             title="Xem trailer chính thức"
                                                         >
-                                                            <div className="w-12 h-12 rounded-full bg-violet-600 hover:bg-violet-500 text-white flex items-center justify-center shadow-xl shadow-violet-600/50 scale-90 group-hover:scale-100 transition-transform">
-                                                                <PlayArrowRoundedIcon sx={{ fontSize: 28 }} className="ml-0.5" />
+                                                            <div className="w-11 h-11 rounded-full bg-[#1d5fbf] hover:bg-[#174ca0] text-white flex items-center justify-center scale-95 group-hover:scale-100 transition-transform">
+                                                                <PlayArrowRoundedIcon sx={{ fontSize: 26 }} className="ml-0.5" />
                                                             </div>
-                                                            <span className="text-[10px] font-bold tracking-wider uppercase drop-shadow-md">
+                                                            <span className="text-[11px] font-semibold">
                                                                 Xem Trailer
                                                             </span>
                                                         </a>
@@ -1536,20 +1502,20 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             href={watchedValues.trailerUrl}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 hover:border-violet-500/40 text-[11px] font-bold text-zinc-200 hover:text-white transition-all shadow-sm"
+                                                            className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-[#1d5fbf]/60 text-[11px] font-semibold text-zinc-200 hover:text-white transition-colors"
                                                         >
-                                                            <PlayArrowRoundedIcon sx={{ fontSize: 16 }} className="text-violet-400" />
+                                                            <PlayArrowRoundedIcon sx={{ fontSize: 16 }} className="text-[#93c5fd]" />
                                                             <span>Xem Trailer</span>
                                                         </a>
                                                     ) : (
-                                                        <div className="flex-1 py-2 px-2.5 text-center text-[10px] font-medium text-zinc-500 bg-zinc-900/60 rounded-xl border border-zinc-800">
+                                                        <div className="flex-1 py-2 px-2.5 text-center text-[11px] font-medium text-zinc-500 bg-zinc-900 rounded-lg border border-zinc-800">
                                                             Chưa có Trailer
                                                         </div>
                                                     )}
 
                                                     <button
                                                         type="button"
-                                                        className="w-8.5 h-8.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                                                        className="w-8.5 h-8.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                                                         title="Chia sẻ phim"
                                                     >
                                                         <ShareOutlinedIcon sx={{ fontSize: 14 }} />
@@ -1564,7 +1530,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                     <ClientRatingBadge rating={watchedValues?.rating || "T13"} />
 
                                                     {/* Score Card */}
-                                                    <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-black/60 backdrop-blur-md border border-amber-500/40 text-amber-300 text-[11px] font-bold shadow-sm">
+                                                    <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-900 border border-amber-500/40 text-amber-300 text-[11px] font-semibold tabular-nums">
                                                         <StarRateRoundedIcon sx={{ fontSize: 13 }} className="text-amber-400" />
                                                         <span>9.2 / 10</span>
                                                         <span className="text-zinc-500 font-normal text-[10px]">
@@ -1573,19 +1539,19 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                     </div>
 
                                                     {/* Duration */}
-                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-zinc-900/80 backdrop-blur-md border border-white/10 text-zinc-300 text-[11px] font-semibold">
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-900 border border-white/10 text-zinc-300 text-[11px] font-medium tabular-nums">
                                                         <AccessTimeOutlinedIcon sx={{ fontSize: 12 }} className="text-zinc-400" />
                                                         <span>{durationFormatted}</span>
                                                     </span>
 
                                                     {/* Release Date */}
-                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-zinc-900/80 backdrop-blur-md border border-white/10 text-zinc-300 text-[11px] font-semibold">
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-900 border border-white/10 text-zinc-300 text-[11px] font-medium tabular-nums">
                                                         <CalendarTodayOutlinedIcon sx={{ fontSize: 11 }} className="text-zinc-400" />
                                                         <span>{previewReleaseDate}</span>
                                                     </span>
 
                                                     {/* Formats badge */}
-                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl bg-violet-600/20 backdrop-blur-md border border-violet-500/40 text-violet-300 text-[11px] font-bold">
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[#1d5fbf]/25 border border-[#1d5fbf]/50 text-[#93c5fd] text-[11px] font-semibold">
                                                         <LocalMoviesOutlinedIcon sx={{ fontSize: 12 }} />
                                                         <span>IMAX 2D • 2D</span>
                                                     </span>
@@ -1593,11 +1559,11 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
 
                                                 {/* 2. Movie Titles */}
                                                 <div>
-                                                    <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-snug drop-shadow-lg">
+                                                    <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug">
                                                         {watchedValues?.title || "Tên phim..."}
                                                     </h1>
                                                     {watchedValues?.subtitle && (
-                                                        <p className="text-xs text-violet-300/90 font-medium italic mt-0.5">
+                                                        <p className="text-xs text-[#93c5fd] font-medium italic mt-0.5">
                                                             {watchedValues.subtitle}
                                                         </p>
                                                     )}
@@ -1608,7 +1574,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                     {selectedGenreNames.map((genre, idx) => (
                                                         <span
                                                             key={idx}
-                                                            className="px-2.5 py-0.5 rounded-lg bg-zinc-900/90 border border-zinc-800 text-zinc-300 text-[11px] font-medium backdrop-blur-sm"
+                                                            className="px-2.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 text-[11px] font-medium"
                                                         >
                                                             {genre}
                                                         </span>
@@ -1619,7 +1585,7 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                 <div className="flex flex-wrap items-center gap-2 pt-1">
                                                     <button
                                                         type="button"
-                                                        className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-violet-600 text-white font-extrabold text-xs shadow-lg shadow-violet-600/40 cursor-default"
+                                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1d5fbf] text-white font-semibold text-xs cursor-default"
                                                     >
                                                         <ConfirmationNumberOutlinedIcon sx={{ fontSize: 14 }} />
                                                         <span>Đặt Vé Ngay</span>
@@ -1630,14 +1596,14 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                                                             href={watchedValues.trailerUrl}
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 backdrop-blur-md transition-all"
+                                                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition-colors"
                                                         >
-                                                            <PlayArrowRoundedIcon sx={{ fontSize: 14 }} className="text-violet-400" />
+                                                            <PlayArrowRoundedIcon sx={{ fontSize: 14 }} className="text-[#93c5fd]" />
                                                             <span>Trailer</span>
                                                         </a>
                                                     )}
 
-                                                    <span className="inline-flex items-center gap-1 px-3 py-2 rounded-full bg-zinc-900/90 text-zinc-300 text-[11px] font-semibold border border-zinc-800">
+                                                    <span className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-zinc-900 text-zinc-300 text-[11px] font-medium border border-zinc-800">
                                                         <StarRateRoundedIcon sx={{ fontSize: 13 }} className="text-amber-400" />
                                                         <span>Đánh giá (28.4K)</span>
                                                     </span>
@@ -1709,8 +1675,8 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                 </div>
 
                 {/* 3. MODAL FOOTER */}
-                <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/90 flex items-center justify-between shrink-0">
-                    <span className="text-xs text-slate-400 font-medium">
+                <div className="px-6 py-3.5 border-t border-[#e8eaec] bg-white flex items-center justify-between shrink-0">
+                    <span className="text-xs text-[#5d5f60]">
                         * Các trường có dấu sao đỏ là bắt buộc nhập
                     </span>
 
@@ -1718,14 +1684,14 @@ export default function MovieModal({ open, onClose, mode = "add", movieData }) {
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100/80 text-xs font-semibold cursor-pointer transition"
+                            className="px-4 py-2 rounded-lg border border-[#e8eaec] text-[#5d5f60] hover:bg-[#f5f7fb] text-xs font-semibold cursor-pointer transition-colors"
                         >
                             Hủy bỏ
                         </button>
                         <button
                             type="submit"
                             disabled={isCreating || isUpdating}
-                            className="px-6 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition disabled:opacity-50"
+                            className="px-5 py-2 rounded-lg bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
                         >
                             {isCreating || isUpdating ? (
                                 <>

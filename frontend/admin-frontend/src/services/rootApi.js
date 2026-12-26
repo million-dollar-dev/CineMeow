@@ -1,5 +1,5 @@
 import {createApi, fetchBaseQuery} from "@reduxjs/toolkit/query/react";
-import {clearTokens, setTokens} from "../redux/slices/authSlice.js";
+import {clearTokens} from "../redux/slices/authSlice.js";
 import {API_BASE_URL, API_PREFIX} from "./apiConfig.js";
 
 const baseQuery = fetchBaseQuery({

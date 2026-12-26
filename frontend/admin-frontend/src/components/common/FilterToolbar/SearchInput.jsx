@@ -24,21 +24,21 @@ export default function SearchInput({
     return (
         <div className={className}>
             <SearchOutlinedIcon
-                sx={{ fontSize: 18 }}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                sx={{ fontSize: 16 }}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5d5f60] pointer-events-none"
             />
             <input
                 type="text"
                 value={value}
                 onChange={handleChange}
                 placeholder={placeholder}
-                className={`w-full pl-10 pr-9 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition shadow-2xs placeholder:text-slate-400 text-slate-800 ${inputClassName}`}
+                className={`w-full h-8 pl-9 pr-8 text-[13px] rounded-md border border-[#e8eaec] bg-white hover:border-[#cdced1] focus:border-[#1d5fbf] focus:outline-none transition-colors placeholder:text-[#5d5f60]/70 text-[#131416] ${inputClassName}`}
             />
             {Boolean(value) && (
                 <button
                     type="button"
                     onClick={handleClear}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5d5f60] hover:text-[#131416] cursor-pointer"
                     aria-label="Xóa tìm kiếm"
                 >
                     <CloseOutlinedIcon sx={{ fontSize: 15 }} />

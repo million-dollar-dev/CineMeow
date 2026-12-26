@@ -1,12 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-    Select,
-    MenuItem,
-    IconButton,
-    Button,
-    Tooltip as MuiTooltip,
-} from "@mui/material";
+import { Select, MenuItem, Button } from "@mui/material";
 
 // Material UI Icons
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
@@ -15,7 +9,6 @@ import EventSeatOutlinedIcon from "@mui/icons-material/EventSeatOutlined";
 import MovieOutlinedIcon from "@mui/icons-material/MovieOutlined";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
-import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import LiveTvOutlinedIcon from "@mui/icons-material/LiveTvOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import StarRateRoundedIcon from "@mui/icons-material/StarRateRounded";
@@ -25,8 +18,7 @@ import {
     ResponsiveContainer,
     AreaChart,
     Area,
-    BarChart,
-    Bar,
+    CartesianGrid,
     XAxis,
     YAxis,
     Tooltip,
@@ -42,15 +34,15 @@ import StatCard from "../components/OverviewStats/StatCard.jsx";
 const CustomChartTooltip = ({ active, payload, label }) => {
     if (active && payload && payload.length) {
         return (
-            <div className="bg-slate-900/90 backdrop-blur-md text-white p-3 rounded-xl shadow-xl border border-slate-700/60 text-xs space-y-1.5">
-                <p className="font-bold text-slate-200 border-b border-slate-700 pb-1">{label}</p>
+            <div className="bg-[#131416] text-white p-2.5 rounded-md border border-[#353736] text-xs space-y-1">
+                <p className="font-semibold text-white border-b border-[#353736] pb-1">{label}</p>
                 {payload.map((entry, index) => (
                     <div key={index} className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-1.5">
-                            <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: entry.color }} />
-                            <span className="text-slate-300 font-medium">{entry.name}:</span>
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
+                            <span className="text-[#cdced1]">{entry.name}:</span>
                         </div>
-                        <span className="font-bold text-white font-mono">
+                        <span className="font-semibold text-white tabular-nums">
                             {typeof entry.value === "number" && entry.name.includes("Doanh thu")
                                 ? `${entry.value.toLocaleString("vi-VN")} ₫`
                                 : `${entry.value.toLocaleString("vi-VN")} vé`}
@@ -99,10 +91,10 @@ const chartDataSets = {
 };
 
 const formatBreakdownData = [
-    { name: "IMAX Laser", value: 45, color: "#6366F1", revenue: "83.9M ₫" },
-    { name: "2D Digital", value: 30, color: "#10B981", revenue: "55.9M ₫" },
-    { name: "3D Atmos", value: 15, color: "#F59E0B", revenue: "27.9M ₫" },
-    { name: "VIP Suite", value: 10, color: "#EC4899", revenue: "18.6M ₫" },
+    { name: "IMAX Laser", value: 45, color: "#1d5fbf", revenue: "83.9M ₫" },
+    { name: "2D Digital", value: 30, color: "#0e7490", revenue: "55.9M ₫" },
+    { name: "3D Atmos", value: 15, color: "#a86f0c", revenue: "27.9M ₫" },
+    { name: "VIP Suite", value: 10, color: "#1e7b4f", revenue: "18.6M ₫" },
 ];
 
 const topMoviesFallback = [
@@ -190,11 +182,10 @@ const liveScreeningRooms = [
 export default function DashboardPage() {
     const navigate = useNavigate();
     const [timeframe, setTimeframe] = useState("week");
-    const [chartMode, setChartMode] = useState("revenue"); // 'revenue' or 'tickets'
+    const [chartMode, setChartMode] = useState("revenue");
     const [selectedCluster, setSelectedCluster] = useState("all");
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    // Fetch live movies from backend if available
     const { data: moviesApiData } = useGetAllMoviesQuery();
 
     const topMovies = useMemo(() => {
@@ -214,7 +205,7 @@ export default function DashboardPage() {
 
     const activeChartData = chartDataSets[timeframe] || chartDataSets.week;
 
-    // Dynamic stats synchronized with standard StatCard across pages
+    // Preserved StatCard configuration as requested
     const stats = useMemo(
         () => [
             {
@@ -230,7 +221,7 @@ export default function DashboardPage() {
                 subtitle: "+14.8% so với kỳ trước",
                 icon: <TrendingUpOutlinedIcon fontSize="medium" />,
                 bigIcon: <TrendingUpOutlinedIcon fontSize="inherit" />,
-                bgColor: "#1976d2", // Indigo / Violet gradient
+                bgColor: "#1976d2",
             },
             {
                 title: "Tổng số vé bán ra",
@@ -245,7 +236,7 @@ export default function DashboardPage() {
                 subtitle: "+8.2% (bình quân 101k / vé)",
                 icon: <ConfirmationNumberOutlinedIcon fontSize="medium" />,
                 bigIcon: <ConfirmationNumberOutlinedIcon fontSize="inherit" />,
-                bgColor: "#0284c7", // Sky blue gradient
+                bgColor: "#0284c7",
             },
             {
                 title: "Tỷ lệ lấp đầy ghế",
@@ -253,7 +244,7 @@ export default function DashboardPage() {
                 subtitle: "+5.4% (giờ vàng đạt 94.2%)",
                 icon: <EventSeatOutlinedIcon fontSize="medium" />,
                 bigIcon: <EventSeatOutlinedIcon fontSize="inherit" />,
-                bgColor: "#2e7d32", // Emerald green gradient
+                bgColor: "#2e7d32",
             },
             {
                 title: "Suất chiếu vận hành",
@@ -261,7 +252,7 @@ export default function DashboardPage() {
                 subtitle: "8 phòng chiếu đang hoạt động (100%)",
                 icon: <MovieOutlinedIcon fontSize="medium" />,
                 bigIcon: <MovieOutlinedIcon fontSize="inherit" />,
-                bgColor: "#f57c00", // Amber / Orange gradient
+                bgColor: "#f57c00",
             },
         ],
         [timeframe]
@@ -272,43 +263,42 @@ export default function DashboardPage() {
         setTimeout(() => setIsRefreshing(false), 600);
     };
 
+    const primaryDataColor = chartMode === "revenue" ? "#1d5fbf" : "#1e7b4f";
+
     return (
         <div className="py-6 space-y-6">
-            
-            {/* 1. HEADER SECTION (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            {/* 1. PAGE TITLE & FILTERS */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                            <TrendingUpOutlinedIcon className="text-violet-600" />
-                            <span>Tổng Quan Vận Hành Cụm Rạp</span>
+                        <h2 className="text-[22px] font-semibold text-[#131416] tracking-tight">
+                            Tổng quan vận hành cụm rạp
                         </h2>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-700 text-xs font-bold">
-                            <FiberManualRecordIcon sx={{ fontSize: 9 }} className="text-emerald-500 animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#dcfae5] text-[#04250e] text-xs font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#1e7b4f]" />
                             Trực tuyến
                         </span>
                     </div>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
-                        Giám sát hiệu suất phòng vé, tỷ lệ lấp đầy ghế và hoạt động các phòng chiếu thời gian thực
+                    <p className="text-xs text-[#5d5f60] mt-1">
+                        Giám sát hiệu suất phòng vé, tỷ lệ lấp đầy ghế và hoạt động phòng chiếu
                     </p>
                 </div>
 
-                {/* Filters & Actions Row */}
-                <div className="flex items-center gap-2.5 flex-wrap">
-                    {/* Cinema Cluster Selector */}
+                {/* Filters & Refresh */}
+                <div className="flex items-center gap-2 flex-wrap">
                     <Select
                         value={selectedCluster}
                         onChange={(e) => setSelectedCluster(e.target.value)}
                         size="small"
                         sx={{
-                            backgroundColor: "#FFFFFF",
-                            borderRadius: "12px",
+                            backgroundColor: "#ffffff",
+                            borderRadius: "6px",
                             fontSize: "12px",
-                            fontWeight: 600,
-                            color: "#334155",
-                            height: "38px",
-                            "& .MuiOutlinedInput-notchedOutline": { borderColor: "#E2E8F0" },
-                            "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#CBD5E1" },
+                            fontWeight: 500,
+                            color: "#131416",
+                            height: "32px",
+                            "& .MuiOutlinedInput-notchedOutline": { borderColor: "#e8eaec" },
+                            "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#cdced1" },
                         }}
                     >
                         <MenuItem value="all">Tất cả cụm rạp</MenuItem>
@@ -317,20 +307,19 @@ export default function DashboardPage() {
                         <MenuItem value="crescent">CineMeow Crescent Mall</MenuItem>
                     </Select>
 
-                    {/* Timeframe Selector */}
                     <Select
                         value={timeframe}
                         onChange={(e) => setTimeframe(e.target.value)}
                         size="small"
                         sx={{
-                            backgroundColor: "#FFFFFF",
-                            borderRadius: "12px",
+                            backgroundColor: "#ffffff",
+                            borderRadius: "6px",
                             fontSize: "12px",
-                            fontWeight: 600,
-                            color: "#334155",
-                            height: "38px",
-                            "& .MuiOutlinedInput-notchedOutline": { borderColor: "#E2E8F0" },
-                            "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#CBD5E1" },
+                            fontWeight: 500,
+                            color: "#131416",
+                            height: "32px",
+                            "& .MuiOutlinedInput-notchedOutline": { borderColor: "#e8eaec" },
+                            "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#cdced1" },
                         }}
                     >
                         <MenuItem value="today">Hôm nay</MenuItem>
@@ -339,21 +328,20 @@ export default function DashboardPage() {
                         <MenuItem value="year">Năm 2026</MenuItem>
                     </Select>
 
-                    {/* Refresh Button */}
                     <Button
                         variant="outlined"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
+                        startIcon={<RefreshOutlinedIcon sx={{ fontSize: 16 }} className={isRefreshing ? "animate-spin" : ""} />}
                         sx={{
-                            height: "38px",
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 500,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            backgroundColor: "#FFFFFF",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
+                            borderRadius: "6px",
+                            borderColor: "#e8eaec",
+                            backgroundColor: "#ffffff",
+                            color: "#131416",
+                            "&:hover": { borderColor: "#cdced1", backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Làm mới
@@ -361,42 +349,36 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* 2. STATS ROW (4 JEWEL CARDS - SYNCHRONIZED) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {/* 2. STATS ROW (4 STAT CARDS - PRESERVED) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, idx) => (
                     <StatCard key={idx} {...stat} loading={isRefreshing} />
                 ))}
             </div>
 
-            {/* 3. MAIN CHARTS ROW (REVENUE TREND AREA + FORMAT DONUT) */}
+            {/* 3. MAIN CHARTS ROW (REVENUE TREND + FORMAT BREAKDOWN) */}
             <div className="grid grid-cols-12 gap-5">
-                
-                {/* 3.1 Main Trend Area Chart (8 Columns) */}
-                <div className="col-span-12 lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                {/* 3.1 Main Trend Chart (8 Columns) */}
+                <div className="col-span-12 lg:col-span-8 bg-white rounded-lg border border-[#e8eaec] p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#f0f1f2] pb-3">
                         <div>
-                            <div className="flex items-center gap-2">
-                                <h2 className="text-base font-extrabold text-slate-900">
-                                    Xu Hướng Doanh Số & Lượng Vé
-                                </h2>
-                                <span className="text-xs font-semibold text-slate-400">
-                                    ({timeframe === "today" ? "Theo khung giờ" : "Theo mốc thời gian"})
-                                </span>
-                            </div>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                                Thống kê tổng doanh thu bán vé và lượng vé phát hành.
+                            <h3 className="text-base font-semibold text-[#131416]">
+                                Xu hướng doanh số & lượng vé
+                            </h3>
+                            <p className="text-xs text-[#5d5f60] mt-0.5">
+                                {timeframe === "today" ? "Biến động theo khung giờ trong ngày" : "Tổng hợp doanh thu bán vé và số lượng vé phát hành"}
                             </p>
                         </div>
 
-                        {/* Chart Switcher Buttons */}
-                        <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 self-start sm:self-auto">
+                        {/* Underline Series Switcher */}
+                        <div className="flex items-center gap-4 self-start sm:self-auto">
                             <button
                                 type="button"
                                 onClick={() => setChartMode("revenue")}
-                                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                className={`pb-1.5 text-xs border-b-2 transition-colors cursor-pointer ${
                                     chartMode === "revenue"
-                                        ? "bg-white text-violet-700 shadow-sm"
-                                        : "text-slate-600 hover:text-slate-900"
+                                        ? "border-[#1d5fbf] text-[#131416] font-semibold"
+                                        : "border-transparent text-[#5d5f60] hover:text-[#131416] font-medium"
                                 }`}
                             >
                                 Doanh thu (₫)
@@ -404,10 +386,10 @@ export default function DashboardPage() {
                             <button
                                 type="button"
                                 onClick={() => setChartMode("tickets")}
-                                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                className={`pb-1.5 text-xs border-b-2 transition-colors cursor-pointer ${
                                     chartMode === "tickets"
-                                        ? "bg-white text-violet-700 shadow-sm"
-                                        : "text-slate-600 hover:text-slate-900"
+                                        ? "border-[#1e7b4f] text-[#131416] font-semibold"
+                                        : "border-transparent text-[#5d5f60] hover:text-[#131416] font-medium"
                                 }`}
                             >
                                 Lượng vé
@@ -415,30 +397,20 @@ export default function DashboardPage() {
                         </div>
                     </div>
 
-                    {/* Chart Container */}
-                    <div className="h-[280px] w-full pt-2">
+                    <div className="h-[260px] w-full pt-1">
                         <ResponsiveContainer width="100%" height="100%">
-                            <AreaChart data={activeChartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                                <defs>
-                                    <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#6366F1" stopOpacity={0.4} />
-                                        <stop offset="95%" stopColor="#6366F1" stopOpacity={0.0} />
-                                    </linearGradient>
-                                    <linearGradient id="colorTickets" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
-                                        <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
-                                    </linearGradient>
-                                </defs>
+                            <AreaChart data={activeChartData} margin={{ top: 8, right: 12, left: -10, bottom: 0 }}>
+                                <CartesianGrid stroke="#f0f1f2" vertical={false} />
                                 <XAxis
                                     dataKey="name"
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fill: "#64748B", fontSize: 12, fontWeight: 500 }}
+                                    tick={{ fill: "#5d5f60", fontSize: 12 }}
                                 />
                                 <YAxis
                                     axisLine={false}
                                     tickLine={false}
-                                    tick={{ fill: "#64748B", fontSize: 11 }}
+                                    tick={{ fill: "#5d5f60", fontSize: 11 }}
                                     tickFormatter={(val) =>
                                         chartMode === "revenue"
                                             ? val >= 1000000
@@ -448,73 +420,66 @@ export default function DashboardPage() {
                                     }
                                 />
                                 <Tooltip content={<CustomChartTooltip />} />
-                                {chartMode === "revenue" ? (
-                                    <Area
-                                        type="monotone"
-                                        dataKey="revenue"
-                                        name="Doanh thu"
-                                        stroke="#6366F1"
-                                        strokeWidth={3}
-                                        fillOpacity={1}
-                                        fill="url(#colorRevenue)"
-                                    />
-                                ) : (
-                                    <Area
-                                        type="monotone"
-                                        dataKey="tickets"
-                                        name="Số vé"
-                                        stroke="#10B981"
-                                        strokeWidth={3}
-                                        fillOpacity={1}
-                                        fill="url(#colorTickets)"
-                                    />
-                                )}
+                                <Area
+                                    type="linear"
+                                    dataKey={chartMode}
+                                    name={chartMode === "revenue" ? "Doanh thu" : "Số vé"}
+                                    stroke={primaryDataColor}
+                                    strokeWidth={2}
+                                    fill={primaryDataColor}
+                                    fillOpacity={0.08}
+                                />
                             </AreaChart>
                         </ResponsiveContainer>
                     </div>
 
-                    {/* Chart Summary Highlights */}
-                    <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
-                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                            <span className="text-slate-400 block text-[11px]">Đỉnh điểm doanh số</span>
-                            <span className="font-extrabold text-slate-800 text-sm">Thứ Bảy (94.2M ₫)</span>
+                    {/* Flat divider summary strip */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#f0f1f2] pt-3 border-t border-[#f0f1f2] text-xs">
+                        <div className="py-1 sm:pr-4">
+                            <span className="text-[#5d5f60] block">Đỉnh điểm doanh số</span>
+                            <span className="font-semibold text-[#131416] text-sm tabular-nums mt-0.5 block">
+                                Thứ Bảy (94.2M ₫)
+                            </span>
                         </div>
-                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                            <span className="text-slate-400 block text-[11px]">Khung giờ cao điểm</span>
-                            <span className="font-extrabold text-slate-800 text-sm">19:00 - 21:30</span>
+                        <div className="py-1 sm:px-4">
+                            <span className="text-[#5d5f60] block">Khung giờ cao điểm</span>
+                            <span className="font-semibold text-[#131416] text-sm tabular-nums mt-0.5 block">
+                                19:00 - 21:30
+                            </span>
                         </div>
-                        <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                            <span className="text-slate-400 block text-[11px]">Bình quân ngày</span>
-                            <span className="font-extrabold text-slate-800 text-sm">54.8M ₫ / ngày</span>
+                        <div className="py-1 sm:pl-4">
+                            <span className="text-[#5d5f60] block">Bình quân ngày</span>
+                            <span className="font-semibold text-[#131416] text-sm tabular-nums mt-0.5 block">
+                                54.8M ₫ / ngày
+                            </span>
                         </div>
                     </div>
                 </div>
 
                 {/* 3.2 Format Breakdown Donut Chart (4 Columns) */}
-                <div className="col-span-12 lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col justify-between">
+                <div className="col-span-12 lg:col-span-4 bg-white rounded-lg border border-[#e8eaec] p-5 flex flex-col justify-between">
                     <div>
                         <div className="flex items-center justify-between">
-                            <h2 className="text-base font-extrabold text-slate-900">
-                                Định Dạng Phòng Chiếu
-                            </h2>
-                            <span className="text-[11px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
+                            <h3 className="text-base font-semibold text-[#131416]">
+                                Định dạng phòng chiếu
+                            </h3>
+                            <span className="text-xs font-medium text-[#5d5f60] bg-[#f4f6f8] px-2 py-0.5 rounded">
                                 Thị phần
                             </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                            Cơ cấu doanh thu theo định dạng công nghệ rạp
+                        <p className="text-xs text-[#5d5f60] mt-0.5">
+                            Cơ cấu doanh thu theo công nghệ trình chiếu
                         </p>
                     </div>
 
-                    {/* Donut Chart */}
                     <div className="relative h-[180px] w-full my-2 flex items-center justify-center">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 <Pie
                                     data={formatBreakdownData}
-                                    innerRadius={55}
-                                    outerRadius={80}
-                                    paddingAngle={4}
+                                    innerRadius={56}
+                                    outerRadius={78}
+                                    paddingAngle={3}
                                     dataKey="value"
                                 >
                                     {formatBreakdownData.map((entry, index) => (
@@ -524,32 +489,35 @@ export default function DashboardPage() {
                                 <Tooltip
                                     formatter={(val, name) => [`${val}%`, name]}
                                     contentStyle={{
-                                        backgroundColor: "rgba(15, 23, 42, 0.9)",
-                                        borderRadius: "12px",
-                                        border: "none",
-                                        color: "#fff",
+                                        backgroundColor: "#131416",
+                                        borderRadius: "6px",
+                                        border: "1px solid #353736",
+                                        color: "#ffffff",
                                         fontSize: "12px",
                                     }}
                                 />
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span className="text-2xl font-black text-slate-900 leading-none">45%</span>
-                            <span className="text-[10px] text-slate-400 font-semibold uppercase mt-0.5">IMAX Top</span>
+                            <span className="text-2xl font-semibold text-[#131416] tabular-nums leading-none">
+                                45%
+                            </span>
+                            <span className="text-[11px] text-[#5d5f60] font-medium mt-1">
+                                IMAX dẫn đầu
+                            </span>
                         </div>
                     </div>
 
-                    {/* Legend list */}
-                    <div className="space-y-2 pt-2 border-t border-slate-100">
+                    <div className="space-y-2 pt-3 border-t border-[#f0f1f2]">
                         {formatBreakdownData.map((item, idx) => (
                             <div key={idx} className="flex items-center justify-between text-xs">
                                 <div className="flex items-center gap-2">
-                                    <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                                    <span className="font-semibold text-slate-700">{item.name}</span>
+                                    <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: item.color }} />
+                                    <span className="font-medium text-[#131416]">{item.name}</span>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <span className="text-slate-400">{item.revenue}</span>
-                                    <span className="font-bold text-slate-900 w-8 text-right">{item.value}%</span>
+                                <div className="flex items-center gap-3 tabular-nums">
+                                    <span className="text-[#5d5f60]">{item.revenue}</span>
+                                    <span className="font-semibold text-[#131416] w-9 text-right">{item.value}%</span>
                                 </div>
                             </div>
                         ))}
@@ -559,72 +527,66 @@ export default function DashboardPage() {
 
             {/* 4. BOTTOM SECTION: TOP MOVIES & LIVE SCREENING ROOMS */}
             <div className="grid grid-cols-12 gap-5">
-                
                 {/* 4.1 Top Performing Movies (7 Columns) */}
-                <div className="col-span-12 lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-                    <div className="flex items-center justify-between">
+                <div className="col-span-12 lg:col-span-7 bg-white rounded-lg border border-[#e8eaec] p-5 space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#f0f1f2]">
                         <div>
-                            <h2 className="text-base font-extrabold text-slate-900">
-                                Top Phim Đạt Doanh Số Cao Nhất
-                            </h2>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                                Các tác phẩm điện ảnh dẫn đầu về doanh thu và lượng vé
+                            <h3 className="text-base font-semibold text-[#131416]">
+                                Top phim doanh số cao
+                            </h3>
+                            <p className="text-xs text-[#5d5f60] mt-0.5">
+                                Tác phẩm dẫn đầu doanh thu và lượng vé phát hành
                             </p>
                         </div>
                         <button
                             type="button"
                             onClick={() => navigate("/movies")}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 hover:text-violet-700 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#1d5fbf] hover:text-[#174ca0] transition-colors cursor-pointer"
                         >
                             <span>Xem kho phim</span>
                             <ArrowOutwardIcon sx={{ fontSize: 14 }} />
                         </button>
                     </div>
 
-                    {/* Movie List Cards */}
-                    <div className="space-y-3">
+                    <div className="divide-y divide-[#f0f1f2]">
                         {topMovies.map((movie, idx) => (
                             <div
                                 key={idx}
-                                className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-100 transition duration-150 group"
+                                className="flex items-center justify-between py-2.5 first:pt-1 last:pb-1 gap-3 group"
                             >
-                                <div className="flex items-center gap-3.5 min-w-0">
-                                    {/* Poster Image */}
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <span className="w-5 text-xs font-medium text-[#5d5f60] tabular-nums shrink-0 text-center">
+                                        {idx + 1}
+                                    </span>
                                     <img
                                         src={movie.poster}
                                         alt={movie.title}
-                                        className="w-12 h-16 rounded-lg object-cover shadow-sm shrink-0 border border-slate-200"
+                                        className="w-10 h-14 rounded object-cover shrink-0 border border-[#e8eaec]"
                                         onError={(e) => {
                                             e.target.src = "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&auto=format&fit=crop";
                                         }}
                                     />
                                     <div className="min-w-0">
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-5 h-5 rounded-md bg-slate-200 text-slate-700 font-bold text-[11px] flex items-center justify-center shrink-0">
-                                                {idx + 1}
-                                            </span>
-                                            <h3 className="font-extrabold text-slate-900 text-sm truncate group-hover:text-violet-600 transition">
-                                                {movie.title}
-                                            </h3>
-                                        </div>
-                                        <p className="text-xs text-slate-500 truncate mt-0.5">{movie.genre}</p>
-                                        <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-1">
-                                            <span className="flex items-center text-amber-500 font-semibold">
-                                                <StarRateRoundedIcon sx={{ fontSize: 15 }} />
+                                        <h4 className="font-semibold text-[#131416] text-sm truncate group-hover:text-[#1d5fbf] transition-colors">
+                                            {movie.title}
+                                        </h4>
+                                        <p className="text-xs text-[#5d5f60] truncate mt-0.5">{movie.genre}</p>
+                                        <div className="flex items-center gap-2 text-xs text-[#5d5f60] mt-0.5 tabular-nums">
+                                            <span className="inline-flex items-center gap-0.5 text-[#92400e] font-medium">
+                                                <StarRateRoundedIcon sx={{ fontSize: 14 }} />
                                                 {movie.rating}
                                             </span>
-                                            <span>•</span>
+                                            <span>·</span>
                                             <span>Lấp đầy {movie.occupancy}%</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                {/* Revenue & Tickets Sold */}
-                                <div className="text-right shrink-0 pl-3">
-                                    <div className="font-black text-slate-900 text-sm sm:text-base font-mono">
+                                <div className="text-right shrink-0 tabular-nums">
+                                    <div className="font-semibold text-[#131416] text-sm">
                                         {movie.revenue}
                                     </div>
-                                    <div className="text-xs text-slate-500 font-medium">
+                                    <div className="text-xs text-[#5d5f60]">
                                         {movie.tickets}
                                     </div>
                                 </div>
@@ -634,81 +596,79 @@ export default function DashboardPage() {
                 </div>
 
                 {/* 4.2 Live Theater Room Status (5 Columns) */}
-                <div className="col-span-12 lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
-                    <div className="flex items-center justify-between">
+                <div className="col-span-12 lg:col-span-5 bg-white rounded-lg border border-[#e8eaec] p-5 space-y-3">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#f0f1f2]">
                         <div>
-                            <h2 className="text-base font-extrabold text-slate-900">
-                                Phòng Chiếu Đang Vận Hành
-                            </h2>
-                            <p className="text-xs text-slate-500 mt-0.5">
+                            <h3 className="text-base font-semibold text-[#131416]">
+                                Phòng chiếu đang vận hành
+                            </h3>
+                            <p className="text-xs text-[#5d5f60] mt-0.5">
                                 Trạng thái phòng máy và suất chiếu tức thời
                             </p>
                         </div>
                         <button
                             type="button"
                             onClick={() => navigate("/showtimes")}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-violet-600 hover:text-violet-700 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#1d5fbf] hover:text-[#174ca0] transition-colors cursor-pointer"
                         >
                             <span>Lịch chiếu</span>
                             <ArrowOutwardIcon sx={{ fontSize: 14 }} />
                         </button>
                     </div>
 
-                    {/* Room list */}
-                    <div className="space-y-3">
-                        {liveScreeningRooms.map((room, idx) => (
-                            <div
-                                key={idx}
-                                className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-2 hover:border-slate-200 transition"
-                            >
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <LiveTvOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                        <span className="font-extrabold text-xs text-slate-900">{room.room}</span>
-                                    </div>
-                                    <span
-                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                            room.status === "screening"
-                                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                                                : "bg-amber-50 text-amber-700 border border-amber-200/60"
-                                        }`}
-                                    >
-                                        {room.statusText}
-                                    </span>
-                                </div>
-
-                                <div className="flex items-center justify-between text-xs text-slate-600">
-                                    <span className="font-semibold text-slate-800 truncate max-w-[170px]">
-                                        {room.movie}
-                                    </span>
-                                    <span className="flex items-center gap-1 text-[11px] text-slate-500 font-mono">
-                                        <AccessTimeOutlinedIcon sx={{ fontSize: 12 }} />
-                                        {room.time}
-                                    </span>
-                                </div>
-
-                                {/* Progress Bar of Booked Seats */}
-                                <div className="space-y-1">
-                                    <div className="flex items-center justify-between text-[11px] text-slate-400">
-                                        <span>Ghế đã đặt:</span>
-                                        <span className="font-bold text-slate-700 font-mono">
-                                            {room.seatsBooked} / {room.totalSeats} ({((room.seatsBooked / room.totalSeats) * 100).toFixed(0)}%)
+                    <div className="divide-y divide-[#f0f1f2]">
+                        {liveScreeningRooms.map((room, idx) => {
+                            const pct = Math.round((room.seatsBooked / room.totalSeats) * 100);
+                            return (
+                                <div key={idx} className="py-3 first:pt-1 last:pb-1 space-y-1.5">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <LiveTvOutlinedIcon sx={{ fontSize: 16 }} className="text-[#1d5fbf] shrink-0" />
+                                            <span className="font-semibold text-xs text-[#131416] truncate">
+                                                {room.room}
+                                            </span>
+                                        </div>
+                                        <span
+                                            className={`px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
+                                                room.status === "screening"
+                                                    ? "bg-[#dcfae5] text-[#04250e]"
+                                                    : "bg-[#fffbeb] text-[#92400e]"
+                                            }`}
+                                        >
+                                            {room.statusText}
                                         </span>
                                     </div>
-                                    <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
-                                        <div
-                                            className="h-full bg-gradient-to-r from-violet-600 to-indigo-600 rounded-full"
-                                            style={{ width: `${(room.seatsBooked / room.totalSeats) * 100}%` }}
-                                        />
+
+                                    <div className="flex items-center justify-between text-xs text-[#5d5f60]">
+                                        <span className="font-medium text-[#131416] truncate max-w-[180px]">
+                                            {room.movie}
+                                        </span>
+                                        <span className="flex items-center gap-1 tabular-nums">
+                                            <AccessTimeOutlinedIcon sx={{ fontSize: 12 }} />
+                                            {room.time}
+                                        </span>
+                                    </div>
+
+                                    <div className="space-y-1 pt-0.5">
+                                        <div className="flex items-center justify-between text-[11px] text-[#5d5f60]">
+                                            <span>Ghế đã đặt</span>
+                                            <span className="font-medium text-[#131416] tabular-nums">
+                                                {room.seatsBooked} / {room.totalSeats} ({pct}%)
+                                            </span>
+                                        </div>
+                                        <div className="w-full h-1.5 rounded-full bg-[#ebedee] overflow-hidden">
+                                            <div
+                                                className="h-full bg-[#1d5fbf] rounded-full"
+                                                style={{ width: `${pct}%` }}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 </div>
-
             </div>
-
         </div>
     );
 }

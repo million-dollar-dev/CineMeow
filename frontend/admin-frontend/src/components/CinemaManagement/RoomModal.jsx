@@ -3,13 +3,10 @@ import {
     Dialog,
     DialogContent,
     TextField,
-    Button,
     MenuItem,
     CircularProgress,
-    Box,
     Tabs,
     Tab,
-    Tooltip,
 } from "@mui/material";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -22,19 +19,13 @@ import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import EventSeatOutlinedIcon from "@mui/icons-material/EventSeatOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
-import TheaterComedyOutlinedIcon from "@mui/icons-material/TheaterComedyOutlined";
 import TvOutlinedIcon from "@mui/icons-material/TvOutlined";
 import VolumeUpOutlinedIcon from "@mui/icons-material/VolumeUpOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 
 // Subcomponents, Constants & Services
 import SeatMapTab from "./SeatMapTab.jsx";
-import {
-    ROOM_TYPES,
-    ROOM_STATUSES,
-    getRoomTypeLabel,
-    getRoomStatusLabel,
-} from "../../constants/roomOptions.js";
+import { ROOM_TYPES, ROOM_STATUSES } from "../../constants/roomOptions.js";
 import useFormServerErrors from "../../hooks/useFormServerErrors.js";
 import { openSnackbar } from "../../redux/slices/snackbarSlice.js";
 import {
@@ -180,12 +171,12 @@ export default function RoomModal({
             fullWidth
             slotProps={{
                 paper: {
+                    elevation: 0,
                     sx: {
-                        borderRadius: "24px",
+                        borderRadius: "12px",
                         overflow: "hidden",
-                        boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
                         background: "#ffffff",
-                        border: "1px solid rgba(226, 232, 240, 0.8)",
+                        border: "1px solid #e8eaec",
                         maxHeight: "92vh",
                         display: "flex",
                         flexDirection: "column",
@@ -194,62 +185,46 @@ export default function RoomModal({
                 },
             }}
         >
-            {/* Top Gradient Stripe */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-
             {/* 1. MODAL HEADER */}
-            <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-                <div className="flex items-center gap-3.5">
-                    <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${
-                            mode === "add"
-                                ? "bg-violet-50 text-violet-600 border border-violet-100"
-                                : "bg-indigo-50 text-indigo-600 border border-indigo-100"
-                        }`}
-                    >
+            <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#f4f6f8] text-[#1d5fbf] flex items-center justify-center shrink-0">
                         {tab === 1 ? (
-                            <EventSeatOutlinedIcon sx={{ fontSize: 24 }} />
+                            <EventSeatOutlinedIcon sx={{ fontSize: 20 }} />
                         ) : (
-                            <MeetingRoomOutlinedIcon sx={{ fontSize: 24 }} />
+                            <MeetingRoomOutlinedIcon sx={{ fontSize: 20 }} />
                         )}
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-lg font-black text-slate-900 tracking-tight">
+                            <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
                                 {tab === 1
-                                    ? `Sơ Đồ Ghế: ${roomData?.name || "Phòng Chiếu"}`
+                                    ? `Sơ đồ ghế: ${roomData?.name || "Phòng chiếu"}`
                                     : mode === "add"
-                                    ? "Thêm Phòng Chiếu Mới"
-                                    : `Hiệu Chỉnh Phòng: ${roomData?.name || ""}`}
+                                    ? "Thêm phòng chiếu mới"
+                                    : `Hiệu chỉnh phòng: ${roomData?.name || ""}`}
                             </h2>
-                            <span
-                                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border tracking-wider ${
-                                    mode === "add"
-                                        ? "bg-violet-50 text-violet-700 border-violet-200"
-                                        : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                                }`}
-                            >
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0">
                                 {tab === 1 ? activeRoomTypeConfig?.badge || "Sơ đồ ghế" : mode === "add" ? "Tạo mới" : "Cập nhật"}
                             </span>
                         </div>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">
+                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate">
                             {cinemaName ? `Cụm rạp: ${cinemaName}` : "CineMeow Cinema"}
-                            {tab === 1 ? " • Thiết kế ma trận vị trí và cấu hình loại ghế" : " • Cấu hình thông số kỹ thuật phòng máy"}
+                            {tab === 1 ? " · Thiết kế ma trận vị trí và cấu hình loại ghế" : " · Cấu hình thông số kỹ thuật phòng máy"}
                         </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                    {/* Mode Edit: Tab Switcher (Thông tin vs Sơ đồ ghế) */}
+                <div className="flex items-center gap-2 shrink-0">
                     {mode === "edit" && roomData?.id && (
-                        <div className="hidden sm:flex bg-slate-100 p-1 rounded-xl border border-slate-200/60">
+                        <div className="hidden sm:flex bg-[#f4f6f8] p-0.5 rounded-md border border-[#e8eaec]">
                             <button
                                 type="button"
                                 onClick={() => setTab(0)}
-                                className={`px-3 py-1 text-xs font-bold rounded-lg transition cursor-pointer ${
+                                className={`h-7 px-3 text-xs rounded transition-colors cursor-pointer ${
                                     tab === 0
-                                        ? "bg-white text-violet-700 shadow-2xs"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "bg-white text-[#1d5fbf] font-semibold"
+                                        : "text-[#5d5f60] hover:text-[#131416] font-medium"
                                 }`}
                             >
                                 1. Thông số phòng
@@ -257,10 +232,10 @@ export default function RoomModal({
                             <button
                                 type="button"
                                 onClick={() => setTab(1)}
-                                className={`px-3 py-1 text-xs font-bold rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
+                                className={`h-7 px-3 text-xs rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
                                     tab === 1
-                                        ? "bg-white text-violet-700 shadow-2xs"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "bg-white text-[#1d5fbf] font-semibold"
+                                        : "text-[#5d5f60] hover:text-[#131416] font-medium"
                                 }`}
                             >
                                 <EventSeatOutlinedIcon sx={{ fontSize: 14 }} />
@@ -272,7 +247,7 @@ export default function RoomModal({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-xl border border-slate-200/80 hover:bg-slate-100/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer"
+                        className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                         title="Đóng cửa sổ"
                     >
                         <CloseOutlinedIcon sx={{ fontSize: 18 }} />
@@ -280,9 +255,8 @@ export default function RoomModal({
                 </div>
             </div>
 
-            {/* Mobile Tab Switcher */}
             {mode === "edit" && roomData?.id && (
-                <div className="sm:hidden px-6 pt-2 bg-white border-b border-slate-200/60">
+                <div className="sm:hidden px-6 pt-2 bg-white border-b border-[#e8eaec]">
                     <Tabs
                         value={tab}
                         onChange={(e, val) => setTab(val)}
@@ -292,21 +266,11 @@ export default function RoomModal({
                     >
                         <Tab
                             label="Thông số phòng"
-                            sx={{
-                                textTransform: "none",
-                                fontWeight: 700,
-                                fontSize: "12px",
-                                minHeight: 40,
-                            }}
+                            sx={{ textTransform: "none", fontWeight: 600, fontSize: "12px", minHeight: 40 }}
                         />
                         <Tab
                             label="Sơ đồ ghế"
-                            sx={{
-                                textTransform: "none",
-                                fontWeight: 700,
-                                fontSize: "12px",
-                                minHeight: 40,
-                            }}
+                            sx={{ textTransform: "none", fontWeight: 600, fontSize: "12px", minHeight: 40 }}
                         />
                     </Tabs>
                 </div>
@@ -319,18 +283,14 @@ export default function RoomModal({
                         <div className="grid grid-cols-12 gap-6">
                             {/* LEFT COLUMN: FORM INPUTS (7 cols) */}
                             <div className="col-span-12 lg:col-span-7 flex flex-col gap-5">
-                                <div className="flex flex-col gap-5 p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
-                                    <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                                        <SettingsOutlinedIcon
-                                            sx={{ fontSize: 18 }}
-                                            className="text-violet-600"
-                                        />
-                                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                            1. Cấu Hình Thông Số Phòng Chiếu
+                                <div className="flex flex-col gap-4 p-5 rounded-lg bg-white border border-[#e8eaec]">
+                                    <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                                        <SettingsOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                        <h3 className="text-xs font-semibold text-[#131416]">
+                                            1. Cấu hình thông số phòng chiếu
                                         </h3>
                                     </div>
 
-                                    {/* Room Name */}
                                     <Controller
                                         name="name"
                                         control={control}
@@ -342,12 +302,7 @@ export default function RoomModal({
                                                 fullWidth
                                                 size="small"
                                                 slotProps={{
-                                                    input: {
-                                                        sx: {
-                                                            borderRadius: "12px",
-                                                            fontSize: "14px",
-                                                        },
-                                                    },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.name}
                                                 helperText={errors.name?.message}
@@ -355,7 +310,6 @@ export default function RoomModal({
                                         )}
                                     />
 
-                                    {/* Room Type */}
                                     <Controller
                                         name="type"
                                         control={control}
@@ -367,12 +321,7 @@ export default function RoomModal({
                                                 fullWidth
                                                 size="small"
                                                 slotProps={{
-                                                    input: {
-                                                        sx: {
-                                                            borderRadius: "12px",
-                                                            fontSize: "14px",
-                                                        },
-                                                    },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.type}
                                                 helperText={
@@ -381,16 +330,14 @@ export default function RoomModal({
                                                 }
                                                 SelectProps={{
                                                     renderValue: (selected) => {
-                                                        const item = ROOM_TYPES.find(
-                                                            (t) => t.value === selected
-                                                        );
+                                                        const item = ROOM_TYPES.find((t) => t.value === selected);
                                                         if (!item) return selected;
                                                         return (
                                                             <div className="flex items-center gap-2">
-                                                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-100">
+                                                                <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf]">
                                                                     {item.badge}
                                                                 </span>
-                                                                <span className="font-semibold text-slate-800 text-xs">
+                                                                <span className="font-medium text-[#131416] text-xs">
                                                                     {item.label}
                                                                 </span>
                                                             </div>
@@ -399,15 +346,12 @@ export default function RoomModal({
                                                 }}
                                             >
                                                 {ROOM_TYPES.map((option) => (
-                                                    <MenuItem
-                                                        key={option.value}
-                                                        value={option.value}
-                                                    >
+                                                    <MenuItem key={option.value} value={option.value}>
                                                         <div className="flex items-center justify-between w-full py-1">
-                                                            <span className="text-xs font-bold text-slate-800">
+                                                            <span className="text-xs font-semibold text-[#131416]">
                                                                 {option.label}
                                                             </span>
-                                                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                                                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f4f6f8] text-[#131416] border border-[#e8eaec]">
                                                                 {option.badge}
                                                             </span>
                                                         </div>
@@ -417,7 +361,6 @@ export default function RoomModal({
                                         )}
                                     />
 
-                                    {/* Room Status */}
                                     <Controller
                                         name="status"
                                         control={control}
@@ -429,27 +372,18 @@ export default function RoomModal({
                                                 fullWidth
                                                 size="small"
                                                 slotProps={{
-                                                    input: {
-                                                        sx: {
-                                                            borderRadius: "12px",
-                                                            fontSize: "14px",
-                                                        },
-                                                    },
+                                                    input: { sx: { borderRadius: "8px", fontSize: "14px" } },
                                                 }}
                                                 error={!!errors.status}
                                                 helperText={errors.status?.message}
                                                 SelectProps={{
                                                     renderValue: (selected) => {
-                                                        const item = ROOM_STATUSES.find(
-                                                            (s) => s.value === selected
-                                                        );
+                                                        const item = ROOM_STATUSES.find((s) => s.value === selected);
                                                         if (!item) return selected;
                                                         return (
                                                             <div className="flex items-center gap-2">
-                                                                <span
-                                                                    className={`w-2 h-2 rounded-full ${item.dot}`}
-                                                                />
-                                                                <span className="font-semibold text-slate-800 text-xs">
+                                                                <span className={`w-2 h-2 rounded-full ${item.dot}`} />
+                                                                <span className="font-medium text-[#131416] text-xs">
                                                                     {item.label}
                                                                 </span>
                                                             </div>
@@ -458,15 +392,10 @@ export default function RoomModal({
                                                 }}
                                             >
                                                 {ROOM_STATUSES.map((option) => (
-                                                    <MenuItem
-                                                        key={option.value}
-                                                        value={option.value}
-                                                    >
+                                                    <MenuItem key={option.value} value={option.value}>
                                                         <div className="flex items-center gap-2.5 py-1">
-                                                            <span
-                                                                className={`w-2 h-2 rounded-full ${option.dot}`}
-                                                            />
-                                                            <span className="text-xs font-bold text-slate-800">
+                                                            <span className={`w-2 h-2 rounded-full ${option.dot}`} />
+                                                            <span className="text-xs font-semibold text-[#131416]">
                                                                 {option.label}
                                                             </span>
                                                         </div>
@@ -480,95 +409,88 @@ export default function RoomModal({
 
                             {/* RIGHT COLUMN: LIVE ROOM SHOWCASE PREVIEW (5 cols) */}
                             <div className="col-span-12 lg:col-span-5">
-                                <div className="sticky top-2 space-y-3">
+                                <div className="sticky top-2 space-y-2.5">
                                     <div className="flex items-center justify-between px-1">
                                         <div className="flex items-center gap-2">
-                                            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                                            <h4 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                                Live Room Showcase
+                                            <span className="w-2 h-2 rounded-full bg-[#1e7b4f]" />
+                                            <h4 className="text-xs font-semibold text-[#131416]">
+                                                Xem trước phòng máy
                                             </h4>
                                         </div>
-                                        <span className="text-[10px] font-bold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-full">
-                                            Xem trước phòng máy
+                                        <span className="text-[11px] font-medium text-[#1d5fbf] bg-[#eef4fc] px-2 py-0.5 rounded">
+                                            Live Room Showcase
                                         </span>
                                     </div>
 
-                                    {/* Realistic Room Showcase Card */}
-                                    <div className="relative rounded-3xl bg-[#090A10] border border-zinc-800 shadow-2xl text-white overflow-hidden p-6 space-y-4">
-                                        {/* Cinema Ambient Curved Screen Glow */}
-                                        <div className="relative h-20 w-full rounded-2xl bg-gradient-to-b from-violet-600/20 via-indigo-900/10 to-transparent border-t-2 border-violet-500/40 flex flex-col items-center justify-center overflow-hidden">
-                                            <div className="w-3/4 h-1 bg-gradient-to-r from-transparent via-violet-400 to-transparent shadow-[0_0_15px_rgba(167,139,250,0.8)] mb-2" />
-                                            <span className="text-[10px] uppercase font-bold tracking-widest text-violet-300/80">
-                                                MÀN HÌNH CHIẾU CHÍNH (SCREEN)
+                                    <div className="relative rounded-xl bg-[#131416] border border-[#353736] text-white overflow-hidden p-5 space-y-4">
+                                        <div className="relative h-16 w-full rounded-lg bg-white/5 border-t-2 border-[#1d5fbf] flex flex-col items-center justify-center overflow-hidden">
+                                            <div className="w-3/4 h-0.5 bg-[#1d5fbf] mb-1.5" />
+                                            <span className="text-[11px] font-medium text-[#cdced1]">
+                                                Màn hình chiếu chính (Screen)
                                             </span>
                                         </div>
 
-                                        {/* Room Name & Badges */}
                                         <div>
                                             <div className="flex items-center justify-between gap-2">
-                                                <h3 className="text-base font-black text-white leading-snug">
+                                                <h3 className="text-base font-semibold text-white leading-snug">
                                                     {watchedValues?.name || "Tên phòng chiếu..."}
                                                 </h3>
-                                                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-violet-600/30 text-violet-300 border border-violet-500/40 shrink-0">
+                                                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#1d5fbf]/30 text-[#eef4fc] border border-[#1d5fbf]/40 shrink-0">
                                                     {activeRoomTypeConfig.badge}
                                                 </span>
                                             </div>
 
                                             <div className="flex items-center gap-2 mt-2">
-                                                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-0.5 rounded-full">
-                                                    <span
-                                                        className={`w-1.5 h-1.5 rounded-full ${activeStatusConfig.dot}`}
-                                                    />
+                                                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#dcfae5] bg-[#1e7b4f]/25 border border-[#1e7b4f]/40 px-2 py-0.5 rounded">
+                                                    <span className={`w-1.5 h-1.5 rounded-full ${activeStatusConfig.dot}`} />
                                                     <span>{activeStatusConfig.label}</span>
                                                 </span>
 
-                                                <span className="text-xs text-zinc-400 font-medium">
+                                                <span className="text-xs text-[#cdced1]">
                                                     {cinemaName || "Cụm rạp CineMeow"}
                                                 </span>
                                             </div>
                                         </div>
 
-                                        {/* Tech Specs Grid */}
-                                        <div className="grid grid-cols-2 gap-2 text-xs pt-1">
-                                            <div className="p-3 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1">
-                                                <div className="flex items-center gap-1.5 text-zinc-400 text-[10px] font-bold uppercase">
+                                        <div className="grid grid-cols-2 gap-2 text-xs pt-1 tabular-nums">
+                                            <div className="p-3 rounded-lg bg-white/5 border border-white/10 space-y-1">
+                                                <div className="flex items-center gap-1.5 text-[#cdced1] text-[11px]">
                                                     <TvOutlinedIcon sx={{ fontSize: 13 }} />
                                                     <span>Công nghệ</span>
                                                 </div>
-                                                <p className="font-bold text-zinc-200">
+                                                <p className="font-semibold text-white">
                                                     {activeRoomTypeConfig.label}
                                                 </p>
                                             </div>
 
-                                            <div className="p-3 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1">
-                                                <div className="flex items-center gap-1.5 text-zinc-400 text-[10px] font-bold uppercase">
+                                            <div className="p-3 rounded-lg bg-white/5 border border-white/10 space-y-1">
+                                                <div className="flex items-center gap-1.5 text-[#cdced1] text-[11px]">
                                                     <EventSeatOutlinedIcon sx={{ fontSize: 13 }} />
                                                     <span>Quy mô ghế</span>
                                                 </div>
-                                                <p className="font-bold text-amber-300">
+                                                <p className="font-semibold text-[#eef4fc]">
                                                     {roomData?.seatCount || roomData?.totalSeats || 160} ghế ngồi
                                                 </p>
                                             </div>
 
-                                            <div className="p-3 rounded-2xl bg-zinc-900/80 border border-zinc-800 space-y-1 col-span-2">
-                                                <div className="flex items-center gap-1.5 text-zinc-400 text-[10px] font-bold uppercase">
+                                            <div className="p-3 rounded-lg bg-white/5 border border-white/10 space-y-1 col-span-2">
+                                                <div className="flex items-center gap-1.5 text-[#cdced1] text-[11px]">
                                                     <VolumeUpOutlinedIcon sx={{ fontSize: 13 }} />
                                                     <span>Âm thanh & Máy chiếu</span>
                                                 </div>
-                                                <p className="text-[11px] font-medium text-zinc-300">
+                                                <p className="text-[11px] font-medium text-[#e8eaec]">
                                                     Dolby Atmos 12.1 Surround & Dual Laser 4K Projector
                                                 </p>
                                             </div>
                                         </div>
 
-                                        {/* Quick shortcut to Seat Map */}
                                         {mode === "edit" && roomData?.id && (
                                             <button
                                                 type="button"
                                                 onClick={() => setTab(1)}
-                                                className="w-full py-2.5 px-3 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/30 text-violet-300 text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                                                className="w-full h-8 px-3 rounded-md bg-[#1d5fbf]/25 hover:bg-[#1d5fbf]/40 border border-[#1d5fbf]/40 text-white text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                                             >
-                                                <span>Chuyển sang cấu hình Sơ đồ ghế</span>
+                                                <span>Chuyển sang cấu hình sơ đồ ghế</span>
                                                 <ArrowForwardOutlinedIcon sx={{ fontSize: 14 }} />
                                             </button>
                                         )}
@@ -578,33 +500,33 @@ export default function RoomModal({
                         </div>
 
                         {/* Modal Footer Actions */}
-                        <div className="border-t border-slate-100 pt-5 mt-6 -mx-2 -mb-2 px-4 py-3 bg-slate-50/90 rounded-b-2xl flex items-center justify-between">
-                            <span className="text-xs text-slate-400 font-medium">
+                        <div className="border-t border-[#f0f1f2] pt-4 mt-5 -mx-2 -mb-2 px-4 py-3 bg-[#f4f6f8]/60 rounded-b-lg flex items-center justify-between">
+                            <span className="text-xs text-[#5d5f60]">
                                 * Các trường có dấu sao đỏ là bắt buộc nhập
                             </span>
 
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={onClose}
-                                    className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100/80 text-xs font-semibold cursor-pointer transition"
+                                    className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                                 >
                                     Hủy bỏ
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={isCreating || isUpdating}
-                                    className="px-6 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-md shadow-violet-500/20 flex items-center gap-2 cursor-pointer transition disabled:opacity-50"
+                                    className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                                 >
                                     {isCreating || isUpdating ? (
                                         <>
-                                            <CircularProgress size={15} color="inherit" />
+                                            <CircularProgress size={14} color="inherit" />
                                             <span>Đang xử lý...</span>
                                         </>
                                     ) : (
                                         <>
-                                            <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 16 }} />
-                                            <span>{mode === "add" ? "Tạo Phòng Mới" : "Lưu Thông Tin Phòng"}</span>
+                                            <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                                            <span>{mode === "add" ? "Tạo phòng mới" : "Lưu thông tin phòng"}</span>
                                         </>
                                     )}
                                 </button>
@@ -612,40 +534,36 @@ export default function RoomModal({
                         </div>
                     </form>
                 ) : (
-                    /* Tab 1: Sơ đồ bố trí ghế ngồi */
                     <div className="py-1">
                         {roomData?.id ? (
                             <>
                                 <SeatMapTab roomId={roomData.id} />
-                                <div className="border-t border-slate-100 pt-4 mt-6 flex items-center justify-between">
-                                    <span className="text-xs text-slate-400 font-medium">
-                                        * Mẹo: Nhấn nút "Lưu Sơ Đồ Ghế" ở trên cùng để lưu toàn bộ thay đổi vị trí ghế vào hệ thống
+                                <div className="border-t border-[#f0f1f2] pt-4 mt-6 flex items-center justify-between">
+                                    <span className="text-xs text-[#5d5f60]">
+                                        * Nhấn "Lưu sơ đồ ghế" ở trên cùng để lưu toàn bộ thay đổi vị trí ghế
                                     </span>
                                     <button
                                         type="button"
                                         onClick={onClose}
-                                        className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100/80 text-xs font-semibold cursor-pointer transition"
+                                        className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium cursor-pointer transition-colors"
                                     >
                                         Đóng cửa sổ
                                     </button>
                                 </div>
                             </>
                         ) : (
-                            <div className="py-16 flex flex-col items-center justify-center text-center rounded-2xl bg-white border border-slate-200">
-                                <EventSeatOutlinedIcon
-                                    sx={{ fontSize: 48 }}
-                                    className="text-slate-300 mb-2"
-                                />
-                                <h3 className="text-sm font-bold text-slate-800">
+                            <div className="py-14 flex flex-col items-center justify-center text-center rounded-lg bg-white border border-[#e8eaec]">
+                                <EventSeatOutlinedIcon sx={{ fontSize: 40 }} className="text-[#cdced1] mb-2" />
+                                <h3 className="text-sm font-semibold text-[#131416]">
                                     Chưa có mã định danh phòng chiếu
                                 </h3>
-                                <p className="text-xs text-slate-500 mt-1 max-w-sm">
+                                <p className="text-xs text-[#5d5f60] mt-1 max-w-sm">
                                     Vui lòng hoàn tất lưu thông tin cơ bản của phòng chiếu để hệ thống khởi tạo sơ đồ ma trận ghế.
                                 </p>
                                 <button
                                     type="button"
                                     onClick={() => setTab(0)}
-                                    className="mt-4 px-4 py-2 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold transition cursor-pointer"
+                                    className="mt-4 h-8 px-3.5 rounded-md border border-[#1d5fbf]/30 bg-[#eef4fc] hover:bg-[#1d5fbf]/15 text-[#1d5fbf] text-xs font-semibold transition-colors cursor-pointer"
                                 >
                                     Quay lại thông số phòng
                                 </button>

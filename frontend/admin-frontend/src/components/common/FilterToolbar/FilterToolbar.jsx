@@ -2,7 +2,7 @@ import React from "react";
 
 export function FilterToolbar({ children, className = "" }) {
     return (
-        <div className={`p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs space-y-3.5 ${className}`}>
+        <div className={`p-3.5 rounded-lg bg-white border border-[#e8eaec] space-y-3 ${className}`}>
             {children}
         </div>
     );
@@ -10,7 +10,7 @@ export function FilterToolbar({ children, className = "" }) {
 
 export function FilterToolbarHeader({ children, className = "" }) {
     return (
-        <div className={`flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3 ${className}`}>
+        <div className={`flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#f0f1f2] pb-2.5 ${className}`}>
             {children}
         </div>
     );
@@ -18,7 +18,7 @@ export function FilterToolbarHeader({ children, className = "" }) {
 
 export function FilterToolbarControls({ children, className = "" }) {
     return (
-        <div className={`flex flex-col md:flex-row items-center gap-3 ${className}`}>
+        <div className={`flex flex-col md:flex-row items-center gap-2.5 ${className}`}>
             {children}
         </div>
     );

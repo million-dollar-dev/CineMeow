@@ -7,7 +7,7 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import RoomModal from "./RoomModal.jsx";
 import { getRoomStatusLabel, getRoomTypeLabel } from "../../constants/roomOptions.js";
 
-export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName }) {
+export default function ListRoomTab({ rooms = [], cinemaId, cinemaName }) {
     const [openRoomModal, setOpenRoomModal] = useState(false);
     const [modalMode, setModalMode] = useState("add");
     const [modalTab, setModalTab] = useState(0);
@@ -49,8 +49,8 @@ export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName 
             {/* Toolbar: Count & Add Button */}
             <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
-                    <MeetingRoomOutlinedIcon sx={{ fontSize: 20 }} className="text-violet-600" />
-                    <span className="text-xs font-black uppercase tracking-wider text-slate-800">
+                    <MeetingRoomOutlinedIcon sx={{ fontSize: 18 }} className="text-[#1d5fbf]" />
+                    <span className="text-xs font-semibold text-[#131416] tabular-nums">
                         Danh sách phòng máy ({rooms.length} phòng)
                     </span>
                 </div>
@@ -58,7 +58,7 @@ export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName 
                 <button
                     type="button"
                     onClick={handleAddClick}
-                    className="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="h-8 px-3 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                     <AddCircleOutlineOutlinedIcon sx={{ fontSize: 16 }} />
                     <span>Thêm phòng chiếu</span>
@@ -77,21 +77,21 @@ export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName 
                             return (
                                 <div
                                     key={room.id}
-                                    className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-violet-200 transition-all flex flex-col justify-between group"
+                                    className="p-4 rounded-lg bg-white border border-[#e8eaec] hover:border-[#cdced1] transition-colors flex flex-col justify-between group"
                                 >
                                     <div>
                                         {/* Header: Name & Type */}
                                         <div className="flex items-start justify-between gap-2">
-                                            <h4 className="text-xs font-black text-slate-900 group-hover:text-violet-700 transition line-clamp-1" title={room.name}>
+                                            <h4 className="text-xs font-semibold text-[#131416] group-hover:text-[#1d5fbf] transition-colors line-clamp-1" title={room.name}>
                                                 {room.name}
                                             </h4>
                                             <span
-                                                className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md border shrink-0 ${
+                                                className={`text-[11px] font-medium px-2 py-0.5 rounded border shrink-0 ${
                                                     isImax
-                                                        ? "bg-purple-50 text-purple-700 border-purple-200"
+                                                        ? "bg-[#eef4fc] text-[#1d5fbf] border-[#1d5fbf]/20"
                                                         : isVip
-                                                        ? "bg-amber-50 text-amber-700 border-amber-200"
-                                                        : "bg-slate-100 text-slate-700 border-slate-200"
+                                                        ? "bg-[#fffbeb] text-[#92400e] border-[#a86f0c]/25"
+                                                        : "bg-[#f4f6f8] text-[#131416] border-[#e8eaec]"
                                                 }`}
                                             >
                                                 {getRoomTypeLabel(roomType)}
@@ -99,9 +99,9 @@ export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName 
                                         </div>
 
                                         {/* Specs: Seat count & Status */}
-                                        <div className="flex items-center gap-3 mt-3 text-xs text-slate-600">
-                                            <span className="flex items-center gap-1 font-semibold">
-                                                <EventSeatOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-400" />
+                                        <div className="flex items-center gap-3 mt-3 text-xs text-[#5d5f60] tabular-nums">
+                                            <span className="flex items-center gap-1 font-medium">
+                                                <EventSeatOutlinedIcon sx={{ fontSize: 14 }} className="text-[#5d5f60]" />
                                                 <span>{room.seatCount || room.totalSeats || 150} ghế</span>
                                             </span>
 
@@ -109,10 +109,10 @@ export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName 
                                                 <span
                                                     className={`w-1.5 h-1.5 rounded-full ${
                                                         room.status === "ACTIVE"
-                                                            ? "bg-emerald-500"
+                                                            ? "bg-[#1e7b4f]"
                                                             : room.status === "MAINTENANCE"
-                                                            ? "bg-amber-500"
-                                                            : "bg-slate-400"
+                                                            ? "bg-[#a86f0c]"
+                                                            : "bg-[#5d5f60]"
                                                     }`}
                                                 />
                                                 <span>{getRoomStatusLabel(room.status)}</span>
@@ -121,20 +121,20 @@ export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName 
                                     </div>
 
                                     {/* Action buttons */}
-                                    <div className="border-t border-slate-100 pt-3 mt-3 flex items-center justify-between gap-2">
+                                    <div className="border-t border-[#f0f1f2] pt-3 mt-3 flex items-center justify-between gap-2">
                                         <button
                                             type="button"
                                             onClick={() => handleSeatMapClick(room)}
-                                            className="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 hover:text-violet-800 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs group-hover:bg-violet-600 group-hover:text-white"
+                                            className="h-7 px-2.5 rounded-md bg-[#eef4fc] hover:bg-[#1d5fbf] text-[#1d5fbf] hover:text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                                         >
-                                            <EventSeatOutlinedIcon sx={{ fontSize: 15 }} />
+                                            <EventSeatOutlinedIcon sx={{ fontSize: 14 }} />
                                             <span>Sơ đồ ghế</span>
                                         </button>
 
                                         <button
                                             type="button"
                                             onClick={() => handleEditClick(room)}
-                                            className="px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-800 text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                                            className="h-7 px-2.5 rounded-md bg-[#f4f6f8] hover:bg-[#ebedee] text-[#131416] text-xs font-medium transition-colors flex items-center gap-1 cursor-pointer"
                                         >
                                             <EditOutlinedIcon sx={{ fontSize: 14 }} />
                                             <span>Cấu hình</span>
@@ -145,16 +145,16 @@ export default function ListRoomTab({ onClose, rooms = [], cinemaId, cinemaName 
                         })}
                     </div>
                 ) : (
-                    <div className="py-12 flex flex-col items-center justify-center text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200">
-                        <MeetingRoomOutlinedIcon sx={{ fontSize: 40 }} className="text-slate-300 mb-2" />
-                        <h4 className="text-xs font-bold text-slate-700">Chưa có phòng chiếu nào</h4>
-                        <p className="text-[11px] text-slate-400 mt-0.5 mb-3">
+                    <div className="py-12 flex flex-col items-center justify-center text-center rounded-lg bg-[#f9fbfc] border border-dashed border-[#e8eaec]">
+                        <MeetingRoomOutlinedIcon sx={{ fontSize: 36 }} className="text-[#cdced1] mb-2" />
+                        <h4 className="text-xs font-semibold text-[#131416]">Chưa có phòng chiếu nào</h4>
+                        <p className="text-[11px] text-[#5d5f60] mt-0.5 mb-3">
                             Khởi tạo phòng máy đầu tiên cho cụm rạp này
                         </p>
                         <button
                             type="button"
                             onClick={handleAddClick}
-                            className="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+                            className="h-8 px-3 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                         >
                             <AddCircleOutlineOutlinedIcon sx={{ fontSize: 15 }} />
                             <span>Thêm phòng ngay</span>

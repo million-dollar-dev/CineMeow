@@ -13,9 +13,9 @@ export default function ResetFilterButton({
         <button
             type="button"
             onClick={onClick}
-            className={`px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap ${className}`}
+            className={`h-8 px-3 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${className}`}
         >
-            <RestartAltOutlinedIcon sx={{ fontSize: 15 }} />
+            <RestartAltOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
             <span>{label}</span>
         </button>
     );

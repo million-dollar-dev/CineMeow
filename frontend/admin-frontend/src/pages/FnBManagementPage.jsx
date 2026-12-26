@@ -1,33 +1,22 @@
 import React, { useState, useMemo } from "react";
 import { DataGrid } from "@mui/x-data-grid";
-import {
-    Box,
-    Button,
-    Dialog,
-    Tooltip,
-} from "@mui/material";
+import { Box, Dialog, Tooltip } from "@mui/material";
 import { useDispatch } from "react-redux";
 
 // Material Icons
 import FastfoodOutlinedIcon from "@mui/icons-material/FastfoodOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import FilterListOutlinedIcon from "@mui/icons-material/FilterListOutlined";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
-import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import HighlightOffOutlinedIcon from "@mui/icons-material/HighlightOffOutlined";
 import LocalActivityOutlinedIcon from "@mui/icons-material/LocalActivityOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
-import AddShoppingCartOutlinedIcon from "@mui/icons-material/AddShoppingCartOutlined";
-import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 
 // Components, Services & Mock
@@ -64,15 +53,10 @@ export default function FnBManagementPage() {
         refetch: refetchItems,
     } = useGetAllFnBsQuery();
 
-    const {
-        data: brandResponse,
-        isLoading: isBrandsLoading,
-    } = useGetAllBrandsQuery();
+    const { data: brandResponse } = useGetAllBrandsQuery();
 
-    // Delete Mutation
     const [deleteFnB, { isLoading: isDeleting }] = useDeleteFnBMutation();
 
-    // Fallback data
     const items = useMemo(() => {
         const apiItems = itemResponse?.data;
         if (apiItems && apiItems.length > 0) return apiItems;
@@ -91,7 +75,6 @@ export default function FnBManagementPage() {
         pageSize: 10,
     });
 
-    // Filters & Sorting state
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedBrand, setSelectedBrand] = useState("ALL");
     const [selectedCategory, setSelectedCategory] = useState("ALL");
@@ -99,22 +82,17 @@ export default function FnBManagementPage() {
     const [sortBy, setSortBy] = useState("DEFAULT");
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    // Modal state
     const [openModal, setOpenModal] = useState(false);
     const [modalMode, setModalMode] = useState("add");
     const [selectedItem, setSelectedItem] = useState(null);
 
-    // Quick View item
     const [previewItem, setPreviewItem] = useState(null);
-
-    // Delete Confirmation state
     const [itemToDelete, setItemToDelete] = useState(null);
 
     // 3. Filtered & Sorted items calculation
     const filteredItems = useMemo(() => {
         let result = [...items];
 
-        // Search by name or description
         if (searchQuery.trim()) {
             const query = searchQuery.toLowerCase().trim();
             result = result.filter(
@@ -125,7 +103,6 @@ export default function FnBManagementPage() {
             );
         }
 
-        // Filter by Brand
         if (selectedBrand !== "ALL") {
             result = result.filter(
                 (item) =>
@@ -134,18 +111,15 @@ export default function FnBManagementPage() {
             );
         }
 
-        // Filter by Category
         if (selectedCategory !== "ALL") {
             result = result.filter((item) => item.category === selectedCategory);
         }
 
-        // Filter by Status (available)
         if (selectedStatus !== "ALL") {
             const isAvail = selectedStatus === "AVAILABLE";
             result = result.filter((item) => item.available === isAvail);
         }
 
-        // Sorting
         switch (sortBy) {
             case "NAME_ASC":
                 result.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
@@ -175,36 +149,36 @@ export default function FnBManagementPage() {
 
         return [
             {
-                title: "Tổng Thực Đơn F&B",
+                title: "Tổng thực đơn F&B",
                 value: `${total} Món`,
                 subtitle: "Combo, bắp rang & đồ uống",
                 icon: <FastfoodOutlinedIcon sx={{ fontSize: 24, color: "white" }} />,
                 bigIcon: <FastfoodOutlinedIcon sx={{ fontSize: 80, color: "white" }} />,
-                bgColor: "primary.main",
+                bgColor: "#1976d2",
             },
             {
-                title: "Gói Combo Ưu Đãi",
+                title: "Gói combo ưu đãi",
                 value: `${combos} Gói`,
                 subtitle: "Combo đôi & nhóm tiết kiệm",
                 icon: <LocalActivityOutlinedIcon sx={{ fontSize: 24, color: "white" }} />,
                 bigIcon: <LocalActivityOutlinedIcon sx={{ fontSize: 80, color: "white" }} />,
-                bgColor: "warning.main",
+                bgColor: "#f57c00",
             },
             {
-                title: "Đang Mở Bán",
+                title: "Đang mở bán",
                 value: `${available} Món`,
                 subtitle: "Sẵn sàng phục vụ tại quầy",
                 icon: <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 24, color: "white" }} />,
                 bigIcon: <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 80, color: "white" }} />,
-                bgColor: "success.main",
+                bgColor: "#2e7d32",
             },
             {
-                title: "Tạm Ngưng Phục Vụ",
+                title: "Tạm ngưng phục vụ",
                 value: `${unavailable} Món`,
                 subtitle: "Đang hết hàng hoặc tạm ẩn",
                 icon: <HighlightOffOutlinedIcon sx={{ fontSize: 24, color: "white" }} />,
                 bigIcon: <HighlightOffOutlinedIcon sx={{ fontSize: 80, color: "white" }} />,
-                bgColor: "rose",
+                bgColor: "black",
             },
         ];
     }, [items]);
@@ -251,7 +225,7 @@ export default function FnBManagementPage() {
     };
 
     const hasActiveFilters =
-        searchQuery ||
+        Boolean(searchQuery.trim()) ||
         selectedBrand !== "ALL" ||
         selectedCategory !== "ALL" ||
         selectedStatus !== "ALL" ||
@@ -271,12 +245,11 @@ export default function FnBManagementPage() {
                         className="flex items-center gap-3 h-full cursor-pointer"
                         onClick={() => setPreviewItem(row)}
                     >
-                        {/* Thumbnail: compact 48x48 rounded-xl, no overflow */}
-                        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-2xs shrink-0 group">
+                        <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-[#f5f7fb] border border-[#e8eaec] shrink-0 group">
                             <img
                                 src={row.imageUrl}
                                 alt={row.name}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                 onError={(e) => {
                                     e.currentTarget.src =
                                         "https://images.unsplash.com/photo-1572177812156-58036aae439c?w=200";
@@ -287,9 +260,8 @@ export default function FnBManagementPage() {
                             </div>
                         </div>
 
-                        {/* Title Only - Removed category badge as requested */}
                         <div className="flex flex-col min-w-0 justify-center">
-                            <span className="text-xs font-black text-slate-800 hover:text-violet-600 transition truncate leading-snug">
+                            <span className="text-xs font-semibold text-[#131416] hover:text-[#1d5fbf] transition-colors truncate leading-snug">
                                 {row.name}
                             </span>
                         </div>
@@ -304,10 +276,10 @@ export default function FnBManagementPage() {
             sortable: false,
             renderCell: (params) => {
                 const brand = params.row.cinemaBrand;
-                if (!brand) return <span className="text-xs text-slate-400 italic">Áp dụng chung</span>;
+                if (!brand) return <span className="text-xs text-[#787a7d] italic">Áp dụng chung</span>;
                 return (
                     <div className="flex items-center gap-2 h-full">
-                        <div className="w-7 h-7 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
+                        <div className="w-7 h-7 rounded-md overflow-hidden bg-[#f5f7fb] border border-[#e8eaec] shrink-0 flex items-center justify-center">
                             {brand.logoUrl ? (
                                 <img
                                     src={brand.logoUrl}
@@ -319,10 +291,10 @@ export default function FnBManagementPage() {
                                     }}
                                 />
                             ) : (
-                                <StorefrontOutlinedIcon sx={{ fontSize: 16 }} className="text-slate-400" />
+                                <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
                             )}
                         </div>
-                        <span className="text-xs font-bold text-slate-700 truncate max-w-[130px]">
+                        <span className="text-xs font-medium text-[#131416] truncate max-w-[130px]">
                             {brand.name}
                         </span>
                     </div>
@@ -332,19 +304,20 @@ export default function FnBManagementPage() {
         {
             field: "category",
             headerName: "Phân loại",
-            width: 160,
+            width: 155,
             renderCell: (params) => {
                 const catCfg = FNB_CATEGORY.find((c) => c.value === params.value) || {
                     label: params.value || "Khác",
-                    icon: "🍿",
-                    badgeBg: "bg-slate-50",
-                    badgeText: "text-slate-700",
-                    badgeBorder: "border-slate-200",
+                    badgeBg: "bg-[#f5f7fb]",
+                    badgeText: "text-[#5d5f60]",
+                    badgeBorder: "border-[#e8eaec]",
                 };
                 return (
                     <div className="flex items-center h-full">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black border ${catCfg.badgeBg} ${catCfg.badgeText} ${catCfg.badgeBorder}`}>
-                            <span>{catCfg.icon}</span>
+                        <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${catCfg.badgeBg} ${catCfg.badgeText} ${catCfg.badgeBorder}`}
+                        >
+                            <FastfoodOutlinedIcon sx={{ fontSize: 13 }} />
                             <span>{catCfg.label}</span>
                         </span>
                     </div>
@@ -360,8 +333,8 @@ export default function FnBManagementPage() {
             renderCell: (params) => {
                 const price = Number(params.value) || 0;
                 return (
-                    <div className="flex items-center justify-end h-full">
-                        <span className="text-xs font-black text-violet-700 bg-violet-50/70 border border-violet-100 px-2.5 py-1 rounded-lg">
+                    <div className="flex items-center justify-end h-full w-full">
+                        <span className="text-xs font-semibold text-[#131416] tabular-nums">
                             {price.toLocaleString("vi-VN")} ₫
                         </span>
                     </div>
@@ -377,8 +350,10 @@ export default function FnBManagementPage() {
                 const availCfg = FNB_AVAILABLE.find((a) => a.value === isAvail) || FNB_AVAILABLE[0];
                 return (
                     <div className="flex items-center h-full">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black border ${availCfg.badgeBg} ${availCfg.badgeText} ${availCfg.badgeBorder}`}>
-                            <span className={`w-2 h-2 rounded-full ${availCfg.dotColor} ${isAvail ? "animate-pulse" : ""}`} />
+                        <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${availCfg.badgeBg} ${availCfg.badgeText} ${availCfg.badgeBorder}`}
+                        >
+                            <span className={`w-1.5 h-1.5 rounded-full ${availCfg.dotColor}`} />
                             <span>{availCfg.label}</span>
                         </span>
                     </div>
@@ -388,7 +363,7 @@ export default function FnBManagementPage() {
         {
             field: "actions",
             headerName: "Thao tác",
-            width: 160,
+            width: 150,
             sortable: false,
             filterable: false,
             disableColumnMenu: true,
@@ -397,35 +372,32 @@ export default function FnBManagementPage() {
             renderCell: (params) => {
                 const row = params.row;
                 return (
-                    <div className="flex items-center justify-end gap-1.5 h-full">
-                        {/* Quick View Button */}
+                    <div className="flex items-center justify-end gap-1.5 h-full w-full">
                         <Tooltip title="Xem chi tiết món" arrow>
                             <button
                                 type="button"
                                 onClick={() => setPreviewItem(row)}
-                                className="w-8 h-8 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-800 flex items-center justify-center transition shadow-2xs cursor-pointer"
+                                className="w-8 h-8 rounded-lg border border-[#e8eaec] bg-white hover:bg-[#f5f7fb] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <VisibilityOutlinedIcon sx={{ fontSize: 16 }} />
                             </button>
                         </Tooltip>
 
-                        {/* Edit Button */}
                         <Tooltip title="Chỉnh sửa sản phẩm" arrow>
                             <button
                                 type="button"
                                 onClick={() => handleEditClick(row)}
-                                className="w-8 h-8 rounded-xl border border-violet-200/80 bg-violet-50/50 hover:bg-violet-100/60 text-violet-700 flex items-center justify-center transition shadow-2xs cursor-pointer"
+                                className="w-8 h-8 rounded-lg border border-[#1d5fbf]/25 bg-[#eef4fc] hover:bg-[#e1ecfa] text-[#1d5fbf] flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <EditOutlinedIcon sx={{ fontSize: 16 }} />
                             </button>
                         </Tooltip>
 
-                        {/* Delete Button */}
                         <Tooltip title="Xóa món ăn" arrow>
                             <button
                                 type="button"
                                 onClick={() => setItemToDelete(row)}
-                                className="w-8 h-8 rounded-xl border border-rose-200/80 bg-rose-50/50 hover:bg-rose-100/60 text-rose-600 flex items-center justify-center transition shadow-2xs cursor-pointer"
+                                className="w-8 h-8 rounded-lg border border-[#c4242a]/25 bg-[#ffedea] hover:bg-[#ffdcd6] text-[#c4242a] flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />
                             </button>
@@ -437,7 +409,7 @@ export default function FnBManagementPage() {
     ];
 
     return (
-        <div className="py-6 space-y-6">
+        <div className="space-y-5">
             {/* Modal Edit/Add */}
             <FnBModal
                 open={openModal}
@@ -446,59 +418,41 @@ export default function FnBManagementPage() {
                 itemData={selectedItem}
             />
 
-            {/* 1. PAGE HEADER (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            {/* 1. PAGE HEADER */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#f0f1f2]">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <FastfoodOutlinedIcon className="text-violet-600" />
-                        <span>Quản Lý Bắp Nước F&B</span>
+                    <h2 className="text-[20px] font-bold text-[#131416] tracking-tight flex items-center gap-2">
+                        <FastfoodOutlinedIcon className="text-[#1d5fbf]" sx={{ fontSize: 22 }} />
+                        <span>Quản lý bắp nước F&amp;B</span>
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
+                    <p className="text-xs text-[#5d5f60] mt-0.5">
                         Thiết lập combo bắp nước, kiểm soát đơn giá niêm yết và trạng thái phục vụ trên toàn bộ hệ thống chuỗi rạp
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                    <Button
-                        variant="outlined"
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
-                        }}
+                        className="h-8 px-3 rounded-lg border border-[#e8eaec] bg-white hover:bg-[#f5f7fb] text-[#131416] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        Làm mới
-                    </Button>
+                        <RefreshOutlinedIcon sx={{ fontSize: 15 }} className={isRefreshing ? "animate-spin" : ""} />
+                        <span>Làm mới</span>
+                    </button>
 
-                    <Button
-                        variant="contained"
+                    <button
+                        type="button"
                         onClick={handleAddClick}
-                        startIcon={<AddOutlinedIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 800,
-                            fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                            "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                            },
-                        }}
+                        className="h-8 px-3.5 rounded-lg bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        Thêm món / combo mới
-                    </Button>
+                        <AddOutlinedIcon sx={{ fontSize: 16 }} />
+                        <span>Thêm món / combo mới</span>
+                    </button>
                 </div>
             </div>
 
             {/* 2. STATS KPI CARDS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, index) => (
                     <StatCard
                         key={index}
@@ -513,17 +467,15 @@ export default function FnBManagementPage() {
                 ))}
             </div>
 
-            {/* 3. FILTER & SEARCH TOOLBAR (STRUCTURED 2-ROW TO PREVENT LAYOUT SHIFT) */}
-            <FilterToolbar className="mb-5">
-                {/* HÀNG 1: Category Quick Tabs (Trái) & Nút Đặt Lại + Count Badge (Phải) */}
+            {/* 3. FILTER & SEARCH TOOLBAR */}
+            <FilterToolbar>
                 <FilterToolbarHeader>
-                    {/* Category Tabs: 1-touch quick filtering */}
                     <FilterTabs
                         tabs={[
                             { value: "ALL", label: "Tất cả", count: items.length },
                             ...FNB_CATEGORY.map((cat) => ({
                                 value: cat.value,
-                                label: `${cat.icon} ${cat.label}`,
+                                label: cat.label,
                                 count: items.filter((i) => i.category === cat.value).length,
                             })),
                         ]}
@@ -531,7 +483,6 @@ export default function FnBManagementPage() {
                         onChange={setSelectedCategory}
                     />
 
-                    {/* Right side of Row 1: Reset Filters & Count Badge */}
                     <div className="flex items-center gap-2.5 shrink-0 self-end md:self-auto">
                         <ResetFilterButton
                             hasActiveFilters={hasActiveFilters}
@@ -541,9 +492,7 @@ export default function FnBManagementPage() {
                     </div>
                 </FilterToolbarHeader>
 
-                {/* HÀNG 2: Search Input + Brand Dropdown + Status Dropdown + Sort Dropdown */}
                 <FilterToolbarControls>
-                    {/* Search input */}
                     <SearchInput
                         value={searchQuery}
                         onChange={setSearchQuery}
@@ -551,9 +500,7 @@ export default function FnBManagementPage() {
                         className="relative flex-1 min-w-[240px] w-full"
                     />
 
-                    {/* Dropdowns on the right */}
                     <div className="w-full sm:w-auto flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-                        {/* Brand Filter */}
                         <FilterSelect
                             icon={<StorefrontOutlinedIcon sx={{ fontSize: 16 }} />}
                             value={selectedBrand}
@@ -569,7 +516,6 @@ export default function FnBManagementPage() {
                             ))}
                         </FilterSelect>
 
-                        {/* Availability Filter */}
                         <FilterSelect
                             icon={<CheckCircleOutlineOutlinedIcon sx={{ fontSize: 16 }} />}
                             value={selectedStatus}
@@ -582,7 +528,6 @@ export default function FnBManagementPage() {
                             <option value="UNAVAILABLE">Tạm ngưng</option>
                         </FilterSelect>
 
-                        {/* Sort Dropdown */}
                         <FilterSelect
                             icon={<FilterListOutlinedIcon sx={{ fontSize: 16 }} />}
                             value={sortBy}
@@ -605,31 +550,28 @@ export default function FnBManagementPage() {
                 sx={{
                     width: "100%",
                     "& .MuiDataGrid-root": {
-                        border: "1px solid #E2E8F0",
-                        borderRadius: "20px",
+                        border: "1px solid #e8eaec",
+                        borderRadius: "12px",
                         backgroundColor: "#ffffff",
                         overflow: "hidden",
-                        boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.05)",
                     },
                     "& .MuiDataGrid-columnHeaders": {
-                        backgroundColor: "#F8FAFC",
-                        borderBottom: "1px solid #E2E8F0",
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                        color: "#475569",
+                        backgroundColor: "#f9fbfc",
+                        borderBottom: "1px solid #e8eaec",
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        color: "#5d5f60",
                     },
                     "& .MuiDataGrid-cell": {
-                        borderBottom: "1px solid #F1F5F9",
+                        borderBottom: "1px solid #f0f1f2",
                         fontSize: "12px",
                     },
                     "& .MuiDataGrid-row:hover": {
-                        backgroundColor: "#F8FAFC",
+                        backgroundColor: "#f9fbfc",
                     },
                     "& .MuiDataGrid-footerContainer": {
-                        borderTop: "1px solid #E2E8F0",
-                        backgroundColor: "#FAFAFA",
+                        borderTop: "1px solid #e8eaec",
+                        backgroundColor: "#ffffff",
                     },
                 }}
             >
@@ -649,7 +591,7 @@ export default function FnBManagementPage() {
                 )}
             </Box>
 
-            {/* 5. QUICK PREVIEW MODAL (LIGHT THEME - ADMIN MODAL STANDARD) */}
+            {/* 5. QUICK PREVIEW MODAL */}
             <Dialog
                 open={Boolean(previewItem)}
                 onClose={() => setPreviewItem(null)}
@@ -657,11 +599,12 @@ export default function FnBManagementPage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "24px",
+                            borderRadius: "12px",
                             overflow: "hidden",
                             background: "#ffffff",
-                            boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
+                            border: "1px solid #e8eaec",
                             maxHeight: "92vh",
                             display: "flex",
                             flexDirection: "column",
@@ -671,31 +614,28 @@ export default function FnBManagementPage() {
             >
                 {previewItem && (
                     <div className="flex flex-col flex-1 overflow-hidden">
-                        {/* Top Gradient Stripe */}
-                        <div className="h-1.5 w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-
                         {/* Modal Header */}
-                        <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-                            <div className="flex items-center gap-3.5">
-                                <div className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0 bg-violet-50 text-violet-600 border border-violet-100">
-                                    <FastfoodOutlinedIcon sx={{ fontSize: 24 }} />
+                        <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
+                            <div className="flex items-center gap-3 min-w-0">
+                                <div className="w-9 h-9 rounded-lg bg-[#f4f6f8] text-[#1d5fbf] flex items-center justify-center shrink-0">
+                                    <FastfoodOutlinedIcon sx={{ fontSize: 20 }} />
                                 </div>
-                                <div>
+                                <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                                            Chi Tiết Thực Đơn F&B
+                                        <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
+                                            Chi tiết thực đơn F&amp;B
                                         </h2>
                                         <span
-                                            className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border tracking-wider ${
+                                            className={`text-[11px] font-medium px-2 py-0.5 rounded shrink-0 ${
                                                 previewItem.available
-                                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                                    : "bg-rose-50 text-rose-700 border-rose-200"
+                                                    ? "bg-[#dcfae5] text-[#04250e]"
+                                                    : "bg-[#ffedea] text-[#831c1e]"
                                             }`}
                                         >
                                             {previewItem.available ? "Đang mở bán" : "Tạm ngưng"}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-400 font-medium mt-0.5">
+                                    <p className="text-xs text-[#5d5f60] mt-0.5 truncate">
                                         Hồ sơ chi tiết sản phẩm, đơn giá niêm yết và chuỗi rạp phục vụ
                                     </p>
                                 </div>
@@ -704,7 +644,7 @@ export default function FnBManagementPage() {
                             <button
                                 type="button"
                                 onClick={() => setPreviewItem(null)}
-                                className="w-9 h-9 rounded-xl border border-slate-200/80 hover:bg-slate-100/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition cursor-pointer"
+                                className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                                 title="Đóng cửa sổ"
                             >
                                 <CloseOutlinedIcon sx={{ fontSize: 18 }} />
@@ -712,9 +652,8 @@ export default function FnBManagementPage() {
                         </div>
 
                         {/* Modal Body */}
-                        <div className="p-6 space-y-5 overflow-y-auto flex-1">
-                            {/* Large Image Showcase */}
-                            <div className="relative w-full h-64 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-2xs group">
+                        <div className="px-6 py-5 space-y-5 overflow-y-auto flex-1 bg-white">
+                            <div className="relative w-full h-64 rounded-lg overflow-hidden bg-[#f4f6f8] border border-[#e8eaec] group">
                                 <img
                                     src={previewItem.imageUrl}
                                     alt={previewItem.name}
@@ -725,104 +664,104 @@ export default function FnBManagementPage() {
                                     }}
                                 />
 
-                                {/* Brand badge top-left */}
-                                <div className="absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200/80 text-xs font-bold text-slate-800 flex items-center gap-1.5 shadow-xs">
-                                    <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-violet-600" />
+                                <div className="absolute top-3 left-3 px-3 py-1 rounded-md bg-white border border-[#e8eaec] text-xs font-semibold text-[#131416] flex items-center gap-1.5">
+                                    <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-[#1d5fbf]" />
                                     <span>{previewItem.cinemaBrand?.name || "Áp dụng chung toàn hệ thống"}</span>
                                 </div>
 
-                                {/* Price badge bottom-right */}
-                                <div className="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-violet-600 text-white font-black text-sm shadow-md">
+                                <div className="absolute bottom-3 right-3 px-3 py-1 rounded-md bg-[#1d5fbf] text-white font-semibold text-sm tabular-nums">
                                     {Number(previewItem.price || 0).toLocaleString("vi-VN")} ₫
                                 </div>
 
                                 {!previewItem.available && (
-                                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center">
-                                        <span className="px-4 py-1.5 rounded-full bg-rose-500 text-white font-black text-xs tracking-wider uppercase shadow-md">
-                                            Tạm Ngưng Phục Vụ
+                                    <div className="absolute inset-0 bg-[#131416]/65 flex items-center justify-center">
+                                        <span className="px-4 py-1.5 rounded-md bg-[#c4242a] text-white font-semibold text-xs">
+                                            Tạm ngưng phục vụ
                                         </span>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Product Title */}
-                            <div className="space-y-1">
-                                <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                            <div className="p-5 rounded-lg bg-white border border-[#e8eaec] space-y-4">
+                                <h3 className="text-base font-semibold text-[#131416] tracking-tight">
                                     {previewItem.name}
                                 </h3>
-                            </div>
 
-                            {/* 3 Info Cards Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                {/* Phân loại */}
-                                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                    <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">
-                                        Phân Loại
-                                    </span>
-                                    <div className="flex items-center gap-1.5">
-                                        {(() => {
-                                            const catCfg = FNB_CATEGORY.find((c) => c.value === previewItem.category) || FNB_CATEGORY[0];
-                                            return (
-                                                <span className={`inline-flex items-center gap-1 text-xs font-bold ${catCfg.badgeText}`}>
-                                                    <span>{catCfg.icon}</span>
-                                                    <span>{catCfg.label}</span>
-                                                </span>
-                                            );
-                                        })()}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div className="p-3.5 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1">
+                                        <span className="text-[11px] text-[#5d5f60] font-medium block">
+                                            Phân loại
+                                        </span>
+                                        <div className="flex items-center gap-1.5">
+                                            {(() => {
+                                                const catCfg =
+                                                    FNB_CATEGORY.find((c) => c.value === previewItem.category) ||
+                                                    FNB_CATEGORY[0];
+                                                return (
+                                                    <span
+                                                        className={`inline-flex items-center gap-1 text-xs font-semibold ${catCfg.badgeText}`}
+                                                    >
+                                                        <FastfoodOutlinedIcon sx={{ fontSize: 14 }} />
+                                                        <span>{catCfg.label}</span>
+                                                    </span>
+                                                );
+                                            })()}
+                                        </div>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1">
+                                        <span className="text-[11px] text-[#5d5f60] font-medium block">
+                                            Đơn giá niêm yết
+                                        </span>
+                                        <span className="text-xs font-semibold text-[#1d5fbf] block tabular-nums">
+                                            {Number(previewItem.price || 0).toLocaleString("vi-VN")} ₫
+                                        </span>
+                                    </div>
+
+                                    <div className="p-3.5 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1">
+                                        <span className="text-[11px] text-[#5d5f60] font-medium block">
+                                            Trạng thái
+                                        </span>
+                                        <span
+                                            className={`text-xs font-semibold flex items-center gap-1.5 ${
+                                                previewItem.available ? "text-[#1e7b4f]" : "text-[#c4242a]"
+                                            }`}
+                                        >
+                                            <span
+                                                className={`w-2 h-2 rounded-full ${
+                                                    previewItem.available ? "bg-[#1e7b4f]" : "bg-[#c4242a]"
+                                                }`}
+                                            />
+                                            <span>{previewItem.available ? "Đang mở bán" : "Tạm ngưng"}</span>
+                                        </span>
                                     </div>
                                 </div>
 
-                                {/* Đơn giá */}
-                                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                    <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">
-                                        Đơn Giá Niêm Yết
-                                    </span>
-                                    <span className="text-xs font-black text-violet-700 block">
-                                        {Number(previewItem.price || 0).toLocaleString("vi-VN")} ₫
-                                    </span>
+                                <div className="p-4 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-1.5">
+                                    <div className="flex items-center gap-1.5 text-[#131416]">
+                                        <DescriptionOutlinedIcon sx={{ fontSize: 16 }} className="text-[#1d5fbf]" />
+                                        <span className="text-xs font-semibold">
+                                            Mô tả &amp; Thành phần thực đơn
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-[#5d5f60] leading-relaxed">
+                                        {previewItem.description || "Không có mô tả chi tiết cho sản phẩm này."}
+                                    </p>
                                 </div>
-
-                                {/* Trạng thái */}
-                                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
-                                    <span className="text-[10px] text-slate-400 font-bold uppercase block tracking-wider">
-                                        Trạng Thái
-                                    </span>
-                                    <span className={`text-xs font-bold flex items-center gap-1.5 ${
-                                        previewItem.available ? "text-emerald-700" : "text-rose-700"
-                                    }`}>
-                                        <span className={`w-2 h-2 rounded-full ${
-                                            previewItem.available ? "bg-emerald-500 animate-pulse" : "bg-rose-500"
-                                        }`} />
-                                        <span>{previewItem.available ? "Đang mở bán" : "Tạm ngưng"}</span>
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Description Section */}
-                            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-                                <div className="flex items-center gap-1.5 text-slate-700">
-                                    <DescriptionOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
-                                    <span className="text-xs font-black uppercase tracking-wider">
-                                        Mô Tả & Thành Phần Thực Đơn
-                                    </span>
-                                </div>
-                                <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                                    {previewItem.description || "Không có mô tả chi tiết cho sản phẩm này."}
-                                </p>
                             </div>
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
-                            <span className="text-xs text-slate-400 font-medium">
-                                Mã sản phẩm: {previewItem.id}
+                        <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-between shrink-0">
+                            <span className="text-xs text-[#5d5f60]">
+                                Mã sản phẩm: <code>{previewItem.id}</code>
                             </span>
 
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setPreviewItem(null)}
-                                    className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
+                                    className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white text-[#131416] hover:bg-[#f4f6f8] text-xs font-medium transition-colors cursor-pointer"
                                 >
                                     Đóng
                                 </button>
@@ -833,10 +772,10 @@ export default function FnBManagementPage() {
                                         setPreviewItem(null);
                                         handleEditClick(it);
                                     }}
-                                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-lg shadow-violet-500/25 flex items-center gap-1.5 transition cursor-pointer"
+                                    className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                                 >
                                     <EditOutlinedIcon sx={{ fontSize: 15 }} />
-                                    <span>Chỉnh Sửa Món Này</span>
+                                    <span>Chỉnh sửa món này</span>
                                 </button>
                             </div>
                         </div>
@@ -852,39 +791,40 @@ export default function FnBManagementPage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "24px",
+                            borderRadius: "12px",
                             overflow: "hidden",
                             background: "#ffffff",
-                            boxShadow: "0 25px 50px -12px rgba(15, 23, 42, 0.25)",
+                            border: "1px solid #e8eaec",
                         },
                     },
                 }}
             >
                 {itemToDelete && (
                     <div className="p-6 space-y-4">
-                        <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-                            <WarningAmberOutlinedIcon sx={{ fontSize: 28 }} />
+                        <div className="w-10 h-10 rounded-lg bg-[#ffedea] text-[#c4242a] flex items-center justify-center mx-auto">
+                            <WarningAmberOutlinedIcon sx={{ fontSize: 22 }} />
                         </div>
 
                         <div className="text-center space-y-1">
-                            <h3 className="text-base font-black text-slate-900">
-                                Xác Nhận Xóa Sản Phẩm?
+                            <h3 className="text-base font-semibold text-[#131416]">
+                                Xác nhận xóa sản phẩm?
                             </h3>
-                            <p className="text-xs text-slate-500 font-medium">
+                            <p className="text-xs text-[#5d5f60] leading-relaxed">
                                 Bạn có chắc chắn muốn xóa món{" "}
-                                <span className="font-bold text-slate-800">
-                                    "{itemToDelete.name}"
+                                <span className="font-semibold text-[#131416]">
+                                    &ldquo;{itemToDelete.name}&rdquo;
                                 </span>{" "}
                                 khỏi danh mục? Thao tác này không thể hoàn tác.
                             </p>
                         </div>
 
-                        <div className="flex items-center justify-center gap-2.5 pt-2">
+                        <div className="flex items-center justify-center gap-2 pt-2">
                             <button
                                 type="button"
                                 onClick={() => setItemToDelete(null)}
-                                className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
+                                className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white text-[#131416] hover:bg-[#f4f6f8] text-xs font-medium transition-colors cursor-pointer"
                             >
                                 Hủy bỏ
                             </button>
@@ -892,9 +832,9 @@ export default function FnBManagementPage() {
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={handleDeleteConfirm}
-                                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md shadow-rose-500/20 transition cursor-pointer disabled:opacity-50"
+                                className="h-8 px-4 rounded-md bg-[#c4242a] hover:bg-[#831c1e] text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                             >
-                                {isDeleting ? "Đang xóa..." : "Xác Nhận Xóa"}
+                                {isDeleting ? "Đang xóa..." : "Xác nhận xóa"}
                             </button>
                         </div>
                     </div>

@@ -74,12 +74,12 @@ export default function NotificationDetailModal({
         >
             <div className="px-6 py-6 space-y-5">
                 {/* Header Info Hero */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-50 via-white to-slate-50 border border-slate-200/80 space-y-3 shadow-2xs">
+                <div className="p-4 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] space-y-3">
                     <div className="flex items-center justify-between gap-3">
                         {/* Category & Priority Badges */}
                         <div className="flex items-center gap-2 flex-wrap">
                             <span
-                                className="px-2.5 py-1 rounded-xl text-xs font-black border flex items-center gap-1.5 shadow-2xs"
+                                className="px-2.5 py-0.5 rounded-md text-xs font-semibold border flex items-center gap-1.5"
                                 style={{
                                     backgroundColor: categoryInfo.bgColor,
                                     color: categoryInfo.color,
@@ -104,8 +104,8 @@ export default function NotificationDetailModal({
 
                         {/* Unread Status Tag */}
                         {notification.unread ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-700 flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-violet-600 animate-pulse" />
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/20 flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#1d5fbf]" />
                                 Chưa đọc
                             </span>
                         ) : (
@@ -133,9 +133,9 @@ export default function NotificationDetailModal({
                 </div>
 
                 {/* Content Body */}
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed font-medium space-y-1">
-                    <span className="font-bold text-slate-900 block text-xs uppercase tracking-wide">
-                        Nội dung chi tiết:
+                <div className="p-4 rounded-lg bg-[#f9fbfc] border border-[#e8eaec] text-xs text-[#5d5f60] leading-relaxed font-medium space-y-1">
+                    <span className="font-semibold text-[#131416] block text-xs">
+                        Nội dung chi tiết
                     </span>
                     <p className="text-[13px] leading-relaxed text-slate-800">
                         {notification.desc}
@@ -150,11 +150,11 @@ export default function NotificationDetailModal({
                         </span>
                         <div className="grid grid-cols-2 gap-2 text-xs">
                             {Object.entries(notification.metadata).map(([key, val]) => (
-                                <div key={key} className="p-2.5 rounded-lg bg-white border border-slate-200/70">
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase block tracking-wider">
+                                <div key={key} className="p-2.5 rounded-lg bg-white border border-[#e8eaec]">
+                                    <span className="text-[11px] font-semibold text-[#5d5f60] block">
                                         {key}
                                     </span>
-                                    <span className="font-extrabold text-slate-800 text-xs truncate block mt-0.5">
+                                    <span className="font-semibold text-[#131416] text-xs tabular-nums truncate block mt-0.5">
                                         {typeof val === "number" && key.toLowerCase().includes("amount")
                                             ? `${val.toLocaleString("vi-VN")} ₫`
                                             : String(val)}
@@ -175,9 +175,9 @@ export default function NotificationDetailModal({
                                 onToggleRead(notification);
                                 onClose();
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition cursor-pointer shadow-2xs"
+                            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-md text-xs font-semibold border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] transition-colors cursor-pointer"
                         >
-                            <MarkEmailReadOutlinedIcon sx={{ fontSize: 16 }} className="text-slate-500" />
+                            <MarkEmailReadOutlinedIcon sx={{ fontSize: 16 }} className="text-[#5d5f60]" />
                             <span>{notification.unread ? "Đánh dấu đã đọc" : "Đánh dấu chưa đọc"}</span>
                         </button>
 
@@ -199,7 +199,7 @@ export default function NotificationDetailModal({
                     <button
                         type="button"
                         onClick={handleNavigate}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 shadow-md shadow-violet-500/20 transition cursor-pointer"
+                        className="h-8 inline-flex items-center gap-1.5 px-4 rounded-md text-xs font-semibold text-white bg-[#1d5fbf] hover:bg-[#174ca0] transition-colors cursor-pointer"
                     >
                         <span>Mở trang liên quan</span>
                         <ArrowForwardOutlinedIcon sx={{ fontSize: 16 }} />

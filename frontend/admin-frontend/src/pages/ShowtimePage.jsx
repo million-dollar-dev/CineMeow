@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { DataGrid } from "@mui/x-data-grid";
 import {
     Box,
@@ -20,7 +20,6 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import PlayCircleOutlinedIcon from "@mui/icons-material/PlayCircleOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
@@ -82,15 +81,15 @@ const formatShowtimeHours = (startRaw, endRaw) => {
 // Rating badge renderer
 const renderRatingBadge = (rating) => {
     const str = String(rating || "P").toUpperCase().trim();
-    let badgeClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
-    if (str.includes("18") || str === "T18") badgeClass = "bg-rose-50 text-rose-700 border-rose-200";
-    else if (str.includes("16") || str === "T16") badgeClass = "bg-orange-50 text-orange-700 border-orange-200";
-    else if (str.includes("13") || str === "T13" || str === "PG13") badgeClass = "bg-amber-50 text-amber-700 border-amber-200";
-    else if (str === "K" || str === "PG") badgeClass = "bg-sky-50 text-sky-700 border-sky-200";
+    let badgeClass = "bg-[#dcfae5] text-[#04250e] border-[#1e7b4f]/20";
+    if (str.includes("18") || str === "T18") badgeClass = "bg-[#ffedea] text-[#831c1e] border-[#c4242a]/20";
+    else if (str.includes("16") || str === "T16") badgeClass = "bg-[#fffbeb] text-[#92400e] border-[#a86f0c]/25";
+    else if (str.includes("13") || str === "T13" || str === "PG13") badgeClass = "bg-[#fffbeb] text-[#92400e] border-[#a86f0c]/25";
+    else if (str === "K" || str === "PG") badgeClass = "bg-[#eef4fc] text-[#1d5fbf] border-[#1d5fbf]/20";
 
     return (
         <span
-            className={`inline-flex items-center justify-center text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded border shadow-2xs select-none ${badgeClass}`}
+            className={`inline-flex items-center justify-center text-[11px] font-semibold px-1.5 rounded border select-none ${badgeClass}`}
             style={{ height: "20px" }}
         >
             {str}
@@ -188,7 +187,7 @@ export default function ShowtimePage() {
                 subtitle: `Lịch chiếu ngày ${dayjs().format("DD/MM/YYYY")}`,
                 icon: <ScheduleOutlinedIcon fontSize="medium" />,
                 bigIcon: <ScheduleOutlinedIcon fontSize="inherit" />,
-                bgColor: "#7c3aed", // Violet gradient
+                bgColor: "#0284c7",
             },
             {
                 title: "Hoàn tất / Hết vé",
@@ -299,10 +298,9 @@ export default function ShowtimePage() {
                 const row = params.row;
                 return (
                     <div className="flex items-center gap-3.5 py-2 w-full min-w-0">
-                        {/* Poster Thumbnail */}
                         <div
                             onClick={() => setPreviewShowtime(row)}
-                            className="relative w-14 h-[82px] rounded-xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-2xs shrink-0 group/img cursor-pointer hover:shadow-md transition-all"
+                            className="relative w-14 h-[82px] rounded-md overflow-hidden bg-[#f4f6f8] border border-[#e8eaec] shrink-0 group/img cursor-pointer"
                         >
                             <img
                                 src={row.posterPath}
@@ -310,19 +308,18 @@ export default function ShowtimePage() {
                                 className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-300"
                                 onError={(e) => {
                                     e.target.onerror = null;
-                                    e.target.src = "https://placehold.co/120x170?text=CineMeow";
+                                    e.target.src = "https://placehold.co/120x170/1d5fbf/ffffff?text=CineMeow";
                                 }}
                             />
-                            <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
+                            <div className="absolute inset-0 bg-[#131416]/35 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
                                 <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
                             </div>
                         </div>
 
-                        {/* Title, Rating & Duration */}
                         <div className="min-w-0 flex-1 py-1 flex flex-col justify-center">
                             <h3
                                 onClick={() => setPreviewShowtime(row)}
-                                className="text-sm font-extrabold text-slate-900 truncate hover:text-violet-600 cursor-pointer transition-colors leading-snug"
+                                className="text-sm font-semibold text-[#131416] truncate hover:text-[#1d5fbf] cursor-pointer transition-colors leading-snug"
                                 title={row.movieTitle}
                             >
                                 {row.movieTitle}
@@ -332,15 +329,10 @@ export default function ShowtimePage() {
                                 {renderRatingBadge(row.rating)}
                                 {row.duration && (
                                     <span
-                                        className="text-xs font-semibold text-slate-500 bg-slate-100 px-2 rounded-md inline-flex items-center gap-1 shrink-0 select-none"
-                                        style={{
-                                            height: "20px",
-                                            minHeight: "20px",
-                                            maxHeight: "20px",
-                                            lineHeight: "1",
-                                        }}
+                                        className="text-xs font-medium text-[#5d5f60] bg-[#f4f6f8] px-2 rounded inline-flex items-center gap-1 shrink-0 select-none tabular-nums"
+                                        style={{ height: "20px", lineHeight: "1" }}
                                     >
-                                        <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-slate-400 shrink-0" />
+                                        <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-[#5d5f60] shrink-0" />
                                         <span>{row.duration} phút</span>
                                     </span>
                                 )}
@@ -363,31 +355,24 @@ export default function ShowtimePage() {
                         className="flex flex-col justify-center gap-1.5 py-1 min-w-0 w-full"
                         style={{ lineHeight: "1.4" }}
                     >
-                        {/* Cinema Name */}
                         <div className="flex items-center gap-1.5 min-w-0">
-                            <StorefrontOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600 shrink-0" />
+                            <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-[#1d5fbf] shrink-0" />
                             <Tooltip title={row.cinemaAddress} arrow disableInteractive>
-                                <span className="text-xs font-bold text-slate-800 truncate cursor-help">
+                                <span className="text-xs font-semibold text-[#131416] truncate cursor-help">
                                     {row.cinemaName}
                                 </span>
                             </Tooltip>
                         </div>
 
-                        {/* Room & RoomType */}
                         <div className="flex items-center gap-2 min-w-0">
-                            <span className="text-xs font-semibold text-slate-600 flex items-center gap-1 truncate">
-                                <MeetingRoomOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-400 shrink-0" />
+                            <span className="text-xs text-[#5d5f60] flex items-center gap-1 truncate">
+                                <MeetingRoomOutlinedIcon sx={{ fontSize: 14 }} className="text-[#5d5f60] shrink-0" />
                                 <span className="truncate">{row.roomName}</span>
                             </span>
                             {row.roomType && (
                                 <span
-                                    className="inline-flex items-center justify-center text-[10px] font-black uppercase px-2 rounded-md bg-violet-50 text-violet-700 border border-violet-100 shadow-2xs shrink-0 select-none"
-                                    style={{
-                                        height: "20px",
-                                        minHeight: "20px",
-                                        maxHeight: "20px",
-                                        lineHeight: "1",
-                                    }}
+                                    className="inline-flex items-center justify-center text-[11px] font-semibold px-2 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0 select-none"
+                                    style={{ height: "20px", lineHeight: "1" }}
                                 >
                                     {row.roomType}
                                 </span>
@@ -412,52 +397,35 @@ export default function ShowtimePage() {
                         className="flex flex-col justify-center gap-1.5 py-1 w-full"
                         style={{ lineHeight: "1.4" }}
                     >
-                        {/* Date badge */}
                         <div className="flex items-center">
                             <span
-                                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 rounded-md border shadow-2xs select-none shrink-0 ${
+                                className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 rounded border select-none shrink-0 tabular-nums ${
                                     isToday
-                                        ? "bg-violet-50 text-violet-700 border-violet-200"
+                                        ? "bg-[#eef4fc] text-[#1d5fbf] border-[#1d5fbf]/20"
                                         : isTomorrow
-                                        ? "bg-sky-50 text-sky-700 border-sky-200"
-                                        : "bg-slate-100 text-slate-600 border-slate-200/80"
+                                        ? "bg-[#f4f6f8] text-[#131416] border-[#e8eaec]"
+                                        : "bg-[#f4f6f8] text-[#5d5f60] border-[#e8eaec]"
                                 }`}
-                                style={{
-                                    height: "22px",
-                                    minHeight: "22px",
-                                    maxHeight: "22px",
-                                    lineHeight: "1",
-                                }}
+                                style={{ height: "22px", lineHeight: "1" }}
                             >
-                                <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} className="shrink-0" />
+                                <CalendarMonthOutlinedIcon sx={{ fontSize: 12 }} className="shrink-0" />
                                 <span>
                                     {isToday ? `Hôm nay (${date})` : isTomorrow ? `Ngày mai (${date})` : date}
                                 </span>
                             </span>
                         </div>
 
-                        {/* Time range: 19:30 -> 22:16 */}
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5 tabular-nums">
                             <span
-                                className="inline-flex items-center justify-center text-xs font-black text-slate-900 bg-slate-100 border border-slate-200/80 px-2 rounded-md shadow-2xs shrink-0 select-none"
-                                style={{
-                                    height: "22px",
-                                    minHeight: "22px",
-                                    maxHeight: "22px",
-                                    lineHeight: "1",
-                                }}
+                                className="inline-flex items-center justify-center text-xs font-semibold text-[#131416] bg-[#f4f6f8] border border-[#e8eaec] px-2 rounded shrink-0 select-none"
+                                style={{ height: "22px", lineHeight: "1" }}
                             >
                                 {startText}
                             </span>
-                            <ArrowForwardOutlinedIcon sx={{ fontSize: 13 }} className="text-slate-400 shrink-0" />
+                            <ArrowForwardOutlinedIcon sx={{ fontSize: 13 }} className="text-[#5d5f60] shrink-0" />
                             <span
-                                className="inline-flex items-center justify-center text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-200/60 px-2 rounded-md shrink-0 select-none"
-                                style={{
-                                    height: "22px",
-                                    minHeight: "22px",
-                                    maxHeight: "22px",
-                                    lineHeight: "1",
-                                }}
+                                className="inline-flex items-center justify-center text-xs font-medium text-[#5d5f60] bg-white border border-[#e8eaec] px-2 rounded shrink-0 select-none"
+                                style={{ height: "22px", lineHeight: "1" }}
                             >
                                 {endText}
                             </span>
@@ -490,7 +458,7 @@ export default function ShowtimePage() {
                         <button
                             type="button"
                             onClick={() => setPreviewShowtime(params.row)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition cursor-pointer"
+                            className="p-1.5 rounded-md text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] transition-colors cursor-pointer"
                         >
                             <ConfirmationNumberOutlinedIcon sx={{ fontSize: 18 }} />
                         </button>
@@ -499,7 +467,7 @@ export default function ShowtimePage() {
                         <button
                             type="button"
                             onClick={() => handleEditClick(params.row)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
+                            className="p-1.5 rounded-md text-[#5d5f60] hover:text-[#131416] hover:bg-[#ebedee] transition-colors cursor-pointer"
                         >
                             <EditOutlinedIcon sx={{ fontSize: 18 }} />
                         </button>
@@ -508,7 +476,7 @@ export default function ShowtimePage() {
                         <button
                             type="button"
                             onClick={() => handleDeleteClick(params.row)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                            className="p-1.5 rounded-md text-[#5d5f60] hover:text-[#c4242a] hover:bg-[#ffedea] transition-colors cursor-pointer"
                         >
                             <DeleteOutlineOutlinedIcon sx={{ fontSize: 18 }} />
                         </button>
@@ -519,7 +487,7 @@ export default function ShowtimePage() {
     ];
 
     return (
-        <div className="py-6 space-y-6">
+        <div className="py-6 space-y-5">
             {/* Modal Lập lịch / Chỉnh sửa suất chiếu */}
             <ShowtimeModal
                 open={openModal}
@@ -529,30 +497,31 @@ export default function ShowtimePage() {
             />
 
             {/* 1. PAGE HEADER */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <CalendarMonthOutlinedIcon className="text-violet-600" />
-                        <span>Quản Lý Suất Chiếu</span>
+                    <h2 className="text-[22px] font-semibold text-[#131416] tracking-tight">
+                        Suất chiếu
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
-                        Lập lịch phát sóng, phân bổ phòng chiếu và đồng bộ trạng thái mở bán vé tại cụm rạp CineMeow
+                    <p className="text-xs text-[#5d5f60] mt-1">
+                        Lập lịch phát sóng, phân bổ phòng chiếu và đồng bộ trạng thái mở bán vé
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                     <Button
                         variant="outlined"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
+                        startIcon={<RefreshOutlinedIcon sx={{ fontSize: 16 }} className={isRefreshing ? "animate-spin" : ""} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 500,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
+                            borderRadius: "6px",
+                            borderColor: "#e8eaec",
+                            color: "#131416",
+                            bgcolor: "#ffffff",
+                            "&:hover": { borderColor: "#cdced1", backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Làm mới
@@ -561,17 +530,15 @@ export default function ShowtimePage() {
                     <Button
                         variant="contained"
                         onClick={handleAddClick}
-                        startIcon={<AddOutlinedIcon />}
+                        startIcon={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 800,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                            "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                            },
+                            borderRadius: "6px",
+                            backgroundColor: "#1d5fbf",
+                            "&:hover": { backgroundColor: "#174ca0" },
                         }}
                     >
                         Lập suất chiếu mới
@@ -580,15 +547,14 @@ export default function ShowtimePage() {
             </div>
 
             {/* 2. STATS OVERVIEW CARDS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, idx) => (
                     <StatCard key={idx} {...stat} loading={isLoadingShowtimes} />
                 ))}
             </div>
 
             {/* 3. MULTI-FILTER BAR & STATUS TABS */}
-            <FilterToolbar className="mb-5">
-                {/* Top Row: Status Tabs */}
+            <FilterToolbar>
                 <FilterToolbarHeader>
                     <FilterTabs
                         tabs={[
@@ -602,7 +568,7 @@ export default function ShowtimePage() {
                         onChange={setSelectedStatusTab}
                     />
 
-                    <div className="flex items-center gap-2.5 shrink-0 self-end md:self-auto">
+                    <div className="flex items-center gap-2 shrink-0 self-end md:self-auto">
                         <ResetFilterButton
                             hasActiveFilters={hasActiveFilters}
                             onClick={handleResetFilters}
@@ -611,7 +577,6 @@ export default function ShowtimePage() {
                     </div>
                 </FilterToolbarHeader>
 
-                {/* Bottom Row: Search Box + Cinema Dropdown + Date Quick Filters */}
                 <FilterToolbarControls>
                     <SearchInput
                         value={searchQuery}
@@ -635,7 +600,7 @@ export default function ShowtimePage() {
                     </FilterSelect>
 
                     {/* Date Quick Filter */}
-                    <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
+                    <div className="flex items-center gap-1 bg-[#f4f6f8] border border-[#e8eaec] p-0.5 rounded-md shrink-0 h-8">
                         {[
                             { key: "ALL", label: "Tất cả ngày" },
                             { key: "TODAY", label: "Hôm nay" },
@@ -645,10 +610,10 @@ export default function ShowtimePage() {
                                 key={d.key}
                                 type="button"
                                 onClick={() => setSelectedDateFilter(d.key)}
-                                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition cursor-pointer ${
+                                className={`h-7 px-2.5 text-xs font-medium rounded transition-colors cursor-pointer ${
                                     selectedDateFilter === d.key
-                                        ? "bg-white text-violet-700 shadow-2xs"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "bg-white text-[#1d5fbf] font-semibold"
+                                        : "text-[#5d5f60] hover:text-[#131416]"
                                 }`}
                             >
                                 {d.label}
@@ -663,11 +628,10 @@ export default function ShowtimePage() {
                 sx={{
                     height: 650,
                     width: "100%",
-                    borderRadius: "20px",
+                    borderRadius: "8px",
                     overflow: "hidden",
-                    border: "1px solid #E2E8F0",
+                    border: "1px solid #e8eaec",
                     background: "#ffffff",
-                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
                 }}
             >
                 <DataGrid
@@ -682,25 +646,24 @@ export default function ShowtimePage() {
                     pagination
                     sx={{
                         border: "none",
+                        fontFamily: "inherit",
                         "& .MuiDataGrid-columnHeaders": {
-                            backgroundColor: "#F8FAFC",
-                            borderBottom: "1px solid #E2E8F0",
-                            color: "#475569",
+                            backgroundColor: "#f9fbfc",
+                            borderBottom: "1px solid #e8eaec",
+                            color: "#5d5f60",
                             fontSize: "12px",
-                            fontWeight: 800,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.05em",
+                            fontWeight: 500,
                         },
                         "& .MuiDataGrid-row": {
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             "&:hover": {
-                                backgroundColor: "#F8FAFC",
+                                backgroundColor: "#f4f6f8",
                             },
                         },
                         "& .MuiDataGrid-cell": {
                             display: "flex",
                             alignItems: "center",
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             lineHeight: "normal !important",
                         },
                         "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
@@ -718,12 +681,12 @@ export default function ShowtimePage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "24px",
+                            borderRadius: "12px",
                             overflow: "hidden",
-                            background: "#090A10",
-                            color: "#ffffff",
-                            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+                            background: "#ffffff",
+                            border: "1px solid #e8eaec",
                         },
                     },
                 }}
@@ -731,114 +694,107 @@ export default function ShowtimePage() {
                 {previewShowtime && (
                     <div className="relative">
                         {/* Backdrop banner */}
-                        <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+                        <div className="relative h-40 w-full overflow-hidden bg-[#131416]">
                             {previewShowtime.backdropPath || previewShowtime.posterPath ? (
                                 <img
                                     src={previewShowtime.backdropPath || previewShowtime.posterPath}
                                     alt="Backdrop"
-                                    className="w-full h-full object-cover opacity-60 filter blur-[1px] scale-105"
+                                    className="w-full h-full object-cover opacity-55"
                                 />
                             ) : (
-                                <div className="w-full h-full bg-gradient-to-r from-violet-900 via-indigo-900 to-purple-900 opacity-80" />
+                                <div className="w-full h-full bg-[#1d5fbf]/25" />
                             )}
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#090A10] via-[#090A10]/50 to-transparent" />
+                            <div className="absolute inset-0 bg-[#131416]/50" />
 
-                            {/* Close button */}
                             <button
                                 type="button"
                                 onClick={() => setPreviewShowtime(null)}
-                                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition cursor-pointer"
+                                className="absolute top-3.5 right-3.5 w-8 h-8 rounded-md bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                             </button>
 
-                            {/* Status chip */}
-                            <div className="absolute top-4 left-5">
+                            <div className="absolute top-3.5 left-5">
                                 <StatusChip status={previewShowtime.status} configs={SHOWTIME_STATUS_CONFIG} />
                             </div>
                         </div>
 
-                        {/* Content */}
                         <div className="p-6 space-y-4">
-                            {/* Poster & Movie Title */}
-                            <div className="flex gap-4 -mt-16 relative z-10 items-end">
-                                <div className="w-24 h-34 rounded-xl overflow-hidden bg-zinc-900 border-2 border-white/20 shadow-2xl shrink-0">
+                            <div className="flex gap-4 -mt-14 relative z-10 items-end">
+                                <div className="w-24 h-34 rounded-lg overflow-hidden bg-[#f4f6f8] border-2 border-white shrink-0">
                                     <img
                                         src={previewShowtime.posterPath}
                                         alt={previewShowtime.movieTitle}
                                         className="w-full h-full object-cover"
                                     />
                                 </div>
-                                <div className="min-w-0 flex-1 pb-1">
-                                    <h3 className="text-lg font-black text-white leading-tight">
+                                <div className="min-w-0 flex-1 pb-1 pt-8">
+                                    <h3 className="text-base font-semibold text-[#131416] leading-tight">
                                         {previewShowtime.movieTitle}
                                     </h3>
-                                    <div className="flex items-center gap-2 mt-2">
+                                    <div className="flex items-center gap-2 mt-1.5">
                                         {renderRatingBadge(previewShowtime.rating)}
-                                        <span className="text-xs text-zinc-400 font-semibold">
+                                        <span className="text-xs text-[#5d5f60] tabular-nums">
                                             {previewShowtime.duration} phút
                                         </span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Dashed line */}
-                            <div className="border-b border-dashed border-zinc-700/80 my-3" />
+                            <div className="border-b border-[#f0f1f2]" />
 
-                            {/* Showtime Grid */}
                             <div className="grid grid-cols-2 gap-4 text-xs">
                                 <div>
-                                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                                    <span className="text-xs font-medium text-[#5d5f60]">
                                         Cụm rạp
                                     </span>
-                                    <p className="font-bold text-zinc-200 mt-0.5">{previewShowtime.cinemaName}</p>
-                                    <p className="text-[11px] text-zinc-500">{previewShowtime.cinemaAddress}</p>
+                                    <p className="font-semibold text-[#131416] mt-0.5">{previewShowtime.cinemaName}</p>
+                                    <p className="text-[11px] text-[#5d5f60]">{previewShowtime.cinemaAddress}</p>
                                 </div>
 
                                 <div>
-                                    <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide">
+                                    <span className="text-xs font-medium text-[#5d5f60]">
                                         Phòng chiếu
                                     </span>
                                     <div className="flex items-center gap-2 mt-0.5">
-                                        <p className="font-bold text-zinc-200">{previewShowtime.roomName}</p>
-                                        <span className="text-[10px] font-black uppercase px-1.5 py-0.2 rounded bg-violet-600/30 text-violet-300 border border-violet-500/40">
+                                        <p className="font-semibold text-[#131416]">{previewShowtime.roomName}</p>
+                                        <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf]">
                                             {previewShowtime.roomType}
                                         </span>
                                     </div>
                                 </div>
 
-                                <div className="col-span-2 p-3.5 rounded-2xl bg-gradient-to-r from-violet-950/60 to-indigo-950/60 border border-violet-800/40 flex items-center justify-between">
+                                <div className="col-span-2 p-3.5 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] flex items-center justify-between">
                                     <div>
-                                        <span className="text-[10px] font-bold text-violet-300 uppercase tracking-wider block">
+                                        <span className="text-xs font-medium text-[#5d5f60] block">
                                             Giờ chiếu chính thức
                                         </span>
-                                        <div className="flex items-baseline gap-2 mt-1">
-                                            <span className="text-2xl font-black text-white tracking-tight">
+                                        <div className="flex items-baseline gap-2 mt-1 tabular-nums">
+                                            <span className="text-2xl font-semibold text-[#131416] tracking-tight">
                                                 {previewShowtime.timeInfo?.startText}
                                             </span>
-                                            <ArrowForwardOutlinedIcon sx={{ fontSize: 14 }} className="text-violet-400" />
-                                            <span className="text-base font-bold text-zinc-300">
+                                            <ArrowForwardOutlinedIcon sx={{ fontSize: 14 }} className="text-[#5d5f60]" />
+                                            <span className="text-base font-medium text-[#5d5f60]">
                                                 {previewShowtime.timeInfo?.endText}
                                             </span>
                                         </div>
                                     </div>
 
-                                    <div className="text-right">
-                                        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
-                                            Ngày khởi chiếu
+                                    <div className="text-right tabular-nums">
+                                        <span className="text-xs font-medium text-[#5d5f60] block">
+                                            Ngày chiếu
                                         </span>
-                                        <span className="text-sm font-black text-amber-300 mt-1 block">
+                                        <span className="text-sm font-semibold text-[#1d5fbf] mt-1 block">
                                             {previewShowtime.dateInfo?.date}
                                         </span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Barcode Footer */}
-                            <div className="pt-3 flex items-center justify-between border-t border-zinc-800/80 text-[11px] text-zinc-500">
+                            <div className="pt-3 flex items-center justify-between border-t border-[#f0f1f2] text-xs text-[#5d5f60]">
                                 <div className="flex items-center gap-1.5">
-                                    <QrCode2OutlinedIcon sx={{ fontSize: 22 }} className="text-zinc-400" />
-                                    <span className="font-mono">TICKET-PASS-{previewShowtime.id}</span>
+                                    <QrCode2OutlinedIcon sx={{ fontSize: 20 }} className="text-[#5d5f60]" />
+                                    <code className="text-xs text-[#5d5f60]">TICKET-PASS-{previewShowtime.id}</code>
                                 </div>
                                 <Button
                                     size="small"
@@ -847,7 +803,7 @@ export default function ShowtimePage() {
                                         setPreviewShowtime(null);
                                         handleEditClick(st);
                                     }}
-                                    sx={{ textTransform: "none", color: "#a78bfa", fontWeight: 700 }}
+                                    sx={{ textTransform: "none", color: "#1d5fbf", fontWeight: 600 }}
                                 >
                                     Hiệu chỉnh suất chiếu
                                 </Button>
@@ -863,41 +819,43 @@ export default function ShowtimePage() {
                 onClose={() => setOpenDeleteDialog(false)}
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "16px",
+                            borderRadius: "12px",
+                            border: "1px solid #e8eaec",
                             p: 1,
                             maxWidth: 420,
                         },
                     },
                 }}
             >
-                <DialogTitle sx={{ fontWeight: 800, fontSize: "16px", color: "#0F172A" }}>
+                <DialogTitle sx={{ fontWeight: 600, fontSize: "16px", color: "#131416" }}>
                     Xác nhận hủy suất chiếu?
                 </DialogTitle>
                 <DialogContent>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed">
                         Bạn có chắc chắn muốn hủy suất chiếu phim{" "}
-                        <span className="font-bold text-slate-900">"{showtimeToDelete?.movieTitle}"</span> lúc{" "}
-                        <span className="font-bold text-violet-700">{showtimeToDelete?.timeInfo?.startText}</span> tại{" "}
-                        <span className="font-bold text-slate-900">{showtimeToDelete?.cinemaName}</span> không?
+                        <span className="font-semibold text-[#131416]">"{showtimeToDelete?.movieTitle}"</span> lúc{" "}
+                        <span className="font-semibold text-[#1d5fbf] tabular-nums">{showtimeToDelete?.timeInfo?.startText}</span> tại{" "}
+                        <span className="font-semibold text-[#131416]">{showtimeToDelete?.cinemaName}</span> không?
                     </p>
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2 }}>
                     <Button
                         onClick={() => setOpenDeleteDialog(false)}
-                        sx={{ textTransform: "none", fontWeight: 600, color: "#64748B" }}
+                        sx={{ textTransform: "none", fontWeight: 500, color: "#5d5f60" }}
                     >
                         Đóng
                     </Button>
                     <Button
                         variant="contained"
-                        color="error"
                         onClick={handleConfirmDelete}
                         sx={{
                             textTransform: "none",
-                            fontWeight: 700,
-                            borderRadius: "10px",
-                            boxShadow: "none",
+                            fontWeight: 600,
+                            borderRadius: "6px",
+                            bgcolor: "#c4242a",
+                            "&:hover": { bgcolor: "#831c1e" },
                         }}
                     >
                         Xác nhận hủy suất

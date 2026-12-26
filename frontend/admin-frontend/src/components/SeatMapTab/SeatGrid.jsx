@@ -21,7 +21,7 @@ export default function SeatGrid({ seats, handleSeatClick }) {
     };
 
     return (
-        <div className="bg-white p-4 rounded-xl shadow-md flex-1 overflow-auto">
+        <div className="bg-white p-4 rounded-lg border border-[#e8eaec] flex-1 overflow-auto">
             {seats.length > 0 ? (
                 <>
                     {/* SCREEN */}

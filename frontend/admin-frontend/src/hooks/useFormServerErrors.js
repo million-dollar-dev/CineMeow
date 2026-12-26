@@ -12,5 +12,5 @@ export default function useFormServerErrors(isError, error, setError) {
             const messages = Object.values(error.data.data).join(", ");
             dispatch(openSnackbar({ message: messages, type: "error" }));
         }
-    }, [isError, error, setError]);
+    }, [isError, error, setError, dispatch]);
 }

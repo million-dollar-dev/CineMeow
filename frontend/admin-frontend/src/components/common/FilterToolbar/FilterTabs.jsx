@@ -9,7 +9,7 @@ export default function FilterTabs({
     if (!tabs || tabs.length === 0) return null;
 
     return (
-        <div className={`flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none ${className}`}>
+        <div className={`flex items-center gap-4 overflow-x-auto pb-1 md:pb-0 scrollbar-none ${className}`}>
             {tabs.map((tab) => {
                 const tabValue =
                     tab.value !== undefined
@@ -25,19 +25,19 @@ export default function FilterTabs({
                         key={tabValue}
                         type="button"
                         onClick={() => onChange && onChange(tabValue)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                        className={`relative pb-2 text-[13px] transition-colors shrink-0 cursor-pointer flex items-center gap-1.5 border-b-2 ${
                             isSelected
-                                ? "bg-violet-600 text-white shadow-2xs"
-                                : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                                ? "border-[#1d5fbf] text-[#131416] font-semibold"
+                                : "border-transparent text-[#5d5f60] hover:text-[#131416] font-medium"
                         }`}
                     >
                         <span>{tab.label}</span>
                         {hasCount && (
                             <span
-                                className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                                className={`text-[11px] px-1.5 py-0.5 rounded font-medium tabular-nums ${
                                     isSelected
-                                        ? "bg-white/20 text-white"
-                                        : "bg-slate-200 text-slate-600"
+                                        ? "bg-[#eef4fc] text-[#1d5fbf]"
+                                        : "bg-[#f4f6f8] text-[#5d5f60]"
                                 }`}
                             >
                                 {tab.count}

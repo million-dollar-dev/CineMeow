@@ -107,7 +107,7 @@ const StatCard = ({
                 {icon &&
                     React.cloneElement(icon, {
                         style: {
-                            color: "#FFFFFF",
+                            color: iconColor === "white" ? "#FFFFFF" : iconColor,
                             fontSize: 24,
                         },
                     })}

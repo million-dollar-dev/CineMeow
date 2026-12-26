@@ -483,14 +483,13 @@ export default function SeatMapTab({ roomId }) {
     const coupleCount = allSeats.filter((s) => s.type === "COUPLE" && s.status !== "MAINTENANCE").length;
     const maintenanceCount = allSeats.filter((s) => s.status === "MAINTENANCE" || s.type === "MAINTENANCE").length;
     const emptyCount = allSeats.filter((s) => s.type === "EMPTY").length;
-    const totalPhysicalSeats = normalCount + coupleCount + maintenanceCount;
     const totalActiveAudienceCapacity = normalCount + coupleCount * 2;
 
     if (isLoading) {
         return (
             <div className="py-20 flex flex-col items-center justify-center gap-3">
-                <CircularProgress size={36} sx={{ color: "#7C3AED" }} />
-                <p className="text-xs font-semibold text-slate-500">Đang tải cấu trúc sơ đồ ghế...</p>
+                <CircularProgress size={32} sx={{ color: "#1d5fbf" }} />
+                <p className="text-xs font-medium text-[#5d5f60]">Đang tải cấu trúc sơ đồ ghế...</p>
             </div>
         );
     }
@@ -498,29 +497,28 @@ export default function SeatMapTab({ roomId }) {
     return (
         <div className="flex flex-col gap-4 select-none">
             {/* 1. TOP STUDIO CONTROL BAR */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-wrap items-center justify-between gap-3">
-                {/* Left: Studio Title & Specs */}
+            <div className="p-3.5 rounded-lg bg-white border border-[#e8eaec] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <div className="w-8 h-8 rounded-xl bg-violet-50 border border-violet-100 flex items-center justify-center text-violet-600 shadow-2xs">
+                    <div className="w-8 h-8 rounded-md bg-[#eef4fc] flex items-center justify-center text-[#1d5fbf]">
                         <TableRowsOutlinedIcon sx={{ fontSize: 18 }} />
                     </div>
                     <div>
-                        <span className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                            Studio Bố Trí Ghế
+                        <span className="text-xs font-semibold text-[#131416] flex items-center gap-1.5">
+                            Studio bố trí ghế
                         </span>
-                        <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/60">
+                        <div className="flex items-center gap-1.5 mt-0.5 tabular-nums">
+                            <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#f4f6f8] text-[#5d5f60] border border-[#e8eaec]">
                                 {rows} Hàng × {cols} Cột
                             </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                {totalActiveAudienceCapacity} chỗ ngồi khán giả
+                            <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#dcfae5] text-[#04250e]">
+                                {totalActiveAudienceCapacity} chỗ ngồi
                             </span>
                         </div>
                     </div>
                 </div>
 
                 {/* Center: Brush Tools Palette */}
-                <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/60 flex-wrap">
+                <div className="flex items-center gap-1 bg-[#f4f6f8] p-1 rounded-md border border-[#e8eaec] flex-wrap">
                     {BRUSH_TYPES.map((b) => {
                         const isSelected = activeBrush === b.key;
                         return (
@@ -533,13 +531,13 @@ export default function SeatMapTab({ roomId }) {
                                 <button
                                     type="button"
                                     onClick={() => setActiveBrush(b.key)}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                                    className={`h-7 px-2.5 rounded text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
                                         isSelected
-                                            ? "bg-white text-slate-900 shadow-2xs border border-slate-200"
-                                            : "text-slate-500 hover:text-slate-800"
+                                            ? "bg-white text-[#131416] font-semibold border border-[#e8eaec]"
+                                            : "text-[#5d5f60] hover:text-[#131416] font-medium"
                                     }`}
                                 >
-                                    <span className={`w-2.5 h-2.5 rounded-full ${b.indicatorBg}`} />
+                                    <span className={`w-2 h-2 rounded-full ${b.indicatorBg}`} />
                                     <span>{b.label}</span>
                                 </button>
                             </Tooltip>
@@ -549,15 +547,14 @@ export default function SeatMapTab({ roomId }) {
 
                 {/* Right: History, Zoom & Save Action */}
                 <div className="flex items-center gap-2">
-                    {/* Undo / Redo Buttons */}
-                    <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/60">
+                    <div className="flex items-center bg-[#f4f6f8] p-0.5 rounded-md border border-[#e8eaec]">
                         <Tooltip title="Hoàn tác (Ctrl+Z)" arrow disableInteractive>
                             <span>
                                 <button
                                     type="button"
                                     onClick={handleUndo}
                                     disabled={historyIndex <= 0}
-                                    className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:pointer-events-none transition"
+                                    className="w-7 h-7 rounded text-[#5d5f60] hover:text-[#131416] hover:bg-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:pointer-events-none transition-colors"
                                 >
                                     <UndoOutlinedIcon sx={{ fontSize: 16 }} />
                                 </button>
@@ -569,7 +566,7 @@ export default function SeatMapTab({ roomId }) {
                                     type="button"
                                     onClick={handleRedo}
                                     disabled={historyIndex >= history.length - 1}
-                                    className="w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:pointer-events-none transition"
+                                    className="w-7 h-7 rounded text-[#5d5f60] hover:text-[#131416] hover:bg-white flex items-center justify-center cursor-pointer disabled:opacity-30 disabled:pointer-events-none transition-colors"
                                 >
                                     <RedoOutlinedIcon sx={{ fontSize: 16 }} />
                                 </button>
@@ -577,42 +574,40 @@ export default function SeatMapTab({ roomId }) {
                         </Tooltip>
                     </div>
 
-                    {/* Zoom Stepper */}
-                    <div className="hidden md:flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/60 text-slate-600">
+                    <div className="hidden md:flex items-center bg-[#f4f6f8] p-0.5 rounded-md border border-[#e8eaec] text-[#5d5f60] tabular-nums">
                         <button
                             type="button"
                             onClick={() => setZoom((z) => Math.max(75, z - 15))}
                             disabled={zoom <= 75}
-                            className="w-7 h-7 rounded-lg hover:bg-white hover:text-slate-900 flex items-center justify-center cursor-pointer disabled:opacity-30 transition"
+                            className="w-7 h-7 rounded hover:bg-white hover:text-[#131416] flex items-center justify-center cursor-pointer disabled:opacity-30 transition-colors"
                             title="Thu nhỏ"
                         >
                             <ZoomOutOutlinedIcon sx={{ fontSize: 15 }} />
                         </button>
-                        <span className="text-[10px] font-black w-9 text-center text-slate-700">{zoom}%</span>
+                        <span className="text-[11px] font-semibold w-9 text-center text-[#131416]">{zoom}%</span>
                         <button
                             type="button"
                             onClick={() => setZoom((z) => Math.min(125, z + 15))}
                             disabled={zoom >= 125}
-                            className="w-7 h-7 rounded-lg hover:bg-white hover:text-slate-900 flex items-center justify-center cursor-pointer disabled:opacity-30 transition"
+                            className="w-7 h-7 rounded hover:bg-white hover:text-[#131416] flex items-center justify-center cursor-pointer disabled:opacity-30 transition-colors"
                             title="Phóng to"
                         >
                             <ZoomInOutlinedIcon sx={{ fontSize: 15 }} />
                         </button>
                     </div>
 
-                    {/* Save Button */}
                     <button
                         type="button"
                         onClick={handleSaveClick}
                         disabled={isUpdating}
-                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-md shadow-violet-500/20 active:scale-95 disabled:opacity-50"
+                        className="h-8 px-3.5 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                         {isUpdating ? (
-                            <CircularProgress size={16} color="inherit" />
+                            <CircularProgress size={14} color="inherit" />
                         ) : (
-                            <SaveOutlinedIcon sx={{ fontSize: 16 }} />
+                            <SaveOutlinedIcon sx={{ fontSize: 15 }} />
                         )}
-                        <span>Lưu Sơ Đồ Ghế</span>
+                        <span>Lưu sơ đồ ghế</span>
                     </button>
                 </div>
             </div>
@@ -623,15 +618,14 @@ export default function SeatMapTab({ roomId }) {
                 <div className="col-span-12 xl:col-span-8 flex flex-col gap-3">
                     <div
                         ref={containerRef}
-                        className="relative rounded-3xl bg-slate-50/90 border border-slate-200/90 shadow-2xs p-5 sm:p-7 overflow-x-auto min-h-[540px] flex flex-col justify-between"
+                        className="relative rounded-lg bg-[#f9fbfc] border border-[#e8eaec] p-5 sm:p-7 overflow-x-auto min-h-[540px] flex flex-col justify-between"
                     >
-                        {/* Curved Neon Screen Arc */}
+                        {/* Screen Arc */}
                         <div className="w-full max-w-xl mx-auto mb-8 text-center shrink-0">
-                            <div className="relative h-4 w-full flex items-center justify-center">
-                                <div className="w-full h-2 bg-gradient-to-r from-transparent via-violet-600 to-transparent rounded-full shadow-[0_4px_16px_rgba(124,58,237,0.35)]" />
-                                <div className="absolute inset-0 bg-gradient-to-b from-violet-500/15 to-transparent blur-xs pointer-events-none" />
+                            <div className="relative h-3 w-full flex items-center justify-center">
+                                <div className="w-full h-1.5 bg-[#1d5fbf] rounded-full" />
                             </div>
-                            <p className="text-[11px] font-black uppercase tracking-widest text-violet-700 mt-2 select-none">
+                            <p className="text-[11px] font-semibold text-[#1d5fbf] mt-2 select-none">
                                 MÀN HÌNH CHIẾU CHÍNH (SCREEN)
                             </p>
                         </div>
@@ -645,7 +639,6 @@ export default function SeatMapTab({ roomId }) {
                             }}
                         >
                             <div className="inline-block">
-                                {/* Top Column Numbers (Clickable to paint entire column) */}
                                 <div className="flex items-center gap-1.5 pb-2 pl-9">
                                     {Array.from({ length: cols }, (_, c) => (
                                         <Tooltip
@@ -659,7 +652,7 @@ export default function SeatMapTab({ roomId }) {
                                             <button
                                                 type="button"
                                                 onClick={() => handleColClick(c)}
-                                                className="w-8 h-6 rounded text-[10px] font-extrabold text-slate-400 hover:text-violet-700 hover:bg-violet-100/70 transition flex items-center justify-center cursor-pointer select-none"
+                                                className="w-8 h-6 rounded text-[11px] font-semibold text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] transition-colors flex items-center justify-center cursor-pointer select-none tabular-nums"
                                             >
                                                 {c + 1}
                                             </button>
@@ -667,13 +660,11 @@ export default function SeatMapTab({ roomId }) {
                                     ))}
                                 </div>
 
-                                {/* Matrix Rows */}
                                 <div className="flex flex-col gap-1.5">
                                     {seats.map((rowArr, r) => {
                                         const rowLetter = getRowLetter(r);
                                         return (
                                             <div key={`row-${r}`} className="flex items-center gap-1.5">
-                                                {/* Row Header Letter (Clickable to paint entire row) */}
                                                 <Tooltip
                                                     title={`Nhấp để đổi cả Hàng ${rowLetter} thành ${
                                                         BRUSH_TYPES.find((b) => b.key === activeBrush)?.label
@@ -684,13 +675,12 @@ export default function SeatMapTab({ roomId }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => handleRowClick(r)}
-                                                        className="w-7 h-8 rounded text-xs font-black text-slate-400 hover:text-violet-700 hover:bg-violet-100/70 transition flex items-center justify-center cursor-pointer select-none shrink-0"
+                                                        className="w-7 h-8 rounded text-xs font-semibold text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] transition-colors flex items-center justify-center cursor-pointer select-none shrink-0"
                                                     >
                                                         {rowLetter}
                                                     </button>
                                                 </Tooltip>
 
-                                                {/* Seats in this row */}
                                                 <div className="flex items-center gap-1.5">
                                                     {rowArr.map((seat, c) => {
                                                         const isCouple = seat.type === "COUPLE";
@@ -699,18 +689,17 @@ export default function SeatMapTab({ roomId }) {
                                                             seat.status === "MAINTENANCE" ||
                                                             seat.type === "MAINTENANCE";
 
-                                                        // Light theme styling based on seat type
                                                         let seatStyle =
-                                                            "bg-white border-slate-300 text-slate-700 shadow-2xs hover:border-violet-500 hover:bg-violet-50/80 hover:text-violet-900";
+                                                            "bg-white border-[#cdced1] text-[#131416] hover:border-[#1d5fbf] hover:bg-[#eef4fc] hover:text-[#1d5fbf]";
                                                         if (isCouple) {
                                                             seatStyle =
-                                                                "bg-pink-50 border-pink-300 text-pink-700 shadow-2xs hover:bg-pink-100 hover:border-pink-500 hover:scale-105";
+                                                                "bg-pink-50 border-pink-300 text-pink-700 hover:bg-pink-100 hover:border-pink-500";
                                                         } else if (isEmpty) {
                                                             seatStyle =
-                                                                "bg-transparent border-dashed border-slate-200 text-slate-300 hover:border-slate-400";
+                                                                "bg-transparent border-dashed border-[#e8eaec] text-[#cdced1] hover:border-[#5d5f60]";
                                                         } else if (isMaintenance) {
                                                             seatStyle =
-                                                                "bg-amber-50 border-amber-300 text-amber-700 shadow-2xs hover:border-amber-500 hover:bg-amber-100";
+                                                                "bg-[#fffbeb] border-[#a86f0c]/30 text-[#92400e] hover:border-[#a86f0c]";
                                                         }
 
                                                         return (
@@ -734,21 +723,20 @@ export default function SeatMapTab({ roomId }) {
                                                                     type="button"
                                                                     onMouseDown={(e) => handleSeatMouseDown(e, r, c)}
                                                                     onMouseEnter={() => handleSeatMouseEnter(r, c)}
-                                                                    className={`w-8 h-8 rounded-lg border text-[10px] font-extrabold flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-90 select-none relative group ${seatStyle}`}
+                                                                    className={`w-8 h-8 rounded-md border text-[10px] font-semibold flex items-center justify-center transition-colors duration-150 cursor-pointer select-none relative group tabular-nums ${seatStyle}`}
                                                                 >
                                                                     {isEmpty ? (
-                                                                        <span className="text-[8px] opacity-40">•</span>
+                                                                        <span className="text-[8px] opacity-40">·</span>
                                                                     ) : isMaintenance ? (
                                                                         <BuildIcon sx={{ fontSize: 13 }} />
                                                                     ) : (
                                                                         <span>{seat.label ? seat.label.replace(/^[A-Z]/, "") : c + 1}</span>
                                                                     )}
 
-                                                                    {/* Cinema cushion top notch highlight in light theme */}
                                                                     {!isEmpty && !isMaintenance && (
                                                                         <span
                                                                             className={`absolute top-0.5 inset-x-1.5 h-0.5 rounded-full pointer-events-none ${
-                                                                                isCouple ? "bg-pink-200" : "bg-slate-200"
+                                                                                isCouple ? "bg-pink-200" : "bg-[#e8eaec]"
                                                                             }`}
                                                                         />
                                                                     )}
@@ -764,29 +752,29 @@ export default function SeatMapTab({ roomId }) {
                             </div>
                         </div>
 
-                        {/* Bottom Stage Legend & Instruction Hint */}
-                        <div className="pt-5 mt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 select-none">
+                        {/* Bottom Stage Legend */}
+                        <div className="pt-4 mt-4 border-t border-[#e8eaec] flex flex-wrap items-center justify-between gap-4 text-xs text-[#5d5f60] select-none tabular-nums">
                             <div className="flex flex-wrap items-center gap-5">
                                 <div className="flex items-center gap-1.5">
-                                    <div className="w-3.5 h-3.5 rounded bg-white border border-slate-300 shadow-2xs" />
-                                    <span className="font-semibold text-slate-600">Thường ({normalCount})</span>
+                                    <div className="w-3.5 h-3.5 rounded bg-white border border-[#cdced1]" />
+                                    <span className="font-medium text-[#131416]">Thường ({normalCount})</span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
-                                    <div className="w-3.5 h-3.5 rounded bg-pink-50 border border-pink-300 shadow-2xs" />
-                                    <span className="font-semibold text-pink-700">Couple ({coupleCount})</span>
+                                    <div className="w-3.5 h-3.5 rounded bg-pink-50 border border-pink-300" />
+                                    <span className="font-medium text-pink-700">Couple ({coupleCount})</span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
-                                    <div className="w-3.5 h-3.5 rounded bg-amber-50 border border-amber-300 shadow-2xs" />
-                                    <span className="font-semibold text-amber-700">Bảo trì ({maintenanceCount})</span>
+                                    <div className="w-3.5 h-3.5 rounded bg-[#fffbeb] border border-[#a86f0c]/30" />
+                                    <span className="font-medium text-[#92400e]">Bảo trì ({maintenanceCount})</span>
                                 </div>
                                 <div className="flex items-center gap-1.5">
-                                    <div className="w-3.5 h-3.5 rounded bg-transparent border border-dashed border-slate-300" />
-                                    <span className="font-semibold text-slate-400">Lối đi ({emptyCount})</span>
+                                    <div className="w-3.5 h-3.5 rounded bg-transparent border border-dashed border-[#cdced1]" />
+                                    <span className="font-medium text-[#5d5f60]">Lối đi ({emptyCount})</span>
                                 </div>
                             </div>
 
-                            <p className="text-[10px] text-slate-400 italic">
-                                * Mẹo: Giữ chuột và kéo để tô nhanh liên tục nhiều ghế
+                            <p className="text-[11px] text-[#5d5f60] italic">
+                                * Giữ chuột và kéo để tô nhanh nhiều ghế
                             </p>
                         </div>
                     </div>
@@ -795,19 +783,17 @@ export default function SeatMapTab({ roomId }) {
                 {/* RIGHT: STUDIO TOOLS & STATS SIDEBAR (4 cols on XL) */}
                 <div className="col-span-12 xl:col-span-4 flex flex-col gap-4">
                     {/* Panel 1: Điều chỉnh ma trận */}
-                    <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col gap-4">
-                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                            <TableRowsOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                1. Kích Thước Ma Trận Ghế
+                    <div className="p-4 rounded-lg bg-white border border-[#e8eaec] flex flex-col gap-3.5">
+                        <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                            <TableRowsOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                            <h3 className="text-xs font-semibold text-[#131416]">
+                                1. Kích thước ma trận ghế
                             </h3>
                         </div>
 
-                        {/* Steppers */}
-                        <div className="grid grid-cols-2 gap-3">
-                            {/* Rows control */}
-                            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">
+                        <div className="grid grid-cols-2 gap-3 tabular-nums">
+                            <div className="p-3 rounded-md bg-[#f4f6f8] border border-[#e8eaec]">
+                                <span className="text-[11px] font-medium text-[#5d5f60] block">
                                     Số hàng ghế (H)
                                 </span>
                                 <div className="flex items-center justify-between mt-2">
@@ -815,25 +801,24 @@ export default function SeatMapTab({ roomId }) {
                                         type="button"
                                         onClick={() => handleApplyResize(rows - 1, cols)}
                                         disabled={rows <= 4}
-                                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center cursor-pointer disabled:opacity-30 transition"
+                                        className="w-7 h-7 rounded bg-white border border-[#e8eaec] text-[#131416] hover:bg-[#ebedee] flex items-center justify-center cursor-pointer disabled:opacity-30 transition-colors"
                                     >
                                         <RemoveOutlinedIcon sx={{ fontSize: 14 }} />
                                     </button>
-                                    <span className="text-sm font-black text-slate-800">{rows}</span>
+                                    <span className="text-sm font-semibold text-[#131416]">{rows}</span>
                                     <button
                                         type="button"
                                         onClick={() => handleApplyResize(rows + 1, cols)}
                                         disabled={rows >= 22}
-                                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center cursor-pointer disabled:opacity-30 transition"
+                                        className="w-7 h-7 rounded bg-white border border-[#e8eaec] text-[#131416] hover:bg-[#ebedee] flex items-center justify-center cursor-pointer disabled:opacity-30 transition-colors"
                                     >
                                         <AddOutlinedIcon sx={{ fontSize: 14 }} />
                                     </button>
                                 </div>
                             </div>
 
-                            {/* Cols control */}
-                            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block">
+                            <div className="p-3 rounded-md bg-[#f4f6f8] border border-[#e8eaec]">
+                                <span className="text-[11px] font-medium text-[#5d5f60] block">
                                     Số cột ghế (C)
                                 </span>
                                 <div className="flex items-center justify-between mt-2">
@@ -841,16 +826,16 @@ export default function SeatMapTab({ roomId }) {
                                         type="button"
                                         onClick={() => handleApplyResize(rows, cols - 1)}
                                         disabled={cols <= 6}
-                                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center cursor-pointer disabled:opacity-30 transition"
+                                        className="w-7 h-7 rounded bg-white border border-[#e8eaec] text-[#131416] hover:bg-[#ebedee] flex items-center justify-center cursor-pointer disabled:opacity-30 transition-colors"
                                     >
                                         <RemoveOutlinedIcon sx={{ fontSize: 14 }} />
                                     </button>
-                                    <span className="text-sm font-black text-slate-800">{cols}</span>
+                                    <span className="text-sm font-semibold text-[#131416]">{cols}</span>
                                     <button
                                         type="button"
                                         onClick={() => handleApplyResize(rows, cols + 1)}
                                         disabled={cols >= 28}
-                                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 flex items-center justify-center cursor-pointer disabled:opacity-30 transition"
+                                        className="w-7 h-7 rounded bg-white border border-[#e8eaec] text-[#131416] hover:bg-[#ebedee] flex items-center justify-center cursor-pointer disabled:opacity-30 transition-colors"
                                     >
                                         <AddOutlinedIcon sx={{ fontSize: 14 }} />
                                     </button>
@@ -858,130 +843,129 @@ export default function SeatMapTab({ roomId }) {
                             </div>
                         </div>
 
-                        {/* Quick Size Presets */}
                         <div>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
+                            <span className="text-[11px] font-medium text-[#5d5f60] block mb-2">
                                 Mẫu ma trận chuẩn
                             </span>
-                            <div className="grid grid-cols-4 gap-1.5">
+                            <div className="grid grid-cols-4 gap-1.5 tabular-nums">
                                 {MATRIX_PRESETS.map((p, idx) => (
                                     <button
                                         key={idx}
                                         type="button"
                                         onClick={() => handleApplyResize(p.r, p.c)}
-                                        className={`p-2 rounded-xl text-center border transition cursor-pointer ${
+                                        className={`p-2 rounded-md text-center border transition-colors cursor-pointer ${
                                             rows === p.r && cols === p.c
-                                                 ? "bg-violet-50 text-violet-700 border-violet-200 font-bold"
-                                                 : "bg-slate-50 text-slate-600 border-slate-200/80 hover:bg-slate-100 font-semibold"
+                                                ? "bg-[#eef4fc] text-[#1d5fbf] border-[#1d5fbf]/30 font-semibold"
+                                                : "bg-[#f4f6f8] text-[#131416] border-[#e8eaec] hover:bg-[#ebedee] font-medium"
                                         }`}
                                     >
-                                        <p className="text-xs font-black">{p.label}</p>
-                                        <p className="text-[9px] text-slate-400 mt-0.5">{p.name}</p>
+                                        <p className="text-xs font-semibold">{p.label}</p>
+                                        <p className="text-[10px] text-[#5d5f60] mt-0.5">{p.name}</p>
                                     </button>
                                 ))}
                             </div>
                         </div>
                     </div>
 
-                    {/* Panel 2: Thao tác hàng loạt (Smart Actions) */}
-                    <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col gap-3">
-                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-                            <AutoFixHighOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                2. Thao Tác Nhanh (Smart Batch)
+                    {/* Panel 2: Thao tác hàng loạt */}
+                    <div className="p-4 rounded-lg bg-white border border-[#e8eaec] flex flex-col gap-2.5">
+                        <div className="flex items-center gap-2 border-b border-[#f0f1f2] pb-2.5">
+                            <AutoFixHighOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                            <h3 className="text-xs font-semibold text-[#131416]">
+                                2. Thao tác nhanh
                             </h3>
                         </div>
 
-                        <div className="flex flex-col gap-2">
+                        <div className="flex flex-col gap-1.5">
                             <button
                                 type="button"
                                 onClick={handleCreateCenterAisle}
-                                className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-violet-50 border border-slate-200/80 hover:border-violet-200 text-slate-700 hover:text-violet-700 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+                                className="w-full h-8 px-3 rounded-md bg-[#f4f6f8] hover:bg-[#eef4fc] border border-[#e8eaec] hover:border-[#1d5fbf]/30 text-[#131416] hover:text-[#1d5fbf] text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer"
                             >
-                                <ViewWeekOutlinedIcon sx={{ fontSize: 16 }} className="text-slate-400" />
+                                <ViewWeekOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
                                 <span>Tạo lối đi ở giữa phòng</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={handleCreateDualAisles}
-                                className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-violet-50 border border-slate-200/80 hover:border-violet-200 text-slate-700 hover:text-violet-700 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+                                className="w-full h-8 px-3 rounded-md bg-[#f4f6f8] hover:bg-[#eef4fc] border border-[#e8eaec] hover:border-[#1d5fbf]/30 text-[#131416] hover:text-[#1d5fbf] text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer"
                             >
-                                <ViewWeekOutlinedIcon sx={{ fontSize: 16 }} className="text-slate-400" />
+                                <ViewWeekOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
                                 <span>Tạo 2 lối đi hai bên</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={handleLastRowCouple}
-                                className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-pink-50 border border-slate-200/80 hover:border-pink-200 text-slate-700 hover:text-pink-700 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+                                className="w-full h-8 px-3 rounded-md bg-[#f4f6f8] hover:bg-pink-50 border border-[#e8eaec] hover:border-pink-200 text-[#131416] hover:text-pink-700 text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer"
                             >
-                                <WeekendIcon sx={{ fontSize: 16 }} className="text-pink-500" />
+                                <WeekendIcon sx={{ fontSize: 15 }} className="text-pink-600" />
                                 <span>Đổi hàng cuối thành ghế Couple</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={handleReindexSeats}
-                                className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-700 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+                                className="w-full h-8 px-3 rounded-md bg-[#f4f6f8] hover:bg-[#ebedee] border border-[#e8eaec] text-[#131416] text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer"
                             >
-                                <FormatListNumberedOutlinedIcon sx={{ fontSize: 16 }} className="text-slate-400" />
+                                <FormatListNumberedOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
                                 <span>Tự động đánh số lại ghế</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={handleResetAllNormal}
-                                className="w-full py-2 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-600 text-xs font-bold transition flex items-center gap-2 cursor-pointer"
+                                className="w-full h-8 px-3 rounded-md bg-[#f4f6f8] hover:bg-[#ebedee] border border-[#e8eaec] text-[#5d5f60] hover:text-[#131416] text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer"
                             >
-                                <RestartAltOutlinedIcon sx={{ fontSize: 16 }} className="text-slate-400" />
+                                <RestartAltOutlinedIcon sx={{ fontSize: 15 }} />
                                 <span>Đặt lại toàn bộ thành ghế thường</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Panel 3: Thống kê số lượng ghế */}
-                    <div className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col gap-3">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <span className="text-xs font-black uppercase tracking-wider text-slate-800">
-                                3. Năng Lực Phòng Chiếu
+                    <div className="p-4 rounded-lg bg-white border border-[#e8eaec] flex flex-col gap-2.5 tabular-nums">
+                        <div className="flex items-center justify-between border-b border-[#f0f1f2] pb-2.5">
+                            <span className="text-xs font-semibold text-[#131416]">
+                                3. Năng lực phòng chiếu
                             </span>
-                            <span className="text-xs font-black text-violet-700 bg-violet-50 px-2 py-0.5 rounded-md border border-violet-100">
+                            <span className="text-xs font-semibold text-[#1d5fbf] bg-[#eef4fc] px-2 py-0.5 rounded">
                                 {totalActiveAudienceCapacity} chỗ ngồi
                             </span>
                         </div>
 
-                        <div className="space-y-2 text-xs">
-                            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50">
-                                <span className="font-semibold text-slate-600 flex items-center gap-1.5">
-                                    <span className="w-2.5 h-2.5 rounded bg-slate-700" />
-                                    <span>Ghế tiêu chuẩn (Standard)</span>
+                        <div className="space-y-1.5 text-xs">
+                            <div className="flex items-center justify-between py-1">
+                                <span className="text-[#5d5f60] flex items-center gap-1.5">
+                                    <span className="w-2.5 h-2.5 rounded bg-[#131416]" />
+                                    <span>Ghế tiêu chuẩn</span>
                                 </span>
-                                <span className="font-black text-slate-900">{normalCount}</span>
+                                <span className="font-semibold text-[#131416]">{normalCount}</span>
                             </div>
 
-                            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50">
-                                <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                            <div className="flex items-center justify-between py-1">
+                                <span className="text-[#5d5f60] flex items-center gap-1.5">
                                     <span className="w-2.5 h-2.5 rounded bg-pink-500" />
                                     <span>Ghế Couple (Đôi)</span>
                                 </span>
-                                <span className="font-black text-pink-600">{coupleCount} ({coupleCount * 2} chỗ)</span>
+                                <span className="font-semibold text-pink-700">{coupleCount} ({coupleCount * 2} chỗ)</span>
                             </div>
 
-                            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50">
-                                <span className="font-semibold text-slate-600 flex items-center gap-1.5">
-                                    <span className="w-2.5 h-2.5 rounded bg-amber-500" />
+                            <div className="flex items-center justify-between py-1">
+                                <span className="text-[#5d5f60] flex items-center gap-1.5">
+                                    <span className="w-2.5 h-2.5 rounded bg-[#a86f0c]" />
                                     <span>Ghế bảo trì / Khóa</span>
                                 </span>
-                                <span className="font-black text-amber-600">{maintenanceCount}</span>
+                                <span className="font-semibold text-[#92400e]">{maintenanceCount}</span>
                             </div>
 
-                            <div className="flex items-center justify-between p-2 rounded-xl bg-slate-50">
-                                <span className="font-semibold text-slate-600 flex items-center gap-1.5">
-                                    <span className="w-2.5 h-2.5 rounded border border-dashed border-zinc-400" />
+                            <div className="flex items-center justify-between py-1">
+                                <span className="text-[#5d5f60] flex items-center gap-1.5">
+                                    <span className="w-2.5 h-2.5 rounded border border-dashed border-[#cdced1]" />
                                     <span>Lối đi / Khoảng trống</span>
                                 </span>
-                                <span className="font-bold text-slate-400">{emptyCount}</span>
+                                <span className="font-medium text-[#5d5f60]">{emptyCount}</span>
                             </div>
                         </div>
                     </div>

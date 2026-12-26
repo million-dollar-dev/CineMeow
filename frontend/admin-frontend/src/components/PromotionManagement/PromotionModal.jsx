@@ -1,10 +1,5 @@
 import React, { useEffect, useMemo } from "react";
-import {
-    Box,
-    CircularProgress,
-    Dialog,
-    Tooltip,
-} from "@mui/material";
+import { CircularProgress, Dialog, Tooltip } from "@mui/material";
 import { Controller, useForm, useFieldArray } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import * as yup from "yup";
@@ -24,7 +19,6 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import AutoFixHighOutlinedIcon from "@mui/icons-material/AutoFixHighOutlined";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
 
 // Services, Hooks & Constants
 import {
@@ -40,7 +34,6 @@ import {
 } from "../../constants/promotionConstants.js";
 import { PROMOTION_PRESETS } from "../../mock/mockPromotions.js";
 
-// Validation Schema
 const schema = yup.object().shape({
     code: yup
         .string()
@@ -138,7 +131,6 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
     useFormServerErrors(isCreateError, createError, setError);
     useFormServerErrors(isUpdateError, updateError, setError);
 
-    // Watch values for real-time live preview
     const watchedCode = watch("code");
     const watchedName = watch("name");
     const watchedType = watch("type");
@@ -269,7 +261,6 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
 
     const isSubmitting = isCreating || isUpdating;
 
-    // Computed display value
     const formattedDiscountDisplay = useMemo(() => {
         if (!watchedValue && watchedValue !== 0) return "GIẢM 0%";
         if (watchedType === "PERCENTAGE") {
@@ -286,11 +277,12 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
             maxWidth="xl"
             slotProps={{
                 paper: {
+                    elevation: 0,
                     sx: {
-                        borderRadius: "24px",
+                        borderRadius: "12px",
                         overflow: "hidden",
                         background: "#ffffff",
-                        boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
+                        border: "1px solid #e8eaec",
                         maxHeight: "92vh",
                         display: "flex",
                         flexDirection: "column",
@@ -298,56 +290,42 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                 },
             }}
         >
-            {/* Top Gradient Stripe */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-500 shrink-0" />
-
-            {/* 1. MODAL HEADER */}
-            <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-                <div className="flex items-center gap-3.5">
-                    <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0 ${
-                            mode === "add"
-                                ? "bg-violet-50 text-violet-600 border border-violet-100"
-                                : "bg-indigo-50 text-indigo-600 border border-indigo-100"
-                        }`}
-                    >
-                        <ConfirmationNumberOutlinedIcon sx={{ fontSize: 24 }} />
+            {/* 1. MODAL HEADER (AdminModalHeader spec) */}
+            <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#f4f6f8] text-[#1d5fbf] flex items-center justify-center shrink-0">
+                        <ConfirmationNumberOutlinedIcon sx={{ fontSize: 20 }} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                            <h2 className="text-lg font-black text-slate-900 tracking-tight">
-                                {mode === "add" ? "Thêm Mã Ưu Đãi / Khuyến Mãi Mới" : `Hiệu Chỉnh Ưu Đãi: ${itemData?.code || ""}`}
+                            <h2 className="text-base font-semibold text-[#131416] tracking-tight truncate">
+                                {mode === "add"
+                                    ? "Thêm mã ưu đãi / khuyến mãi mới"
+                                    : `Hiệu chỉnh ưu đãi: ${itemData?.code || ""}`}
                             </h2>
-                            <span
-                                className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md border tracking-wider ${
-                                    mode === "add"
-                                        ? "bg-violet-50 text-violet-700 border-violet-200"
-                                        : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                                }`}
-                            >
+                            <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0">
                                 {mode === "add" ? "Tạo mới" : "Cập nhật"}
                             </span>
                         </div>
-                        <p className="text-xs text-slate-400 font-medium mt-0.5">
+                        <p className="text-xs text-[#5d5f60] mt-0.5 truncate">
                             Cấu hình thể lệ giảm giá, thời hạn hiệu lực và điều kiện áp dụng tại chuỗi rạp CineMeow
                         </p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                    {/* Quick sample template switcher in header for add mode */}
+                <div className="flex items-center gap-2 shrink-0">
                     {mode === "add" && (
-                        <div className="hidden sm:flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl p-1">
-                            <span className="text-[11px] font-semibold text-slate-400 px-2 flex items-center gap-1">
-                                <AutoFixHighOutlinedIcon sx={{ fontSize: 14 }} className="text-amber-500" />
-                                Mẫu gợi ý:
+                        <div className="hidden sm:flex items-center gap-1 bg-[#f4f6f8] border border-[#e8eaec] rounded-md p-0.5">
+                            <span className="text-[11px] font-medium text-[#5d5f60] px-2 flex items-center gap-1">
+                                <AutoFixHighOutlinedIcon sx={{ fontSize: 13 }} className="text-[#a86f0c]" />
+                                Mẫu:
                             </span>
                             {PROMOTION_PRESETS.map((preset, idx) => (
                                 <button
                                     key={idx}
                                     type="button"
                                     onClick={() => handleApplyPreset(preset)}
-                                    className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-600 hover:text-violet-600 hover:bg-violet-50 border border-slate-200/70 hover:border-violet-200 transition cursor-pointer shadow-2xs"
+                                    className="px-2 py-1 rounded text-xs font-medium text-[#131416] hover:text-[#1d5fbf] hover:bg-white transition-colors cursor-pointer"
                                 >
                                     {preset.label}
                                 </button>
@@ -359,35 +337,34 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                         type="button"
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="w-9 h-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition flex items-center justify-center cursor-pointer disabled:opacity-50"
+                        className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-50"
+                        title="Đóng cửa sổ"
+                        aria-label="Đóng cửa sổ"
                     >
                         <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                     </button>
                 </div>
             </div>
 
-            {/* 2. MODAL BODY (Grid 12 cols: 7 cols Form - 5 cols Live Client Preview) */}
+            {/* 2. MODAL BODY */}
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
-                <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6 bg-slate-50/50">
+                <div className="flex-1 overflow-y-auto px-6 py-5 bg-white">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        
-                        {/* LEFT COLUMN: Input Form (7 cols) */}
+                        {/* LEFT COLUMN: Input Form */}
                         <div className="lg:col-span-7 space-y-5">
-                            
-                            {/* Card 1: Thông tin cơ bản */}
-                            <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
-                                <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100">
-                                    <SellOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                    <span className="text-xs font-black uppercase text-slate-700 tracking-wider">
-                                        1. Thông Tin Nhận Diện & Mã Ưu Đãi
-                                    </span>
+                            {/* Card 1 */}
+                            <div className="p-5 bg-white rounded-lg border border-[#e8eaec] space-y-4">
+                                <div className="flex items-center gap-2 pb-2.5 border-b border-[#f0f1f2]">
+                                    <SellOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                    <h3 className="text-xs font-semibold text-[#131416]">
+                                        1. Thông tin nhận diện &amp; Mã ưu đãi
+                                    </h3>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {/* Code */}
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                            Mã Voucher / Coupon <span className="text-rose-500">*</span>
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                            Mã Voucher / Coupon <span className="text-[#c4242a]">*</span>
                                         </label>
                                         <Controller
                                             name="code"
@@ -399,14 +376,14 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                         type="text"
                                                         placeholder="VD: CINEMEOW20"
                                                         onChange={(e) => field.onChange(e.target.value.toUpperCase())}
-                                                        className={`w-full px-3.5 py-2.5 text-xs font-mono font-bold uppercase rounded-xl border ${
+                                                        className={`w-full px-3.5 py-2 text-xs font-semibold rounded-lg border ${
                                                             errors.code
-                                                                ? "border-rose-400 bg-rose-50/20"
-                                                                : "border-slate-200 bg-slate-50/60 focus:bg-white"
-                                                        } focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition tracking-wider text-slate-800`}
+                                                                ? "border-[#c4242a] bg-[#ffedea]/40"
+                                                                : "border-[#e8eaec] bg-[#f9fbfc] focus:bg-white"
+                                                        } focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416]`}
                                                     />
                                                     {errors.code && (
-                                                        <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                        <p className="mt-1 text-[11px] text-[#c4242a] font-medium">
                                                             {errors.code.message}
                                                         </p>
                                                     )}
@@ -415,10 +392,9 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                         />
                                     </div>
 
-                                    {/* Status: Dropdown matches table values exactly */}
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                            Trạng thái áp dụng <span className="text-rose-500">*</span>
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                            Trạng thái áp dụng <span className="text-[#c4242a]">*</span>
                                         </label>
                                         <Controller
                                             name="status"
@@ -426,7 +402,7 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                             render={({ field }) => (
                                                 <select
                                                     {...field}
-                                                    className="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition cursor-pointer text-slate-800"
+                                                    className="w-full px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors cursor-pointer text-[#131416]"
                                                 >
                                                     {PROMOTION_STATUS_OPTIONS.map((opt) => (
                                                         <option key={opt.value} value={opt.value}>
@@ -439,10 +415,9 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                     </div>
                                 </div>
 
-                                {/* Program Name */}
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                        Tên chương trình ưu đãi <span className="text-rose-500">*</span>
+                                    <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                        Tên chương trình ưu đãi <span className="text-[#c4242a]">*</span>
                                     </label>
                                     <Controller
                                         name="name"
@@ -453,14 +428,14 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                     {...field}
                                                     type="text"
                                                     placeholder="VD: Tri Ân Khách Hàng - Giảm 20% Vé Xem Phim & F&B"
-                                                    className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border ${
+                                                    className={`w-full px-3.5 py-2 text-xs font-medium rounded-lg border ${
                                                         errors.name
-                                                            ? "border-rose-400 bg-rose-50/20"
-                                                            : "border-slate-200 bg-slate-50/60 focus:bg-white"
-                                                    } focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition text-slate-800`}
+                                                            ? "border-[#c4242a] bg-[#ffedea]/40"
+                                                            : "border-[#e8eaec] bg-[#f9fbfc] focus:bg-white"
+                                                    } focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416]`}
                                                 />
                                                 {errors.name && (
-                                                    <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                    <p className="mt-1 text-[11px] text-[#c4242a] font-medium">
                                                         {errors.name.message}
                                                     </p>
                                                 )}
@@ -469,9 +444,8 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                     />
                                 </div>
 
-                                {/* Description */}
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                    <label className="block text-xs font-semibold text-[#131416] mb-1.5">
                                         Mô tả chi tiết thể lệ
                                     </label>
                                     <Controller
@@ -482,27 +456,26 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                 {...field}
                                                 rows={2}
                                                 placeholder="Mô tả quyền lợi, đối tượng được hưởng ưu đãi hoặc ghi chú lưu ý..."
-                                                className="w-full px-3.5 py-2 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition text-slate-800 resize-none"
+                                                className="w-full px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416] resize-none"
                                             />
                                         )}
                                     />
                                 </div>
                             </div>
 
-                            {/* Card 2: Hình thức & Định mức giảm giá */}
-                            <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
-                                <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100">
-                                    <LocalActivityOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                    <span className="text-xs font-black uppercase text-slate-700 tracking-wider">
-                                        2. Hình Thức & Định Mức Giảm Giá
-                                    </span>
+                            {/* Card 2 */}
+                            <div className="p-5 bg-white rounded-lg border border-[#e8eaec] space-y-4">
+                                <div className="flex items-center gap-2 pb-2.5 border-b border-[#f0f1f2]">
+                                    <LocalActivityOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                    <h3 className="text-xs font-semibold text-[#131416]">
+                                        2. Hình thức &amp; Định mức giảm giá
+                                    </h3>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {/* Type */}
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                            Loại hình giảm giá <span className="text-rose-500">*</span>
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                            Loại hình giảm giá <span className="text-[#c4242a]">*</span>
                                         </label>
                                         <Controller
                                             name="type"
@@ -510,11 +483,11 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                             render={({ field }) => (
                                                 <select
                                                     {...field}
-                                                    className="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition cursor-pointer text-slate-800"
+                                                    className="w-full px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors cursor-pointer text-[#131416]"
                                                 >
                                                     {PROMOTION_TYPES.map((t) => (
                                                         <option key={t.value} value={t.value}>
-                                                            {t.icon} {t.label}
+                                                            {t.label}
                                                         </option>
                                                     ))}
                                                 </select>
@@ -522,11 +495,10 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                         />
                                     </div>
 
-                                    {/* Value */}
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
                                             {watchedType === "PERCENTAGE" ? "Mức giảm (%)" : "Mức giảm (VNĐ)"}{" "}
-                                            <span className="text-rose-500">*</span>
+                                            <span className="text-[#c4242a]">*</span>
                                         </label>
                                         <Controller
                                             name="value"
@@ -537,14 +509,14 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                         {...field}
                                                         type="number"
                                                         placeholder={watchedType === "PERCENTAGE" ? "VD: 20" : "VD: 50000"}
-                                                        className={`w-full px-3.5 py-2.5 text-xs font-bold rounded-xl border ${
+                                                        className={`w-full px-3.5 py-2 text-xs font-semibold rounded-lg border ${
                                                             errors.value
-                                                                ? "border-rose-400 bg-rose-50/20"
-                                                                : "border-slate-200 bg-slate-50/60 focus:bg-white"
-                                                        } focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition text-slate-800`}
+                                                                ? "border-[#c4242a] bg-[#ffedea]/40"
+                                                                : "border-[#e8eaec] bg-[#f9fbfc] focus:bg-white"
+                                                        } focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416] tabular-nums`}
                                                     />
                                                     {errors.value && (
-                                                        <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                        <p className="mt-1 text-[11px] text-[#c4242a] font-medium">
                                                             {errors.value.message}
                                                         </p>
                                                     )}
@@ -553,9 +525,8 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                         />
                                     </div>
 
-                                    {/* Min Order Value */}
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
                                             Đơn hàng tối thiểu (VNĐ)
                                         </label>
                                         <Controller
@@ -566,15 +537,14 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                     {...field}
                                                     type="number"
                                                     placeholder="VD: 100000 (0 nếu không yêu cầu)"
-                                                    className="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition text-slate-800"
+                                                    className="w-full px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416] tabular-nums"
                                                 />
                                             )}
                                         />
                                     </div>
 
-                                    {/* Usage Limit */}
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
                                             Giới hạn lượt dùng toàn hệ thống
                                         </label>
                                         <Controller
@@ -585,7 +555,7 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                     {...field}
                                                     type="number"
                                                     placeholder="VD: 500 (0 = không giới hạn)"
-                                                    className="w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition text-slate-800"
+                                                    className="w-full px-3.5 py-2 text-xs font-medium rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416] tabular-nums"
                                                 />
                                             )}
                                         />
@@ -593,19 +563,19 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                 </div>
                             </div>
 
-                            {/* Card 3: Thời gian hiệu lực & Phạm vi áp dụng */}
-                            <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
-                                <div className="flex items-center gap-2 pb-2.5 border-b border-slate-100">
-                                    <CalendarMonthOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                    <span className="text-xs font-black uppercase text-slate-700 tracking-wider">
-                                        3. Thời Gian Hiệu Lực & Phạm Vi Áp Dụng
-                                    </span>
+                            {/* Card 3 */}
+                            <div className="p-5 bg-white rounded-lg border border-[#e8eaec] space-y-4">
+                                <div className="flex items-center gap-2 pb-2.5 border-b border-[#f0f1f2]">
+                                    <CalendarMonthOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                    <h3 className="text-xs font-semibold text-[#131416]">
+                                        3. Thời gian hiệu lực &amp; Phạm vi áp dụng
+                                    </h3>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                            Thời gian bắt đầu <span className="text-rose-500">*</span>
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                            Thời gian bắt đầu <span className="text-[#c4242a]">*</span>
                                         </label>
                                         <Controller
                                             name="startDate"
@@ -615,14 +585,14 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                     <input
                                                         {...field}
                                                         type="datetime-local"
-                                                        className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border ${
+                                                        className={`w-full px-3.5 py-2 text-xs font-medium rounded-lg border ${
                                                             errors.startDate
-                                                                ? "border-rose-400 bg-rose-50/20"
-                                                                : "border-slate-200 bg-slate-50/60 focus:bg-white"
-                                                        } focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition text-slate-800`}
+                                                                ? "border-[#c4242a] bg-[#ffedea]/40"
+                                                                : "border-[#e8eaec] bg-[#f9fbfc] focus:bg-white"
+                                                        } focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416] tabular-nums`}
                                                     />
                                                     {errors.startDate && (
-                                                        <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                        <p className="mt-1 text-[11px] text-[#c4242a] font-medium">
                                                             {errors.startDate.message}
                                                         </p>
                                                     )}
@@ -632,8 +602,8 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                            Thời gian kết thúc <span className="text-rose-500">*</span>
+                                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                            Thời gian kết thúc <span className="text-[#c4242a]">*</span>
                                         </label>
                                         <Controller
                                             name="endDate"
@@ -643,14 +613,14 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                     <input
                                                         {...field}
                                                         type="datetime-local"
-                                                        className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border ${
+                                                        className={`w-full px-3.5 py-2 text-xs font-medium rounded-lg border ${
                                                             errors.endDate
-                                                                ? "border-rose-400 bg-rose-50/20"
-                                                                : "border-slate-200 bg-slate-50/60 focus:bg-white"
-                                                        } focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition text-slate-800`}
+                                                                ? "border-[#c4242a] bg-[#ffedea]/40"
+                                                                : "border-[#e8eaec] bg-[#f9fbfc] focus:bg-white"
+                                                        } focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416] tabular-nums`}
                                                     />
                                                     {errors.endDate && (
-                                                        <p className="mt-1 text-[11px] text-rose-500 font-medium">
+                                                        <p className="mt-1 text-[11px] text-[#c4242a] font-medium">
                                                             {errors.endDate.message}
                                                         </p>
                                                     )}
@@ -660,9 +630,8 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                     </div>
                                 </div>
 
-                                {/* Applicable Scope Checkboxes */}
-                                <div className="pt-2 border-t border-slate-100">
-                                    <label className="block text-xs font-bold text-slate-700 mb-2">
+                                <div className="pt-2 border-t border-[#f0f1f2]">
+                                    <label className="block text-xs font-semibold text-[#131416] mb-2">
                                         Phạm vi kích hoạt ưu đãi:
                                     </label>
                                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -670,18 +639,20 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                             name="applyTicket"
                                             control={control}
                                             render={({ field }) => (
-                                                <label className={`flex items-center gap-2 p-2.5 rounded-xl border transition cursor-pointer select-none text-xs font-semibold ${
-                                                    field.value
-                                                        ? "border-violet-500 bg-violet-50/60 text-violet-800"
-                                                        : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100/60"
-                                                }`}>
+                                                <label
+                                                    className={`flex items-center gap-2 p-2.5 rounded-lg border transition-colors cursor-pointer select-none text-xs font-semibold ${
+                                                        field.value
+                                                            ? "border-[#1d5fbf] bg-[#eef4fc] text-[#1d5fbf]"
+                                                            : "border-[#e8eaec] bg-[#f9fbfc] text-[#5d5f60] hover:bg-[#f4f6f8]"
+                                                    }`}
+                                                >
                                                     <input
                                                         type="checkbox"
                                                         checked={field.value}
                                                         onChange={(e) => field.onChange(e.target.checked)}
-                                                        className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500"
+                                                        className="w-4 h-4 rounded accent-[#1d5fbf]"
                                                     />
-                                                    <LocalActivityOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
+                                                    <LocalActivityOutlinedIcon sx={{ fontSize: 16 }} />
                                                     <span>Vé xem phim</span>
                                                 </label>
                                             )}
@@ -691,19 +662,21 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                             name="applyFnb"
                                             control={control}
                                             render={({ field }) => (
-                                                <label className={`flex items-center gap-2 p-2.5 rounded-xl border transition cursor-pointer select-none text-xs font-semibold ${
-                                                    field.value
-                                                        ? "border-violet-500 bg-violet-50/60 text-violet-800"
-                                                        : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100/60"
-                                                }`}>
+                                                <label
+                                                    className={`flex items-center gap-2 p-2.5 rounded-lg border transition-colors cursor-pointer select-none text-xs font-semibold ${
+                                                        field.value
+                                                            ? "border-[#1d5fbf] bg-[#eef4fc] text-[#1d5fbf]"
+                                                            : "border-[#e8eaec] bg-[#f9fbfc] text-[#5d5f60] hover:bg-[#f4f6f8]"
+                                                    }`}
+                                                >
                                                     <input
                                                         type="checkbox"
                                                         checked={field.value}
                                                         onChange={(e) => field.onChange(e.target.checked)}
-                                                        className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500"
+                                                        className="w-4 h-4 rounded accent-[#1d5fbf]"
                                                     />
-                                                    <FastfoodOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
-                                                    <span>Combo F&B</span>
+                                                    <FastfoodOutlinedIcon sx={{ fontSize: 16 }} />
+                                                    <span>Combo F&amp;B</span>
                                                 </label>
                                             )}
                                         />
@@ -712,18 +685,20 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                             name="forGuest"
                                             control={control}
                                             render={({ field }) => (
-                                                <label className={`flex items-center gap-2 p-2.5 rounded-xl border transition cursor-pointer select-none text-xs font-semibold ${
-                                                    field.value
-                                                        ? "border-violet-500 bg-violet-50/60 text-violet-800"
-                                                        : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100/60"
-                                                }`}>
+                                                <label
+                                                    className={`flex items-center gap-2 p-2.5 rounded-lg border transition-colors cursor-pointer select-none text-xs font-semibold ${
+                                                        field.value
+                                                            ? "border-[#1d5fbf] bg-[#eef4fc] text-[#1d5fbf]"
+                                                            : "border-[#e8eaec] bg-[#f9fbfc] text-[#5d5f60] hover:bg-[#f4f6f8]"
+                                                    }`}
+                                                >
                                                     <input
                                                         type="checkbox"
                                                         checked={field.value}
                                                         onChange={(e) => field.onChange(e.target.checked)}
-                                                        className="w-4 h-4 rounded text-violet-600 focus:ring-violet-500"
+                                                        className="w-4 h-4 rounded accent-[#1d5fbf]"
                                                     />
-                                                    <PersonOutlineOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
+                                                    <PersonOutlineOutlinedIcon sx={{ fontSize: 16 }} />
                                                     <span>Khách vãng lai</span>
                                                 </label>
                                             )}
@@ -732,19 +707,19 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                 </div>
                             </div>
 
-                            {/* Card 4: Điều kiện ràng buộc đặc biệt */}
-                            <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-2xs space-y-3.5">
-                                <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            {/* Card 4 */}
+                            <div className="p-5 bg-white rounded-lg border border-[#e8eaec] space-y-3.5">
+                                <div className="flex items-center justify-between pb-2.5 border-b border-[#f0f1f2]">
                                     <div className="flex items-center gap-2">
-                                        <InfoOutlinedIcon sx={{ fontSize: 18 }} className="text-violet-600" />
-                                        <span className="text-xs font-black uppercase text-slate-700 tracking-wider">
-                                            4. Ràng Buộc & Điều Kiện Đặc Biệt ({fields.length})
-                                        </span>
+                                        <InfoOutlinedIcon sx={{ fontSize: 17 }} className="text-[#1d5fbf]" />
+                                        <h3 className="text-xs font-semibold text-[#131416]">
+                                            4. Ràng buộc &amp; Điều kiện đặc biệt ({fields.length})
+                                        </h3>
                                     </div>
                                     <button
                                         type="button"
                                         onClick={() => append({ type: "SEAT_TYPE", value: "" })}
-                                        className="px-2.5 py-1 text-xs font-bold text-violet-600 hover:text-violet-700 hover:bg-violet-50 rounded-lg transition flex items-center gap-1 cursor-pointer"
+                                        className="px-2.5 py-1 text-xs font-semibold text-[#1d5fbf] hover:bg-[#eef4fc] rounded-md transition-colors flex items-center gap-1 cursor-pointer"
                                     >
                                         <AddOutlinedIcon sx={{ fontSize: 15 }} />
                                         <span>Thêm điều kiện</span>
@@ -752,7 +727,7 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                 </div>
 
                                 {fields.length === 0 ? (
-                                    <p className="text-xs text-slate-400 font-medium italic py-2">
+                                    <p className="text-xs text-[#5d5f60] py-1">
                                         Chưa có điều kiện ràng buộc. Mã sẽ áp dụng rộng rãi cho mọi khách hàng và phòng chiếu hợp lệ.
                                     </p>
                                 ) : (
@@ -760,7 +735,7 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                         {fields.map((fieldItem, idx) => (
                                             <div
                                                 key={fieldItem.id}
-                                                className="grid grid-cols-12 gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200/80 items-center"
+                                                className="grid grid-cols-12 gap-2 p-2.5 bg-[#f4f6f8] rounded-lg border border-[#e8eaec] items-center"
                                             >
                                                 <div className="col-span-5">
                                                     <Controller
@@ -769,7 +744,7 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                         render={({ field }) => (
                                                             <select
                                                                 {...field}
-                                                                className="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white focus:border-violet-500 focus:outline-none transition cursor-pointer text-slate-800"
+                                                                className="w-full px-2.5 py-1.5 text-xs font-medium rounded-md border border-[#e8eaec] bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors cursor-pointer text-[#131416]"
                                                             >
                                                                 {CONDITION_TYPES.map((c) => (
                                                                     <option key={c.value} value={c.value}>
@@ -789,7 +764,7 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                                 {...field}
                                                                 type="text"
                                                                 placeholder="Nhập giá trị ràng buộc..."
-                                                                className="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white focus:border-violet-500 focus:outline-none transition text-slate-800"
+                                                                className="w-full px-2.5 py-1.5 text-xs font-medium rounded-md border border-[#e8eaec] bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors text-[#131416]"
                                                             />
                                                         )}
                                                     />
@@ -799,7 +774,7 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                                                         <button
                                                             type="button"
                                                             onClick={() => remove(idx)}
-                                                            className="p-1 rounded text-rose-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                                                            className="p-1 rounded text-[#c4242a] hover:bg-[#ffedea] transition-colors cursor-pointer"
                                                         >
                                                             <DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />
                                                         </button>
@@ -812,164 +787,157 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                             </div>
                         </div>
 
-                        {/* RIGHT COLUMN: LIVE VOUCHER PASS CLIENT PREVIEW (5 cols) */}
-                        <div className="lg:col-span-5 sticky top-2">
-                            <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
-                                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                        {/* RIGHT COLUMN: LIVE VOUCHER PASS CLIENT PREVIEW */}
+                        <div className="lg:col-span-5">
+                            <div className="sticky top-2 space-y-2.5">
+                                <div className="flex items-center justify-between px-1">
                                     <div className="flex items-center gap-2">
-                                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                                        <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                                            Xem Trước Voucher Khách Hàng
-                                        </span>
+                                        <span className="w-2 h-2 rounded-full bg-[#1e7b4f]" />
+                                        <h4 className="text-xs font-semibold text-[#131416]">
+                                            Xem trước Voucher khách hàng
+                                        </h4>
                                     </div>
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">
+                                    <span className="text-[11px] font-medium text-[#1d5fbf] bg-[#eef4fc] px-2 py-0.5 rounded">
                                         Live Client Preview
                                     </span>
                                 </div>
 
-                                {/* TICKET VOUCHER PASS CARD (PERFORATED TICKET EFFECT) */}
-                                <div className="relative rounded-2xl overflow-hidden shadow-lg border border-violet-700/30 text-white select-none transition-all duration-300 bg-gradient-to-br from-violet-600 via-indigo-600 to-purple-800">
-                                    {/* Top Notch & Brand Header */}
-                                    <div className="p-4.5 pb-3">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-7 h-7 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center font-black text-xs text-white">
-                                                    CM
+                                <div className="p-4 rounded-lg bg-white border border-[#e8eaec] space-y-4">
+                                    <div className="relative rounded-xl overflow-hidden border border-[#353736] text-white select-none bg-[#131416]">
+                                        <div className="p-4.5 pb-3">
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-7 h-7 rounded-md bg-[#1d5fbf] border border-white/20 flex items-center justify-center font-bold text-xs text-white">
+                                                        CM
+                                                    </div>
+                                                    <span className="text-xs font-semibold">
+                                                        CineMeow Pass
+                                                    </span>
                                                 </div>
-                                                <span className="text-xs font-black tracking-wider uppercase">
-                                                    CineMeow Pass
+                                                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#1d5fbf]/30 text-[#eef4fc] border border-[#1d5fbf]/40">
+                                                    {watchedStatus === "ACTIVE"
+                                                        ? "Kích hoạt"
+                                                        : watchedStatus === "INACTIVE"
+                                                        ? "Chưa kích hoạt"
+                                                        : "Đã hết hạn"}
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md">
-                                                {watchedStatus === "ACTIVE"
-                                                    ? "Kích hoạt"
-                                                    : watchedStatus === "INACTIVE"
-                                                    ? "Chưa kích hoạt"
-                                                    : "Đã hết hạn"}
-                                            </span>
+
+                                            <div className="mt-4">
+                                                <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-white">
+                                                    {formattedDiscountDisplay}
+                                                </div>
+                                                <div className="text-xs font-medium text-[#cdced1] line-clamp-1 mt-1">
+                                                    {watchedName || "Chưa đặt tên chương trình ưu đãi"}
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        {/* Main Discount Amount */}
-                                        <div className="mt-4">
-                                            <div className="text-2xl sm:text-3xl font-black tracking-tight drop-shadow-sm">
-                                                {formattedDiscountDisplay}
+                                        <div className="relative flex items-center my-1">
+                                            <div className="w-4 h-6 bg-white rounded-r-full -ml-2" />
+                                            <div className="flex-1 border-t border-dashed border-white/25 mx-2" />
+                                            <div className="w-4 h-6 bg-white rounded-l-full -mr-2" />
+                                        </div>
+
+                                        <div className="p-4.5 pt-2 space-y-3">
+                                            <div className="flex items-center justify-between p-2.5 rounded-lg bg-black/45 border border-white/10">
+                                                <div>
+                                                    <span className="text-[10px] font-medium text-[#cdced1] block">
+                                                        Mã voucher
+                                                    </span>
+                                                    <code className="text-sm font-bold tracking-widest text-amber-300">
+                                                        {watchedCode || "VOUCHERCODE"}
+                                                    </code>
+                                                </div>
+                                                <span className="text-[10px] font-semibold px-2 py-1 rounded bg-[#1d5fbf] text-white">
+                                                    SAO CHÉP
+                                                </span>
                                             </div>
-                                            <div className="text-xs font-semibold text-white/90 line-clamp-1 mt-1">
-                                                {watchedName || "Chưa đặt tên chương trình ưu đãi"}
+
+                                            <div className="text-[11px] space-y-1.5 text-[#cdced1] font-medium tabular-nums">
+                                                <div className="flex items-center justify-between">
+                                                    <span>Đơn tối thiểu:</span>
+                                                    <span className="font-semibold text-white">
+                                                        {watchedMinOrder && Number(watchedMinOrder) > 0
+                                                            ? `${Number(watchedMinOrder).toLocaleString("vi-VN")} ₫`
+                                                            : "Không giới hạn"}
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex items-center justify-between">
+                                                    <span>Hiệu lực đến:</span>
+                                                    <span className="font-semibold text-white">
+                                                        {watchedEndDate
+                                                            ? dayjs(watchedEndDate).format("DD/MM/YYYY HH:mm")
+                                                            : "Vô thời hạn"}
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                                                    {watchedApplyTicket && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded bg-white/10 text-[#e8eaec]">
+                                                            <LocalActivityOutlinedIcon sx={{ fontSize: 11 }} />
+                                                            <span>Vé phim</span>
+                                                        </span>
+                                                    )}
+                                                    {watchedApplyFnb && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded bg-white/10 text-[#e8eaec]">
+                                                            <FastfoodOutlinedIcon sx={{ fontSize: 11 }} />
+                                                            <span>Bắp nước</span>
+                                                        </span>
+                                                    )}
+                                                    {watchedForGuest && (
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded bg-white/10 text-[#e8eaec]">
+                                                            <PersonOutlineOutlinedIcon sx={{ fontSize: 11 }} />
+                                                            <span>Khách vãng lai</span>
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            <div className="pt-2 border-t border-white/10 flex flex-col items-center justify-center text-center">
+                                                <div className="flex items-center gap-1 h-5 opacity-75">
+                                                    {[3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 3, 1, 2, 3, 1, 4, 2].map((w, i) => (
+                                                        <div
+                                                            key={i}
+                                                            className="bg-white h-full"
+                                                            style={{ width: `${w * 1.5}px` }}
+                                                        />
+                                                    ))}
+                                                </div>
+                                                <code className="text-[10px] text-[#cdced1] tracking-widest mt-1">
+                                                    {watchedCode ? `*${watchedCode}*` : "*CINEMEOW-PASS*"}
+                                                </code>
                                             </div>
                                         </div>
                                     </div>
 
-                                    {/* Perforated Divider with Semicircular Notches */}
-                                    <div className="relative flex items-center my-1">
-                                        {/* Left Notch */}
-                                        <div className="w-4 h-6 bg-slate-50/50 rounded-r-full -ml-2" />
-                                        {/* Dashed line */}
-                                        <div className="flex-1 border-t-2 border-dashed border-white/30 mx-2" />
-                                        {/* Right Notch */}
-                                        <div className="w-4 h-6 bg-slate-50/50 rounded-l-full -mr-2" />
+                                    <div className="p-3.5 rounded-lg bg-[#fffbeb] border border-[#a86f0c]/25 text-[11px] text-[#92400e] space-y-1">
+                                        <p className="font-semibold flex items-center gap-1.5">
+                                            <InfoOutlinedIcon sx={{ fontSize: 15 }} />
+                                            <span>Lưu ý phát hành:</span>
+                                        </p>
+                                        <p>• Mã ưu đãi sẽ có hiệu lực tức thì ngay sau khi kích hoạt thành công.</p>
+                                        <p>• Khách hàng có thể nhập mã tại bước chọn ghế hoặc giỏ hàng F&amp;B.</p>
                                     </div>
-
-                                    {/* Bottom Ticket Details */}
-                                    <div className="p-4.5 pt-2 space-y-3">
-                                        {/* Coupon Code Pill */}
-                                        <div className="flex items-center justify-between p-2.5 rounded-xl bg-black/25 backdrop-blur-md border border-white/10">
-                                            <div>
-                                                <span className="text-[10px] uppercase font-bold text-white/60 block">
-                                                    Mã voucher
-                                                </span>
-                                                <span className="text-sm font-mono font-black tracking-widest text-amber-300">
-                                                    {watchedCode || "VOUCHERCODE"}
-                                                </span>
-                                            </div>
-                                            <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-white/20 text-white">
-                                                SAO CHÉP
-                                            </span>
-                                        </div>
-
-                                        {/* Meta Information List */}
-                                        <div className="text-[11px] space-y-1.5 text-white/80 font-medium">
-                                            <div className="flex items-center justify-between">
-                                                <span>Đơn tối thiểu:</span>
-                                                <span className="font-bold text-white">
-                                                    {watchedMinOrder && Number(watchedMinOrder) > 0
-                                                        ? `${Number(watchedMinOrder).toLocaleString("vi-VN")} ₫`
-                                                        : "Không giới hạn"}
-                                                </span>
-                                            </div>
-
-                                            <div className="flex items-center justify-between">
-                                                <span>Hiệu lực đến:</span>
-                                                <span className="font-bold text-white">
-                                                    {watchedEndDate
-                                                        ? dayjs(watchedEndDate).format("DD/MM/YYYY HH:mm")
-                                                        : "Vô thời hạn"}
-                                                </span>
-                                            </div>
-
-                                            {/* Scope Chips */}
-                                            <div className="flex items-center gap-1 flex-wrap pt-1">
-                                                {watchedApplyTicket && (
-                                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/20">
-                                                        🎟️ Vé phim
-                                                    </span>
-                                                )}
-                                                {watchedApplyFnb && (
-                                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/20">
-                                                        🍿 Bắp nước
-                                                    </span>
-                                                )}
-                                                {watchedForGuest && (
-                                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/20">
-                                                        👤 Khách vãng lai
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {/* Simulated Barcode at bottom */}
-                                        <div className="pt-2 border-t border-white/10 flex flex-col items-center justify-center text-center">
-                                            <div className="flex items-center gap-1 h-6 opacity-70">
-                                                {[3, 1, 2, 4, 1, 3, 2, 1, 4, 2, 3, 1, 2, 3, 1, 4, 2].map((w, i) => (
-                                                    <div
-                                                        key={i}
-                                                        className="bg-white h-full"
-                                                        style={{ width: `${w * 1.5}px` }}
-                                                    />
-                                                ))}
-                                            </div>
-                                            <span className="text-[9px] font-mono text-white/50 tracking-widest mt-1">
-                                                {watchedCode ? `*${watchedCode}*` : "*CINEMEOW-PASS*"}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Helper note */}
-                                <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-[11px] text-amber-800 space-y-1">
-                                    <p className="font-bold text-amber-900 flex items-center gap-1.5">
-                                        <span>💡</span> Lưu ý phát hành:
-                                    </p>
-                                    <p>• Mã ưu đãi sẽ có hiệu lực tức thì ngay sau khi kích hoạt thành công.</p>
-                                    <p>• Khách hàng có thể nhập mã tại bước chọn ghế hoặc giỏ hàng F&B.</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* 3. MODAL FOOTER */}
-                <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
-                    <span className="text-xs text-slate-400 font-medium">
+                {/* 3. MODAL FOOTER (AdminModalFooter spec) */}
+                <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-between gap-3 shrink-0">
+                    <span className="text-xs text-[#5d5f60]">
                         (*) Các trường đánh dấu sao là bắt buộc nhập
                     </span>
 
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={isSubmitting}
-                            className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                            className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white hover:bg-[#f4f6f8] text-[#131416] text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
                         >
                             Hủy bỏ
                         </button>
@@ -977,17 +945,17 @@ export default function PromotionModal({ open, onClose, mode = "add", itemData }
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-lg shadow-violet-500/25 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
+                            className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                         >
                             {isSubmitting ? (
                                 <>
-                                    <CircularProgress size={16} color="inherit" />
+                                    <CircularProgress size={14} color="inherit" />
                                     <span>{mode === "add" ? "Đang khởi tạo..." : "Đang lưu..."}</span>
                                 </>
                             ) : (
                                 <>
-                                    <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 17 }} />
-                                    <span>{mode === "add" ? "Khởi Tạo Ưu Đãi" : "Lưu Thay Đổi"}</span>
+                                    <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 16 }} />
+                                    <span>{mode === "add" ? "Khởi tạo ưu đãi" : "Lưu thay đổi"}</span>
                                 </>
                             )}
                         </button>

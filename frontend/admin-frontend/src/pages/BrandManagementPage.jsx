@@ -4,13 +4,7 @@ import {
     Box,
     Button,
     Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
     Tooltip,
-    TextField,
-    InputAdornment,
-    MenuItem,
     CircularProgress,
 } from "@mui/material";
 import { useDispatch } from "react-redux";
@@ -22,18 +16,13 @@ import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOu
 import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import FilterListOutlinedIcon from "@mui/icons-material/FilterListOutlined";
-import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import VerifiedIcon from "@mui/icons-material/Verified";
-import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 
 // Components, Services & Mock
 import StatCard from "../components/OverviewStats/StatCard.jsx";
@@ -239,51 +228,49 @@ export default function BrandManagementPage() {
                 const row = params.row;
                 return (
                     <div className="flex items-center gap-3.5 py-2 w-full min-w-0">
-                        {/* Logo Thumbnail with interactive quick view */}
                         <div
                             onClick={() => setPreviewBrand(row)}
-                            className="relative w-14 h-14 rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-2xs shrink-0 group/img cursor-pointer hover:shadow-md transition-all flex items-center justify-center p-1"
+                            className="relative w-12 h-12 rounded-lg overflow-hidden bg-white border border-[#e8eaec] shrink-0 group/img cursor-pointer flex items-center justify-center p-1"
                         >
                             <img
                                 src={row.logoUrl}
                                 alt={row.name}
-                                className="w-full h-full object-contain group-hover/img:scale-110 transition-transform duration-300"
+                                className="w-full h-full object-contain group-hover/img:scale-105 transition-transform duration-300"
                                 onError={(e) => {
                                     e.currentTarget.src =
                                         "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=150";
                                 }}
                             />
-                            <div className="absolute inset-0 bg-black/35 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
+                            <div className="absolute inset-0 bg-[#131416]/35 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
+                                <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
                             </div>
                         </div>
 
-                        {/* Title & Brand Badges */}
                         <div className="min-w-0 flex-1 py-1 flex flex-col justify-center">
                             <div className="flex items-center gap-1.5">
                                 <h3
                                     onClick={() => setPreviewBrand(row)}
-                                    className="text-sm font-extrabold text-slate-900 truncate hover:text-violet-600 cursor-pointer transition-colors leading-snug"
+                                    className="text-sm font-semibold text-[#131416] truncate hover:text-[#1d5fbf] cursor-pointer transition-colors leading-snug"
                                     title={row.name}
                                 >
                                     {row.name}
                                 </h3>
-                                <VerifiedIcon sx={{ fontSize: 15 }} className="text-indigo-600 shrink-0" />
+                                <VerifiedIcon sx={{ fontSize: 14 }} className="text-[#1d5fbf] shrink-0" />
                             </div>
 
-                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                                <span
-                                    className="inline-flex items-center justify-center text-[10px] font-black uppercase px-2 rounded-md bg-violet-50 text-violet-700 border border-violet-100 shadow-2xs shrink-0 select-none"
-                                    style={{ height: "20px", minHeight: "20px", maxHeight: "20px", lineHeight: "1" }}
+                            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                                <code
+                                    className="inline-flex items-center justify-center text-[11px] font-medium px-1.5 rounded bg-[#eef4fc] text-[#1d5fbf] shrink-0 select-none"
+                                    style={{ height: "20px", lineHeight: "1" }}
                                 >
-                                    ID: #{String(row.id).slice(-4)}
-                                </span>
+                                    #{String(row.id).slice(-4)}
+                                </code>
                                 <span
-                                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80 shrink-0 select-none"
-                                    style={{ height: "20px", minHeight: "20px", maxHeight: "20px", lineHeight: "1" }}
+                                    className="inline-flex items-center gap-1 text-[11px] font-medium px-2 rounded bg-[#f4f6f8] text-[#5d5f60] border border-[#e8eaec] shrink-0 select-none"
+                                    style={{ height: "20px", lineHeight: "1" }}
                                 >
-                                    <StorefrontOutlinedIcon sx={{ fontSize: 11 }} className="text-slate-400" />
-                                    <span>Hệ thống chuỗi rạp</span>
+                                    <StorefrontOutlinedIcon sx={{ fontSize: 11 }} className="text-[#5d5f60]" />
+                                    <span>Chuỗi rạp đối tác</span>
                                 </span>
                             </div>
                         </div>
@@ -301,18 +288,18 @@ export default function BrandManagementPage() {
                 return (
                     <div
                         onClick={() => setPreviewBrand(row)}
-                        className="relative w-32 h-16 rounded-xl overflow-hidden bg-slate-900 border border-slate-200/80 shadow-2xs group cursor-pointer shrink-0"
+                        className="relative w-32 h-16 rounded-md overflow-hidden bg-[#131416] border border-[#e8eaec] group cursor-pointer shrink-0"
                     >
                         <img
                             src={row.backgroundUrl}
                             alt={`${row.name} cover`}
-                            className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                             onError={(e) => {
                                 e.currentTarget.src =
                                     "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800";
                             }}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                        <div className="absolute inset-0 bg-[#131416]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                             <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
                         </div>
                     </div>
@@ -323,16 +310,18 @@ export default function BrandManagementPage() {
             field: "employeeCount",
             headerName: "Quy mô nhân sự",
             width: 180,
+            align: "right",
+            headerAlign: "right",
             sortable: true,
             renderCell: (params) => {
                 const count = Number(params.value) || 0;
                 return (
-                    <div className="flex flex-col justify-center gap-1 py-1">
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-violet-50 text-violet-700 border border-violet-100 font-extrabold text-xs">
-                            <PeopleOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                    <div className="flex flex-col items-end justify-center gap-0.5 py-1 tabular-nums">
+                        <div className="inline-flex items-center gap-1.5 text-[#131416] font-semibold text-xs">
+                            <PeopleOutlineOutlinedIcon sx={{ fontSize: 15 }} className="text-[#1d5fbf]" />
                             <span>{count.toLocaleString("vi-VN")} nhân sự</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 font-semibold pl-1">
+                        <span className="text-[11px] text-[#5d5f60]">
                             Vận hành & Dịch vụ
                         </span>
                     </div>
@@ -350,7 +339,7 @@ export default function BrandManagementPage() {
                 return (
                     <Tooltip title={text} arrow disableInteractive>
                         <div className="py-2 pr-3 cursor-help">
-                            <p className="text-xs text-slate-600 font-medium leading-relaxed line-clamp-2">
+                            <p className="text-xs text-[#5d5f60] leading-relaxed line-clamp-2">
                                 {text}
                             </p>
                         </div>
@@ -361,7 +350,7 @@ export default function BrandManagementPage() {
         {
             field: "actions",
             headerName: "Thao tác",
-            width: 190,
+            width: 170,
             sortable: false,
             filterable: false,
             disableColumnMenu: true,
@@ -369,34 +358,31 @@ export default function BrandManagementPage() {
                 const row = params.row;
                 return (
                     <div className="flex items-center gap-1">
-                        {/* Quick View Button */}
                         <Tooltip title="Xem chi tiết thương hiệu" arrow>
                             <button
                                 type="button"
                                 onClick={() => setPreviewBrand(row)}
-                                className="w-8 h-8 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center transition cursor-pointer"
+                                className="w-8 h-8 rounded-md text-[#5d5f60] hover:text-[#131416] hover:bg-[#ebedee] flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <VisibilityOutlinedIcon sx={{ fontSize: 17 }} />
                             </button>
                         </Tooltip>
 
-                        {/* Edit Button */}
                         <Tooltip title="Hiệu chỉnh thông tin" arrow>
                             <button
                                 type="button"
                                 onClick={() => handleEditClick(row)}
-                                className="w-8 h-8 rounded-lg text-violet-600 hover:text-violet-800 hover:bg-violet-50 flex items-center justify-center transition cursor-pointer"
+                                className="w-8 h-8 rounded-md text-[#5d5f60] hover:text-[#1d5fbf] hover:bg-[#eef4fc] flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <EditOutlinedIcon sx={{ fontSize: 17 }} />
                             </button>
                         </Tooltip>
 
-                        {/* Delete Button */}
                         <Tooltip title="Xóa thương hiệu" arrow>
                             <button
                                 type="button"
                                 onClick={() => handleOpenDeleteConfirm(row)}
-                                className="w-8 h-8 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition cursor-pointer"
+                                className="w-8 h-8 rounded-md text-[#5d5f60] hover:text-[#c4242a] hover:bg-[#ffedea] flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <DeleteOutlineOutlinedIcon sx={{ fontSize: 17 }} />
                             </button>
@@ -408,32 +394,33 @@ export default function BrandManagementPage() {
     ];
 
     return (
-        <div className="py-6 space-y-6">
-            {/* 1. PAGE HEADER (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="py-6 space-y-5">
+            {/* 1. PAGE HEADER */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <BrandingWatermarkOutlinedIcon className="text-violet-600" />
-                        <span>Quản Lý Thương Hiệu Rạp</span>
+                    <h2 className="text-[22px] font-semibold text-[#131416] tracking-tight">
+                        Thương hiệu rạp
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
-                        Hệ thống nhận diện thương hiệu rạp chiếu, biểu trưng đối tác và phân bổ quy mô nhân sự vận hành
+                    <p className="text-xs text-[#5d5f60] mt-1">
+                        Hệ thống nhận diện thương hiệu đối tác và phân bổ nhân sự vận hành
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                     <Button
                         variant="outlined"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
+                        startIcon={<RefreshOutlinedIcon sx={{ fontSize: 16 }} className={isRefreshing ? "animate-spin" : ""} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 700,
+                            fontWeight: 500,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
+                            borderRadius: "6px",
+                            borderColor: "#e8eaec",
+                            color: "#131416",
+                            bgcolor: "#ffffff",
+                            "&:hover": { borderColor: "#cdced1", backgroundColor: "#f4f6f8" },
                         }}
                     >
                         Làm mới
@@ -442,17 +429,15 @@ export default function BrandManagementPage() {
                     <Button
                         variant="contained"
                         onClick={handleAddClick}
-                        startIcon={<AddOutlinedIcon />}
+                        startIcon={<AddOutlinedIcon sx={{ fontSize: 16 }} />}
                         sx={{
+                            height: "32px",
                             textTransform: "none",
-                            fontWeight: 800,
+                            fontWeight: 600,
                             fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                            "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                            },
+                            borderRadius: "6px",
+                            backgroundColor: "#1d5fbf",
+                            "&:hover": { backgroundColor: "#174ca0" },
                         }}
                     >
                         Thêm thương hiệu mới
@@ -461,7 +446,7 @@ export default function BrandManagementPage() {
             </div>
 
             {/* 2. STATS KPI CARDS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, index) => (
                     <StatCard
                         key={index}
@@ -477,8 +462,7 @@ export default function BrandManagementPage() {
             </div>
 
             {/* 3. FILTER & SEARCH TOOLBAR */}
-            <FilterToolbar className="flex flex-col md:flex-row items-center justify-between gap-4 space-y-0">
-                {/* Search input */}
+            <FilterToolbar className="flex flex-col md:flex-row items-center justify-between gap-3 space-y-0">
                 <SearchInput
                     value={searchQuery}
                     onChange={setSearchQuery}
@@ -486,8 +470,7 @@ export default function BrandManagementPage() {
                     className="relative flex-1 min-w-[240px] max-w-md w-full"
                 />
 
-                {/* Sort selector & Actions */}
-                <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-3 flex-wrap">
+                <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-2.5 flex-wrap">
                     <FilterSelect
                         icon={<FilterListOutlinedIcon sx={{ fontSize: 16 }} />}
                         value={sortBy}
@@ -516,9 +499,8 @@ export default function BrandManagementPage() {
                     width: "100%",
                     height: 640,
                     backgroundColor: "#ffffff",
-                    borderRadius: "20px",
-                    border: "1px solid #E2E8F0",
-                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+                    borderRadius: "8px",
+                    border: "1px solid #e8eaec",
                     overflow: "hidden",
                 }}
             >
@@ -534,32 +516,31 @@ export default function BrandManagementPage() {
                     pagination
                     sx={{
                         border: "none",
+                        fontFamily: "inherit",
                         "& .MuiDataGrid-columnHeaders": {
-                            backgroundColor: "#F8FAFC",
-                            borderBottom: "1px solid #E2E8F0",
-                            color: "#475569",
+                            backgroundColor: "#f9fbfc",
+                            borderBottom: "1px solid #e8eaec",
+                            color: "#5d5f60",
                             fontSize: "12px",
-                            fontWeight: 800,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.05em",
+                            fontWeight: 500,
                         },
                         "& .MuiDataGrid-row": {
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             "&:hover": {
-                                backgroundColor: "#F8FAFC",
+                                backgroundColor: "#f4f6f8",
                             },
                         },
                         "& .MuiDataGrid-cell": {
                             display: "flex",
                             alignItems: "center",
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             lineHeight: "normal !important",
                         },
                         "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
                             outline: "none !important",
                         },
                         "& .MuiDataGrid-footerContainer": {
-                            borderTop: "1px solid #E2E8F0",
+                            borderTop: "1px solid #e8eaec",
                         },
                     }}
                 />
@@ -581,12 +562,12 @@ export default function BrandManagementPage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "24px",
+                            borderRadius: "12px",
                             overflow: "hidden",
-                            background: "#090A10",
-                            color: "#ffffff",
-                            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+                            background: "#ffffff",
+                            border: "1px solid #e8eaec",
                         },
                     },
                 }}
@@ -594,25 +575,23 @@ export default function BrandManagementPage() {
                 {previewBrand && (
                     <div className="relative">
                         {/* Banner Image */}
-                        <div className="relative h-44 w-full overflow-hidden bg-slate-900">
+                        <div className="relative h-40 w-full overflow-hidden bg-[#131416]">
                             <img
                                 src={previewBrand.backgroundUrl}
                                 alt={previewBrand.name}
-                                className="w-full h-full object-cover opacity-65 filter blur-[1px] scale-105"
+                                className="w-full h-full object-cover opacity-55"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#090A10] via-[#090A10]/50 to-transparent" />
+                            <div className="absolute inset-0 bg-[#131416]/45" />
 
-                            {/* Close Button */}
                             <button
                                 type="button"
                                 onClick={() => setPreviewBrand(null)}
-                                className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition cursor-pointer"
+                                className="absolute top-3.5 right-3.5 w-8 h-8 rounded-md bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
                             >
                                 <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                             </button>
 
-                            {/* Status Tag */}
-                            <div className="absolute top-4 left-5 flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-600/40 text-violet-300 border border-violet-500/40 text-xs font-bold backdrop-blur-md">
+                            <div className="absolute top-3.5 left-5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#eef4fc] text-[#1d5fbf] text-xs font-medium">
                                 <StorefrontOutlinedIcon sx={{ fontSize: 14 }} />
                                 <span>Chuỗi rạp đối tác</span>
                             </div>
@@ -620,52 +599,48 @@ export default function BrandManagementPage() {
 
                         {/* Brand Details */}
                         <div className="p-6 space-y-4">
-                            {/* Logo & Title Header */}
-                            <div className="flex gap-4 -mt-14 relative z-10 items-end">
-                                <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white p-2 border-2 border-white/20 shadow-2xl shrink-0 flex items-center justify-center">
+                            <div className="flex gap-4 -mt-12 relative z-10 items-end">
+                                <div className="w-18 h-18 rounded-xl overflow-hidden bg-white p-2 border border-[#e8eaec] shrink-0 flex items-center justify-center">
                                     <img
                                         src={previewBrand.logoUrl}
                                         alt={previewBrand.name}
                                         className="w-full h-full object-contain"
                                     />
                                 </div>
-                                <div className="min-w-0 flex-1 pb-1">
+                                <div className="min-w-0 flex-1 pb-0.5 pt-8">
                                     <div className="flex items-center gap-1.5">
-                                        <h3 className="text-lg font-black text-white leading-tight">
+                                        <h3 className="text-base font-semibold text-[#131416] leading-tight">
                                             {previewBrand.name}
                                         </h3>
-                                        <VerifiedIcon sx={{ fontSize: 16 }} className="text-indigo-400 shrink-0" />
+                                        <VerifiedIcon sx={{ fontSize: 15 }} className="text-[#1d5fbf] shrink-0" />
                                     </div>
-                                    <div className="flex items-center gap-2 mt-1.5">
-                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-violet-600/30 text-violet-300 border border-violet-500/40">
+                                    <div className="flex items-center gap-2 mt-1 tabular-nums">
+                                        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf]">
                                             {Number(previewBrand.employeeCount || 0).toLocaleString("vi-VN")} nhân sự
                                         </span>
-                                        <span className="text-xs text-zinc-400 font-semibold">
-                                            ID: #{String(previewBrand.id).slice(-4)}
-                                        </span>
+                                        <code className="text-xs text-[#5d5f60]">
+                                            #{String(previewBrand.id).slice(-4)}
+                                        </code>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Dashed Separator */}
-                            <div className="border-b border-dashed border-zinc-700/80 my-3" />
+                            <div className="border-b border-[#f0f1f2]" />
 
-                            {/* Description block */}
                             <div>
-                                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wide block mb-1">
+                                <span className="text-xs font-medium text-[#5d5f60] block mb-1">
                                     Tầm nhìn & Giới thiệu
                                 </span>
-                                <p className="text-xs text-zinc-300 font-medium leading-relaxed">
+                                <p className="text-xs text-[#131416] leading-relaxed">
                                     {previewBrand.description || "Chưa có thông tin mô tả chi tiết."}
                                 </p>
                             </div>
 
-                            {/* Dialog Actions */}
-                            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-800">
+                            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#f0f1f2]">
                                 <button
                                     type="button"
                                     onClick={() => setPreviewBrand(null)}
-                                    className="px-4 py-2 rounded-xl border border-zinc-700 text-zinc-300 hover:bg-zinc-800 text-xs font-bold transition cursor-pointer"
+                                    className="h-8 px-3.5 rounded-md border border-[#e8eaec] text-[#131416] hover:bg-[#f4f6f8] text-xs font-medium transition-colors cursor-pointer"
                                 >
                                     Đóng
                                 </button>
@@ -676,10 +651,10 @@ export default function BrandManagementPage() {
                                         setPreviewBrand(null);
                                         handleEditClick(b);
                                     }}
-                                    className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black shadow-md shadow-violet-500/20 flex items-center gap-1.5 transition cursor-pointer"
+                                    className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                                 >
                                     <EditOutlinedIcon sx={{ fontSize: 15 }} />
-                                    <span>Hiệu Chỉnh</span>
+                                    <span>Hiệu chỉnh</span>
                                 </button>
                             </div>
                         </div>
@@ -695,34 +670,34 @@ export default function BrandManagementPage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "20px",
+                            borderRadius: "12px",
+                            border: "1px solid #e8eaec",
                             p: 1,
-                            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
                         },
                     },
                 }}
             >
                 <div className="p-4 flex flex-col items-center text-center">
-                    {/* Warning Icon Box */}
-                    <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mb-3">
-                        <WarningAmberOutlinedIcon sx={{ fontSize: 32 }} />
+                    <div className="w-11 h-11 rounded-lg bg-[#ffedea] text-[#c4242a] flex items-center justify-center mb-3">
+                        <WarningAmberOutlinedIcon sx={{ fontSize: 24 }} />
                     </div>
 
-                    <h3 className="text-base font-black text-slate-900 mb-1">
+                    <h3 className="text-base font-semibold text-[#131416] mb-1">
                         Xác nhận xóa thương hiệu?
                     </h3>
 
-                    <p className="text-xs text-slate-500 leading-relaxed mb-4">
+                    <p className="text-xs text-[#5d5f60] leading-relaxed mb-4">
                         Bạn có chắc chắn muốn xóa thương hiệu{" "}
-                        <strong className="text-slate-800">"{brandToDelete?.name}"</strong>? Hành động này có thể ảnh hưởng đến các cụm rạp đang trực thuộc thương hiệu này.
+                        <strong className="text-[#131416]">"{brandToDelete?.name}"</strong>? Hành động này có thể ảnh hưởng đến các cụm rạp đang trực thuộc thương hiệu này.
                     </p>
 
-                    <div className="flex items-center gap-2.5 w-full">
+                    <div className="flex items-center gap-2 w-full">
                         <button
                             type="button"
                             onClick={() => setOpenDeleteDialog(false)}
-                            className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition cursor-pointer"
+                            className="flex-1 h-8 rounded-md border border-[#e8eaec] text-[#131416] hover:bg-[#f4f6f8] text-xs font-medium transition-colors cursor-pointer"
                         >
                             Hủy bỏ
                         </button>
@@ -730,14 +705,14 @@ export default function BrandManagementPage() {
                             type="button"
                             disabled={isDeleting}
                             onClick={handleConfirmDelete}
-                            className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black shadow-md shadow-rose-500/20 flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                            className="flex-1 h-8 rounded-md bg-[#c4242a] hover:bg-[#831c1e] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
                         >
                             {isDeleting ? (
-                                <CircularProgress size={16} color="inherit" />
+                                <CircularProgress size={15} color="inherit" />
                             ) : (
                                 <>
-                                    <DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />
-                                    <span>Xác Nhận Xóa</span>
+                                    <DeleteOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                                    <span>Xác nhận xóa</span>
                                 </>
                             )}
                         </button>

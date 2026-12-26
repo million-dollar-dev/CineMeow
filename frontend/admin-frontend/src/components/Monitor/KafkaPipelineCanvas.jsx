@@ -44,26 +44,26 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
     };
 
     return (
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-xs space-y-3">
+        <div className="bg-white border border-[#e8eaec] rounded-lg p-3.5 space-y-3">
             {/* Broker Cluster Health Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#f4f6f8] border border-[#e8eaec] text-xs">
                 <div className="flex flex-wrap items-center gap-2">
                     <span
                         className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                            running ? "bg-emerald-500 animate-pulse" : "bg-slate-300"
+                            running ? "bg-[#1e7b4f]" : "bg-[#cdced1]"
                         }`}
                     />
-                    <span className="font-semibold text-slate-500">Brokers (click Kill/Recover):</span>
+                    <span className="font-semibold text-[#5d5f60]">Brokers (click Kill/Recover):</span>
                     <div className="flex flex-wrap items-center gap-1.5">
                         {brokers.map((b) => (
                             <button
                                 key={b.id}
                                 type="button"
                                 onClick={() => onToggleBroker(b.id)}
-                                className={`px-2 py-0.5 rounded-lg border font-mono font-bold transition cursor-pointer ${
+                                className={`px-2 py-0.5 rounded-md border tabular-nums font-semibold transition-colors cursor-pointer ${
                                     b.online
-                                        ? "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                        : "border-rose-300 bg-rose-50 text-rose-600 line-through hover:bg-rose-100"
+                                        ? "border-[#1e7b4f]/30 bg-[#dcfae5] text-[#04250e] hover:bg-[#c8f5d6]"
+                                        : "border-[#c4242a]/30 bg-[#ffedea] text-[#831c1e] line-through hover:bg-[#fbdad4]"
                                 }`}
                             >
                                 B{b.id}: {b.online ? "UP" : "DOWN"}
@@ -71,32 +71,32 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                         ))}
                     </div>
                 </div>
-                <div className="font-mono text-slate-500 font-medium">
+                <div className="tabular-nums text-[#5d5f60] font-medium">
                     RF={replicationFactor} &bull; min.isr={minIsr} &bull; acks={acks}
                 </div>
             </div>
 
-            {/* 4-Zone Architecture Diagram (Admin Light Palette) */}
-            <div className="w-full overflow-x-auto bg-slate-50/70 border border-slate-200/80 rounded-xl p-1.5">
+            {/* 4-Zone Architecture Diagram */}
+            <div className="w-full overflow-x-auto bg-[#f9fbfc] border border-[#e8eaec] rounded-lg p-1.5">
                 <svg viewBox="0 0 960 430" className="w-full min-w-[660px] lg:min-w-0 h-auto block select-none">
                     {/* Zones Background */}
                     <g>
-                        <rect x="8" y="8" width="138" height="412" rx="14" fill="#FFFFFF" fillOpacity="0.55" stroke="#CBD5E1" strokeDasharray="4 4" />
-                        <text x="77" y="28" textAnchor="middle" fill="#64748B" fontSize="12" fontWeight="700">1. PRODUCER</text>
+                        <rect x="8" y="8" width="138" height="412" rx="10" fill="#ffffff" fillOpacity="0.65" stroke="#d8dcdf" strokeDasharray="4 4" />
+                        <text x="77" y="28" textAnchor="middle" fill="#5d5f60" fontSize="12" fontWeight="700">1. PRODUCER</text>
 
-                        <rect x="156" y="8" width="170" height="412" rx="14" fill="#FFFFFF" fillOpacity="0.55" stroke="#CBD5E1" strokeDasharray="4 4" />
-                        <text x="241" y="28" textAnchor="middle" fill="#64748B" fontSize="12" fontWeight="700">2. MESSAGE</text>
+                        <rect x="156" y="8" width="170" height="412" rx="10" fill="#ffffff" fillOpacity="0.65" stroke="#d8dcdf" strokeDasharray="4 4" />
+                        <text x="241" y="28" textAnchor="middle" fill="#5d5f60" fontSize="12" fontWeight="700">2. MESSAGE</text>
 
-                        <rect x="338" y="8" width="216" height="412" rx="14" fill="#FFFFFF" fillOpacity="0.75" stroke="#CBD5E1" strokeWidth="1.5" />
-                        <text x="446" y="28" textAnchor="middle" fill="#0F172A" fontSize="12" fontWeight="700">
+                        <rect x="338" y="8" width="216" height="412" rx="10" fill="#ffffff" stroke="#d8dcdf" strokeWidth="1.5" />
+                        <text x="446" y="28" textAnchor="middle" fill="#131416" fontSize="12" fontWeight="700">
                             3. TOPIC ({domainCfg.topic})
                         </text>
-                        <text x="446" y="45" textAnchor="middle" fill="#64748B" fontSize="12">
+                        <text x="446" y="45" textAnchor="middle" fill="#5d5f60" fontSize="12">
                             {brokerCount}B &bull; {partitionCount} Partitions
                         </text>
 
-                        <rect x="566" y="8" width="386" height="412" rx="14" fill="#FFFFFF" fillOpacity="0.55" stroke="#CBD5E1" strokeDasharray="4 4" />
-                        <text x="759" y="28" textAnchor="middle" fill="#64748B" fontSize="12" fontWeight="700">
+                        <rect x="566" y="8" width="386" height="412" rx="10" fill="#ffffff" fillOpacity="0.65" stroke="#d8dcdf" strokeDasharray="4 4" />
+                        <text x="759" y="28" textAnchor="middle" fill="#5d5f60" fontSize="12" fontWeight="700">
                             4. CONSUMER GROUPS (FAN-OUT)
                         </text>
 
@@ -106,19 +106,19 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             y="46"
                             width="366"
                             height="226"
-                            rx="12"
-                            fill="#FFFFFF"
-                            stroke={consumerPaused ? "#F59E0B" : "#6366F1"}
+                            rx="10"
+                            fill="#ffffff"
+                            stroke={consumerPaused ? "#a86f0c" : "#1d5fbf"}
                             strokeWidth="1.5"
                         />
-                        <text x="588" y="66" fill="#0F172A" fontSize="12" fontWeight="700">
+                        <text x="588" y="66" fill="#131416" fontSize="12" fontWeight="700">
                             email-notification-group
                         </text>
                         <text
                             x="930"
                             y="66"
                             textAnchor="end"
-                            fill={consumerPaused ? "#D97706" : "#059669"}
+                            fill={consumerPaused ? "#a86f0c" : "#1e7b4f"}
                             fontSize="12"
                             fontWeight="700"
                         >
@@ -131,13 +131,13 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             y="282"
                             width="366"
                             height="62"
-                            rx="12"
-                            fill="#FFFFFF"
-                            stroke={analyticsGroup.enabled ? "#0284C7" : "#CBD5E1"}
+                            rx="10"
+                            fill="#ffffff"
+                            stroke={analyticsGroup.enabled ? "#0284c7" : "#d8dcdf"}
                             strokeWidth="1.5"
                             strokeDasharray={analyticsGroup.enabled ? undefined : "4 4"}
                         />
-                        <text x="588" y="302" fill="#0F172A" fontSize="12" fontWeight="700">
+                        <text x="588" y="302" fill="#131416" fontSize="12" fontWeight="700">
                             analytics-bi-group (CM-000021)
                         </text>
 
@@ -147,13 +147,13 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             y="352"
                             width="366"
                             height="62"
-                            rx="12"
-                            fill="#FFFFFF"
-                            stroke={txnGroup.enabled ? "#D97706" : "#CBD5E1"}
+                            rx="10"
+                            fill="#ffffff"
+                            stroke={txnGroup.enabled ? "#a86f0c" : "#d8dcdf"}
                             strokeWidth="1.5"
                             strokeDasharray={txnGroup.enabled ? undefined : "4 4"}
                         />
-                        <text x="588" y="372" fill="#0F172A" fontSize="12" fontWeight="700">
+                        <text x="588" y="372" fill="#131416" fontSize="12" fontWeight="700">
                             txn-ledger-group (CM-000020)
                         </text>
                     </g>
@@ -163,7 +163,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                         <path
                             d={bezierPath(ZONE_X.producer.x + ZONE_X.producer.w, 232, ZONE_X.message.x, 232)}
                             fill="none"
-                            stroke="#6366F1"
+                            stroke="#1d5fbf"
                             strokeWidth="2"
                             strokeOpacity="0.65"
                         />
@@ -177,9 +177,9 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                                     key={`m-p-${p.id}`}
                                     d={bezierPath(ZONE_X.message.x + ZONE_X.message.w, 232, p.pos.x - 96, p.pos.y)}
                                     fill="none"
-                                    stroke={!writable ? "#EF4444" : active ? "#6366F1" : "#CBD5E1"}
+                                    stroke={!writable ? "#c4242a" : active ? "#1d5fbf" : "#d8dcdf"}
                                     strokeWidth={active ? 2 : 1.2}
-                                    strokeOpacity={active ? 0.6 : 0.45}
+                                    strokeOpacity={active ? 0.65 : 0.55}
                                     strokeDasharray={active ? undefined : "4 4"}
                                 />
                             );
@@ -189,7 +189,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             w.partitions.map((pIdx) => {
                                 const p = partitions[pIdx];
                                 if (!p) return null;
-                                const stroke = p.offline ? "#EF4444" : consumerPaused ? "#F59E0B" : "#10B981";
+                                const stroke = p.offline ? "#c4242a" : consumerPaused ? "#a86f0c" : "#1e7b4f";
                                 return (
                                     <path
                                         key={`p-w-${pIdx}-${w.id}`}
@@ -207,7 +207,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             <path
                                 d={bezierPath(ZONE_X.topic.cx + 96, 250, 576, 313)}
                                 fill="none"
-                                stroke="#0284C7"
+                                stroke="#0284c7"
                                 strokeWidth="1.8"
                                 strokeOpacity="0.55"
                             />
@@ -216,7 +216,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             <path
                                 d={bezierPath(ZONE_X.topic.cx + 96, 280, 576, 383)}
                                 fill="none"
-                                stroke="#D97706"
+                                stroke="#a86f0c"
                                 strokeWidth="1.8"
                                 strokeOpacity="0.55"
                             />
@@ -230,44 +230,44 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             <rect
                                 width={ZONE_X.producer.w}
                                 height="108"
-                                rx="12"
-                                fill="#FFFFFF"
-                                stroke={running ? "#6366F1" : "#CBD5E1"}
-                                strokeWidth="2"
+                                rx="10"
+                                fill="#ffffff"
+                                stroke={running ? "#1d5fbf" : "#d8dcdf"}
+                                strokeWidth="1.8"
                             />
-                            <text x="63" y="28" textAnchor="middle" fill="#0F172A" fontSize="12" fontWeight="700">
+                            <text x="63" y="28" textAnchor="middle" fill="#131416" fontSize="12" fontWeight="700">
                                 {domainCfg.producerName}
                             </text>
-                            <text x="63" y="48" textAnchor="middle" fill="#64748B" fontSize="12">
+                            <text x="63" y="48" textAnchor="middle" fill="#5d5f60" fontSize="12">
                                 {domainCfg.sampleEvent}
                             </text>
-                            <text x="63" y="72" textAnchor="middle" fill="#6366F1" fontSize="12" fontWeight="700">
+                            <text x="63" y="72" textAnchor="middle" fill="#1d5fbf" fontSize="12" fontWeight="700">
                                 acks={acks}
                             </text>
-                            <text x="63" y="92" textAnchor="middle" fill="#64748B" fontSize="12">
+                            <text x="63" y="92" textAnchor="middle" fill="#5d5f60" fontSize="12">
                                 {running ? `${producerRate} msg/s` : "Stopped"}
                             </text>
                         </g>
 
                         {/* Message Envelope Node */}
                         <g transform={`translate(${ZONE_X.message.x}, 158)`}>
-                            <rect width={ZONE_X.message.w} height="148" rx="12" fill="#FFFFFF" stroke="#6366F1" strokeWidth="1.8" />
-                            <text x="10" y="22" fill="#64748B" fontSize="12" fontWeight="700">KEY</text>
-                            <rect x="10" y="30" width="138" height="28" rx="6" fill="#F8FAFC" stroke="#E2E8F0" />
-                            <text x="16" y="49" fill="#6366F1" fontSize="12" fontWeight="700">{lastEnvelope.key}</text>
-                            <text x="142" y="49" textAnchor="end" fill="#64748B" fontSize="12">&rarr;P{lastEnvelope.partition}</text>
+                            <rect width={ZONE_X.message.w} height="148" rx="10" fill="#ffffff" stroke="#1d5fbf" strokeWidth="1.6" />
+                            <text x="10" y="22" fill="#5d5f60" fontSize="12" fontWeight="700">KEY</text>
+                            <rect x="10" y="30" width="138" height="28" rx="6" fill="#f4f6f8" stroke="#e8eaec" />
+                            <text x="16" y="49" fill="#1d5fbf" fontSize="12" fontWeight="700">{lastEnvelope.key}</text>
+                            <text x="142" y="49" textAnchor="end" fill="#5d5f60" fontSize="12">&rarr;P{lastEnvelope.partition}</text>
 
-                            <text x="10" y="78" fill="#64748B" fontSize="12" fontWeight="700">VALUE</text>
-                            <rect x="10" y="86" width="138" height="48" rx="6" fill="#F8FAFC" stroke="#E2E8F0" />
-                            <text x="16" y="105" fill="#0F172A" fontSize="12">{lastEnvelope.payloadLine1}</text>
-                            <text x="16" y="124" fill="#64748B" fontSize="12">{lastEnvelope.payloadLine2}</text>
+                            <text x="10" y="78" fill="#5d5f60" fontSize="12" fontWeight="700">VALUE</text>
+                            <rect x="10" y="86" width="138" height="48" rx="6" fill="#f4f6f8" stroke="#e8eaec" />
+                            <text x="16" y="105" fill="#131416" fontSize="12">{lastEnvelope.payloadLine1}</text>
+                            <text x="16" y="124" fill="#5d5f60" fontSize="12">{lastEnvelope.payloadLine2}</text>
                         </g>
 
                         {/* Partition Nodes */}
                         {partitions.map((p) => {
                             const lag = Math.max(0, p.endOffset - p.committedNotifyOffset);
                             const writable = isWritable(p);
-                            const stroke = !writable || p.blockedMsg ? "#EF4444" : lag > 0 ? "#F59E0B" : "#CBD5E1";
+                            const stroke = !writable || p.blockedMsg ? "#c4242a" : lag > 0 ? "#a86f0c" : "#d8dcdf";
                             const yTop = p.pos.y - Math.round(p.h / 2);
                             const compact = p.h <= 42;
                             const leaderText =
@@ -276,15 +276,15 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
 
                             return (
                                 <g key={`part-${p.id}`} transform={`translate(${p.pos.x - 96}, ${yTop})`}>
-                                    <rect width="192" height={p.h} rx="10" fill="#FFFFFF" stroke={stroke} strokeWidth="1.8" />
-                                    <text x="10" y={compact ? 17 : 22} fill="#0F172A" fontSize="12" fontWeight="700">
+                                    <rect width="192" height={p.h} rx="8" fill="#ffffff" stroke={stroke} strokeWidth="1.6" />
+                                    <text x="10" y={compact ? 17 : 22} fill="#131416" fontSize="12" fontWeight="700">
                                         P{p.id} · {leaderText}
                                     </text>
                                     <text
                                         x="182"
                                         y={compact ? 17 : 22}
                                         textAnchor="end"
-                                        fill={lag > 0 ? "#D97706" : "#059669"}
+                                        fill={lag > 0 ? "#a86f0c" : "#1e7b4f"}
                                         fontSize="12"
                                         fontWeight="700"
                                     >
@@ -298,16 +298,16 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                                                     cx={16 + idx * 11}
                                                     cy={46}
                                                     r="3.5"
-                                                    fill={p.blockedMsg ? "#EF4444" : "#6366F1"}
+                                                    fill={p.blockedMsg ? "#c4242a" : "#1d5fbf"}
                                                 />
                                             ))
                                         ) : (
-                                            <text x="10" y="48" fill="#64748B" fontSize="12">
+                                            <text x="10" y="48" fill="#5d5f60" fontSize="12">
                                                 Offset: {p.committedNotifyOffset} / {p.endOffset}
                                             </text>
                                         )
                                     ) : (
-                                        <text x="10" y="33" fill="#64748B" fontSize="12">
+                                        <text x="10" y="33" fill="#5d5f60" fontSize="12">
                                             Off: {p.committedNotifyOffset}/{p.endOffset}
                                         </text>
                                     )}
@@ -318,8 +318,8 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                         {/* Consumer Group A Worker Threads */}
                         {workers.map((w) => {
                             const idle = w.partitions.length === 0;
-                            const stroke = w.blocked ? "#EF4444" : w.busy ? "#10B981" : idle ? "#F59E0B" : "#CBD5E1";
-                            const statusColor = w.blocked ? "#DC2626" : w.busy ? "#059669" : idle ? "#D97706" : "#64748B";
+                            const stroke = w.blocked ? "#c4242a" : w.busy ? "#1e7b4f" : idle ? "#a86f0c" : "#d8dcdf";
+                            const statusColor = w.blocked ? "#c4242a" : w.busy ? "#1e7b4f" : idle ? "#a86f0c" : "#5d5f60";
                             const yTop = w.pos.y - Math.round(w.h / 2);
                             const compact = w.h <= 36;
                             const partLabel = idle
@@ -330,11 +330,11 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
 
                             return (
                                 <g key={`worker-${w.id}`} transform={`translate(${w.pos.x}, ${yTop})`}>
-                                    <rect width="342" height={w.h} rx="8" fill="#F8FAFC" stroke={stroke} strokeWidth="1.5" />
-                                    <text x="10" y={compact ? 22 : 26} fill="#0F172A" fontSize="12" fontWeight="700">
+                                    <rect width="342" height={w.h} rx="8" fill="#f4f6f8" stroke={stroke} strokeWidth="1.5" />
+                                    <text x="10" y={compact ? 22 : 26} fill="#131416" fontSize="12" fontWeight="700">
                                         Consumer #{w.id}
                                     </text>
-                                    <text x="102" y={compact ? 22 : 26} fill="#64748B" fontSize="12">
+                                    <text x="102" y={compact ? 22 : 26} fill="#5d5f60" fontSize="12">
                                         [{partLabel}]
                                     </text>
                                     <text
@@ -352,7 +352,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                         })}
 
                         {/* Group B: Analytics Status */}
-                        <text x="588" y="328" fill={analyticsGroup.enabled ? "#334155" : "#94A3B8"} fontSize="12">
+                        <text x="588" y="328" fill={analyticsGroup.enabled ? "#131416" : "#787a7d"} fontSize="12">
                             {analyticsGroup.enabled
                                 ? `analytics-service • Processed: ${analyticsGroup.committed}`
                                 : "Disabled (bật trong tab Consumers)"}
@@ -361,7 +361,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             x="930"
                             y="328"
                             textAnchor="end"
-                            fill={analyticsGroup.enabled ? "#0284C7" : "#94A3B8"}
+                            fill={analyticsGroup.enabled ? "#0284c7" : "#787a7d"}
                             fontSize="12"
                             fontWeight="700"
                         >
@@ -373,7 +373,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                         </text>
 
                         {/* Group C: Txn Ledger Status */}
-                        <text x="588" y="398" fill={txnGroup.enabled ? "#334155" : "#94A3B8"} fontSize="12">
+                        <text x="588" y="398" fill={txnGroup.enabled ? "#131416" : "#787a7d"} fontSize="12">
                             {txnGroup.enabled
                                 ? `transaction-service • Ledger: ${txnGroup.committed}`
                                 : "Disabled (bật trong tab Consumers)"}
@@ -382,7 +382,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                             x="930"
                             y="398"
                             textAnchor="end"
-                            fill={txnGroup.enabled ? "#D97706" : "#94A3B8"}
+                            fill={txnGroup.enabled ? "#a86f0c" : "#787a7d"}
                             fontSize="12"
                             fontWeight="700"
                         >
@@ -408,7 +408,7 @@ const KafkaPipelineCanvas = ({ snapshot, onToggleBroker }) => {
                                     <circle cx={x} cy={y} r="9" fill={pt.color} fillOpacity="0.22" />
                                     <circle cx={x} cy={y} r="5.5" fill={pt.color} />
                                     {speed <= 0.5 && pt.tag && (
-                                        <text x={x} y={y - 11} textAnchor="middle" fill="#0F172A" fontSize="12" fontWeight="700">
+                                        <text x={x} y={y - 11} textAnchor="middle" fill="#131416" fontSize="12" fontWeight="700">
                                             {pt.tag}
                                         </text>
                                     )}

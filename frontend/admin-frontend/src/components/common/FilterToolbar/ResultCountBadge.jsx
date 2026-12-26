@@ -8,10 +8,9 @@ export default function ResultCountBadge({
 }) {
     return (
         <div
-            className={`px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-bold text-slate-600 flex items-center gap-2 shrink-0 ${className}`}
+            className={`px-2 py-1 text-xs font-medium text-[#5d5f60] tabular-nums flex items-center shrink-0 ${className}`}
         >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{label || `Hiển thị: ${count} ${unit}`}</span>
+            <span>{label || `${count} ${unit}`}</span>
         </div>
     );
 }

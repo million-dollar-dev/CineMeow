@@ -1,11 +1,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { DataGrid } from "@mui/x-data-grid";
-import {
-    Box,
-    Button,
-    Dialog,
-    Tooltip,
-} from "@mui/material";
+import { Box, Dialog, Tooltip } from "@mui/material";
 import { useDispatch } from "react-redux";
 
 // Material Icons
@@ -16,15 +11,11 @@ import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumb
 import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
 import WeekendOutlinedIcon from "@mui/icons-material/WeekendOutlined";
 import ChairOutlinedIcon from "@mui/icons-material/ChairOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import FilterListOutlinedIcon from "@mui/icons-material/FilterListOutlined";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import VerifiedIcon from "@mui/icons-material/Verified";
-import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import TableChartOutlinedIcon from "@mui/icons-material/TableChartOutlined";
 
 // Components, Services & Mock
@@ -58,7 +49,6 @@ export default function PricingManagementPage() {
         refetch,
     } = useGetAllBrandsQuery();
 
-    // Fallback merge
     const brands = useMemo(() => {
         const apiBrands = brandResponse?.data;
         if (apiBrands && apiBrands.length > 0) return apiBrands;
@@ -68,8 +58,6 @@ export default function PricingManagementPage() {
     // 2. Modals state
     const [openModal, setOpenModal] = useState(false);
     const [selectedBrand, setSelectedBrand] = useState(null);
-
-    // Quick Preview Dialog state
     const [previewBrand, setPreviewBrand] = useState(null);
 
     // 3. Filter & Search states
@@ -86,7 +74,6 @@ export default function PricingManagementPage() {
     // 4. Statistics Calculation
     const totalBrands = brands.length;
 
-    // Stat Cards Configuration
     const stats = useMemo(
         () => [
             {
@@ -95,7 +82,7 @@ export default function PricingManagementPage() {
                 subtitle: "Áp dụng chính sách toàn quốc",
                 icon: <StorefrontOutlinedIcon fontSize="medium" />,
                 bigIcon: <StorefrontOutlinedIcon fontSize="inherit" />,
-                bgColor: "#1976d2", // Indigo / Violet
+                bgColor: "#1976d2",
             },
             {
                 title: "Vé 2D tiêu chuẩn",
@@ -103,7 +90,7 @@ export default function PricingManagementPage() {
                 subtitle: "Định mức vé đơn 2D phổ thông",
                 icon: <ConfirmationNumberOutlinedIcon fontSize="medium" />,
                 bigIcon: <ConfirmationNumberOutlinedIcon fontSize="inherit" />,
-                bgColor: "#2e7d32", // Emerald
+                bgColor: "#2e7d32",
             },
             {
                 title: "Vé IMAX / 4DX",
@@ -111,7 +98,7 @@ export default function PricingManagementPage() {
                 subtitle: "Định mức phòng chiếu công nghệ cao",
                 icon: <WorkspacePremiumOutlinedIcon fontSize="medium" />,
                 bigIcon: <WorkspacePremiumOutlinedIcon fontSize="inherit" />,
-                bgColor: "#f57c00", // Amber
+                bgColor: "#f57c00",
             },
             {
                 title: "Định dạng phòng chiếu",
@@ -119,7 +106,7 @@ export default function PricingManagementPage() {
                 subtitle: "Chuẩn 2D, 3D, IMAX & 4DX",
                 icon: <TableChartOutlinedIcon fontSize="medium" />,
                 bigIcon: <TableChartOutlinedIcon fontSize="inherit" />,
-                bgColor: "#7c3aed", // Violet
+                bgColor: "#0284c7",
             },
         ],
         [totalBrands]
@@ -145,7 +132,6 @@ export default function PricingManagementPage() {
         return list;
     }, [brands, searchQuery, sortBy]);
 
-    // Handle Toast for API errors
     useEffect(() => {
         if (isError) {
             dispatch(
@@ -157,7 +143,6 @@ export default function PricingManagementPage() {
         }
     }, [isError, error, dispatch]);
 
-    // Handlers
     const handleRefresh = () => {
         setIsRefreshing(true);
         refetch();
@@ -179,7 +164,7 @@ export default function PricingManagementPage() {
     const columns = [
         {
             field: "brandInfo",
-            headerName: "Chuỗi Rạp Chiếu",
+            headerName: "Chuỗi rạp chiếu",
             flex: 1.4,
             minWidth: 280,
             sortable: false,
@@ -187,50 +172,42 @@ export default function PricingManagementPage() {
                 const row = params.row;
                 return (
                     <div className="flex items-center gap-3.5 py-2 w-full min-w-0">
-                        {/* Logo Thumbnail */}
                         <div
                             onClick={() => setPreviewBrand(row)}
-                            className="relative w-14 h-14 rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-2xs shrink-0 group/img cursor-pointer hover:shadow-md transition-all flex items-center justify-center p-1"
+                            className="relative w-12 h-12 rounded-xl overflow-hidden bg-white border border-[#e8eaec] shrink-0 group/img cursor-pointer flex items-center justify-center p-1"
                         >
                             <img
                                 src={row.logoUrl}
                                 alt={row.name}
-                                className="w-full h-full object-contain group-hover/img:scale-110 transition-transform duration-300"
+                                className="w-full h-full object-contain group-hover/img:scale-105 transition-transform duration-300"
                                 onError={(e) => {
                                     e.currentTarget.src =
                                         "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=150";
                                 }}
                             />
                             <div className="absolute inset-0 bg-black/35 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white">
-                                <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
+                                <VisibilityOutlinedIcon sx={{ fontSize: 16 }} />
                             </div>
                         </div>
 
-                        {/* Title & Badges */}
                         <div className="min-w-0 flex-1 py-1 flex flex-col justify-center">
                             <div className="flex items-center gap-1.5">
                                 <h3
                                     onClick={() => setPreviewBrand(row)}
-                                    className="text-sm font-extrabold text-slate-900 truncate hover:text-violet-600 cursor-pointer transition-colors leading-snug"
+                                    className="text-sm font-semibold text-[#131416] truncate hover:text-[#1d5fbf] cursor-pointer transition-colors leading-snug"
                                     title={row.name}
                                 >
                                     {row.name}
                                 </h3>
-                                <VerifiedIcon sx={{ fontSize: 15 }} className="text-indigo-600 shrink-0" />
+                                <VerifiedIcon sx={{ fontSize: 15 }} className="text-[#1d5fbf] shrink-0" />
                             </div>
 
-                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                                <span
-                                    className="inline-flex items-center justify-center text-[10px] font-black uppercase px-2 rounded-md bg-violet-50 text-violet-700 border border-violet-100 shadow-2xs shrink-0 select-none"
-                                    style={{ height: "20px", minHeight: "20px", maxHeight: "20px", lineHeight: "1" }}
-                                >
+                            <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                <code className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded bg-[#eef4fc] text-[#1d5fbf] border border-[#1d5fbf]/20 shrink-0">
                                     ID: #{String(row.id).slice(-4)}
-                                </span>
-                                <span
-                                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 select-none"
-                                    style={{ height: "20px", minHeight: "20px", maxHeight: "20px", lineHeight: "1" }}
-                                >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                </code>
+                                <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded bg-[#dcfae5] text-[#04250e] border border-[#1e7b4f]/20 shrink-0">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#1e7b4f]" />
                                     <span>Biểu phí hiệu lực</span>
                                 </span>
                             </div>
@@ -241,31 +218,27 @@ export default function PricingManagementPage() {
         },
         {
             field: "pricingOverview",
-            headerName: "Biểu Phí Khái Quát Theo Định Dạng",
+            headerName: "Biểu phí theo định dạng",
             flex: 1.8,
             minWidth: 360,
             sortable: false,
-            renderCell: (params) => {
+            renderCell: () => {
                 return (
-                    <div className="flex items-center gap-2 py-2 w-full flex-wrap">
-                        {/* 2D Tag */}
-                        <div className="px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200/80 text-[11px] font-extrabold text-blue-800 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                    <div className="flex items-center gap-2 py-2 w-full flex-wrap tabular-nums">
+                        <div className="px-2.5 py-1 rounded-lg bg-[#eef4fc] border border-[#1d5fbf]/20 text-[11px] font-semibold text-[#1d5fbf] flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#1d5fbf]" />
                             <span>2D: 80k - 180k ₫</span>
                         </div>
-                        {/* 3D Tag */}
-                        <div className="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200/80 text-[11px] font-extrabold text-emerald-800 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                        <div className="px-2.5 py-1 rounded-lg bg-[#dcfae5] border border-[#1e7b4f]/20 text-[11px] font-semibold text-[#04250e] flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#1e7b4f]" />
                             <span>3D: 110k - 250k ₫</span>
                         </div>
-                        {/* IMAX Tag */}
-                        <div className="px-2.5 py-1 rounded-xl bg-violet-50 border border-violet-200/80 text-[11px] font-extrabold text-violet-800 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-violet-600" />
+                        <div className="px-2.5 py-1 rounded-lg bg-[#fffbeb] border border-[#a86f0c]/25 text-[11px] font-semibold text-[#92400e] flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#a86f0c]" />
                             <span>IMAX: 180k - 390k ₫</span>
                         </div>
-                        {/* 4DX Tag */}
-                        <div className="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200/80 text-[11px] font-extrabold text-rose-800 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
+                        <div className="px-2.5 py-1 rounded-lg bg-[#ffedea] border border-[#c4242a]/20 text-[11px] font-semibold text-[#831c1e] flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#c4242a]" />
                             <span>4DX: 200k - 420k ₫</span>
                         </div>
                     </div>
@@ -274,7 +247,7 @@ export default function PricingManagementPage() {
         },
         {
             field: "seatClasses",
-            headerName: "Hạng Ghế Áp Dụng",
+            headerName: "Hạng ghế áp dụng",
             width: 180,
             sortable: false,
             headerAlign: "center",
@@ -282,13 +255,13 @@ export default function PricingManagementPage() {
             renderCell: () => {
                 return (
                     <div className="flex items-center justify-center gap-2 py-1 w-full">
-                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs border border-slate-200/80">
+                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#f5f7fb] text-[#131416] font-medium text-xs border border-[#e8eaec]">
                             <ChairOutlinedIcon sx={{ fontSize: 14 }} />
-                            <span>Ghế Đơn</span>
+                            <span>Ghế đơn</span>
                         </div>
-                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 font-bold text-xs border border-rose-200/80">
+                        <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#ffedea] text-[#831c1e] font-medium text-xs border border-[#c4242a]/20">
                             <WeekendOutlinedIcon sx={{ fontSize: 14 }} />
-                            <span>Ghế Đôi</span>
+                            <span>Ghế đôi</span>
                         </div>
                     </div>
                 );
@@ -297,35 +270,33 @@ export default function PricingManagementPage() {
         {
             field: "actions",
             headerName: "Thao tác",
-            width: 280,
-            minWidth: 260,
+            width: 240,
+            minWidth: 230,
             sortable: false,
             filterable: false,
             disableColumnMenu: true,
-            headerAlign: "center",
-            align: "center",
+            headerAlign: "right",
+            align: "right",
             renderCell: (params) => {
                 const row = params.row;
                 return (
-                    <div className="flex items-center justify-center gap-2 w-full h-full pr-1">
-                        {/* Quick View Button */}
+                    <div className="flex items-center justify-end gap-2 w-full h-full pr-1">
                         <Tooltip title="Xem nhanh bảng giá" arrow>
                             <button
                                 type="button"
                                 onClick={() => setPreviewBrand(row)}
-                                className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                                className="h-8 px-2.5 rounded-lg border border-[#e8eaec] bg-white text-[#5d5f60] hover:text-[#131416] hover:bg-[#f5f7fb] text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                             >
                                 <VisibilityOutlinedIcon sx={{ fontSize: 15 }} />
                                 <span>Xem nhanh</span>
                             </button>
                         </Tooltip>
 
-                        {/* Edit Pricing Matrix Button */}
                         <Tooltip title="Thiết lập ma trận giá vé chi tiết" arrow>
                             <button
                                 type="button"
                                 onClick={() => handleOpenEditModal(row)}
-                                className="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200/80 text-xs font-black transition flex items-center gap-1.5 cursor-pointer shadow-2xs hover:shadow-xs shrink-0 whitespace-nowrap"
+                                className="h-8 px-3 rounded-lg bg-[#eef4fc] hover:bg-[#e1ecfa] text-[#1d5fbf] border border-[#1d5fbf]/25 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                             >
                                 <EditOutlinedIcon sx={{ fontSize: 15 }} />
                                 <span>Tùy chỉnh giá</span>
@@ -338,60 +309,42 @@ export default function PricingManagementPage() {
     ];
 
     return (
-        <div className="py-6 space-y-6">
-            {/* 1. PAGE HEADER (STANDARD PAGE HEADER BANNER) */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="space-y-5">
+            {/* 1. PAGE HEADER */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#f0f1f2]">
                 <div>
-                    <h2 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                        <PaymentsOutlinedIcon className="text-violet-600" />
-                        <span>Bảng Giá Vé Rạp</span>
+                    <h2 className="text-[20px] font-bold text-[#131416] tracking-tight flex items-center gap-2">
+                        <PaymentsOutlinedIcon className="text-[#1d5fbf]" sx={{ fontSize: 22 }} />
+                        <span>Bảng giá vé rạp</span>
                     </h2>
-                    <p className="text-xs text-slate-400 font-medium mt-1">
+                    <p className="text-xs text-[#5d5f60] mt-0.5">
                         Quản lý biểu phí vé xem phim theo từng chuỗi thương hiệu, định dạng phòng chiếu (2D, 3D, IMAX, 4DX) và phân hạng ghế
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                    <Button
-                        variant="outlined"
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
                         onClick={handleRefresh}
-                        startIcon={<RefreshOutlinedIcon className={isRefreshing ? "animate-spin" : ""} />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 700,
-                            fontSize: "12px",
-                            borderRadius: "12px",
-                            borderColor: "#E2E8F0",
-                            color: "#475569",
-                            "&:hover": { borderColor: "#CBD5E1", backgroundColor: "#F8FAFC" },
-                        }}
+                        className="h-8 px-3 rounded-lg border border-[#e8eaec] bg-white hover:bg-[#f5f7fb] text-[#131416] text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        Làm mới
-                    </Button>
+                        <RefreshOutlinedIcon sx={{ fontSize: 15 }} className={isRefreshing ? "animate-spin" : ""} />
+                        <span>Làm mới</span>
+                    </button>
 
-                    <Button
-                        variant="contained"
+                    <button
+                        type="button"
                         onClick={() => handleOpenEditModal(brands[0] || null)}
-                        startIcon={<PaymentsOutlinedIcon />}
-                        sx={{
-                            textTransform: "none",
-                            fontWeight: 800,
-                            fontSize: "12px",
-                            borderRadius: "12px",
-                            background: "linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%)",
-                            boxShadow: "0 10px 20px -5px rgba(124, 58, 237, 0.3)",
-                            "&:hover": {
-                                background: "linear-gradient(135deg, #6D28D9 0%, #4338CA 100%)",
-                            },
-                        }}
+                        className="h-8 px-3.5 rounded-lg bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                        Tùy chỉnh giá vé chuỗi rạp
-                    </Button>
+                        <PaymentsOutlinedIcon sx={{ fontSize: 15 }} />
+                        <span>Tùy chỉnh giá vé chuỗi rạp</span>
+                    </button>
                 </div>
             </div>
 
             {/* 2. STATS KPI CARDS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {stats.map((stat, index) => (
                     <StatCard
                         key={index}
@@ -408,7 +361,6 @@ export default function PricingManagementPage() {
 
             {/* 3. FILTER & SEARCH TOOLBAR */}
             <FilterToolbar className="flex flex-col md:flex-row items-center justify-between gap-4 space-y-0">
-                {/* Search input */}
                 <SearchInput
                     value={searchQuery}
                     onChange={setSearchQuery}
@@ -416,7 +368,6 @@ export default function PricingManagementPage() {
                     className="relative flex-1 min-w-[240px] max-w-md w-full"
                 />
 
-                {/* Sort selector & Actions */}
                 <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-3 flex-wrap">
                     <FilterSelect
                         icon={<FilterListOutlinedIcon sx={{ fontSize: 16 }} />}
@@ -445,9 +396,8 @@ export default function PricingManagementPage() {
                     width: "100%",
                     height: 640,
                     backgroundColor: "#ffffff",
-                    borderRadius: "20px",
-                    border: "1px solid #E2E8F0",
-                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+                    borderRadius: "12px",
+                    border: "1px solid #e8eaec",
                     overflow: "hidden",
                 }}
             >
@@ -456,7 +406,7 @@ export default function PricingManagementPage() {
                     columns={columns}
                     loading={isLoading}
                     disableRowSelectionOnClick
-                    rowHeight={100}
+                    rowHeight={92}
                     paginationModel={paginationModel}
                     onPaginationModelChange={setPaginationModel}
                     pageSizeOptions={[5, 10, 20]}
@@ -464,31 +414,29 @@ export default function PricingManagementPage() {
                     sx={{
                         border: "none",
                         "& .MuiDataGrid-columnHeaders": {
-                            backgroundColor: "#F8FAFC",
-                            borderBottom: "1px solid #E2E8F0",
-                            color: "#475569",
+                            backgroundColor: "#f9fbfc",
+                            borderBottom: "1px solid #e8eaec",
+                            color: "#5d5f60",
                             fontSize: "12px",
-                            fontWeight: 800,
-                            textTransform: "uppercase",
-                            letterSpacing: "0.05em",
+                            fontWeight: 600,
                         },
                         "& .MuiDataGrid-row": {
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             "&:hover": {
-                                backgroundColor: "#F8FAFC",
+                                backgroundColor: "#f9fbfc",
                             },
                         },
                         "& .MuiDataGrid-cell": {
                             display: "flex",
                             alignItems: "center",
-                            borderBottom: "1px solid #F1F5F9",
+                            borderBottom: "1px solid #f0f1f2",
                             lineHeight: "normal !important",
                         },
                         "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
                             outline: "none !important",
                         },
                         "& .MuiDataGrid-footerContainer": {
-                            borderTop: "1px solid #E2E8F0",
+                            borderTop: "1px solid #e8eaec",
                         },
                     }}
                 />
@@ -509,22 +457,21 @@ export default function PricingManagementPage() {
                 fullWidth
                 slotProps={{
                     paper: {
+                        elevation: 0,
                         sx: {
-                            borderRadius: "24px",
+                            borderRadius: "12px",
                             overflow: "hidden",
-                            background: "#090A10",
-                            color: "#ffffff",
-                            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+                            background: "#ffffff",
+                            border: "1px solid #e8eaec",
                         },
                     },
                 }}
             >
                 {previewBrand && (
-                    <div className="p-6 space-y-4">
-                        {/* Header */}
-                        <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+                    <div className="flex flex-col">
+                        <div className="px-6 py-4 border-b border-[#f0f1f2] flex items-center justify-between bg-white">
                             <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-xl bg-white p-1 border border-white/20 shadow-md shrink-0 flex items-center justify-center overflow-hidden">
+                                <div className="w-10 h-10 rounded-lg bg-white p-1 border border-[#e8eaec] shrink-0 flex items-center justify-center overflow-hidden">
                                     <img
                                         src={previewBrand.logoUrl}
                                         alt={previewBrand.name}
@@ -532,67 +479,67 @@ export default function PricingManagementPage() {
                                     />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-black text-white leading-tight">
-                                        Bảng Giá: {previewBrand.name}
+                                    <h3 className="text-base font-semibold text-[#131416] leading-tight">
+                                        Bảng giá: {previewBrand.name}
                                     </h3>
-                                    <span className="text-xs text-zinc-400 font-semibold">
-                                        Biểu phí niêm yết theo định dạng & loại ghế
+                                    <span className="text-xs text-[#5d5f60]">
+                                        Biểu phí niêm yết theo định dạng &amp; loại ghế
                                     </span>
                                 </div>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setPreviewBrand(null)}
-                                className="w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition cursor-pointer"
+                                className="w-8 h-8 rounded-md hover:bg-[#ebedee] text-[#5d5f60] hover:text-[#131416] flex items-center justify-center transition-colors cursor-pointer"
                             >
-                                <CloseOutlinedIcon sx={{ fontSize: 16 }} />
+                                <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                             </button>
                         </div>
 
-                        {/* Matrix Table */}
-                        <div className="rounded-2xl border border-zinc-800 overflow-hidden bg-zinc-950/70">
-                            <table className="w-full text-left text-xs border-collapse">
-                                <thead>
-                                    <tr className="bg-zinc-900 text-[11px] font-extrabold uppercase text-zinc-400 border-b border-zinc-800">
-                                        <th className="p-3">Định Dạng</th>
-                                        <th className="p-3 text-right">Ghế Đơn (Normal)</th>
-                                        <th className="p-3 text-right">Ghế Đôi (Couple)</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-zinc-800/80">
-                                    {ROOM_TYPES.map((fmt) => {
-                                        const cfg = ROOM_FORMAT_CONFIG[fmt];
-                                        const norm = DEFAULT_BRAND_PRICING.find(
-                                            (p) => p.roomType === fmt && p.seatType === "NORMAL"
-                                        );
-                                        const coup = DEFAULT_BRAND_PRICING.find(
-                                            (p) => p.roomType === fmt && p.seatType === "COUPLE"
-                                        );
-                                        return (
-                                            <tr key={fmt} className="hover:bg-zinc-900/50">
-                                                <td className="p-3 font-bold text-white flex items-center gap-2">
-                                                    <span className={`w-2 h-2 rounded-full ${cfg.pillColor}`} />
-                                                    <span>{cfg.label}</span>
-                                                </td>
-                                                <td className="p-3 text-right font-extrabold text-zinc-200">
-                                                    {(norm?.price || 85000).toLocaleString("vi-VN")} ₫
-                                                </td>
-                                                <td className="p-3 text-right font-extrabold text-rose-400">
-                                                    {(coup?.price || 180000).toLocaleString("vi-VN")} ₫
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
+                        <div className="px-6 py-5 bg-white">
+                            <div className="rounded-lg border border-[#e8eaec] overflow-hidden bg-white">
+                                <table className="w-full text-left text-xs border-collapse">
+                                    <thead>
+                                        <tr className="bg-[#f4f6f8] text-xs font-semibold text-[#5d5f60] border-b border-[#e8eaec]">
+                                            <th className="p-3">Định dạng</th>
+                                            <th className="p-3 text-right">Ghế đơn (Normal)</th>
+                                            <th className="p-3 text-right">Ghế đôi (Couple)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-[#f0f1f2] tabular-nums">
+                                        {ROOM_TYPES.map((fmt) => {
+                                            const cfg = ROOM_FORMAT_CONFIG[fmt];
+                                            const norm = DEFAULT_BRAND_PRICING.find(
+                                                (p) => p.roomType === fmt && p.seatType === "NORMAL"
+                                            );
+                                            const coup = DEFAULT_BRAND_PRICING.find(
+                                                (p) => p.roomType === fmt && p.seatType === "COUPLE"
+                                            );
+                                            return (
+                                                <tr key={fmt} className="hover:bg-[#f9fbfc]">
+                                                    <td className="p-3 font-semibold text-[#131416] flex items-center gap-2">
+                                                        <span className={`w-2 h-2 rounded-full ${cfg.pillColor}`} />
+                                                        <span>{cfg.label}</span>
+                                                    </td>
+                                                    <td className="p-3 text-right font-semibold text-[#131416]">
+                                                        {(norm?.price || 85000).toLocaleString("vi-VN")} ₫
+                                                    </td>
+                                                    <td className="p-3 text-right font-semibold text-[#1d5fbf]">
+                                                        {(coup?.price || 180000).toLocaleString("vi-VN")} ₫
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
-                        {/* Actions */}
-                        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-zinc-800">
+                        <div className="px-6 py-3.5 border-t border-[#f0f1f2] bg-[#f4f6f8]/60 flex items-center justify-end gap-2">
                             <button
                                 type="button"
                                 onClick={() => setPreviewBrand(null)}
-                                className="px-4 py-2 rounded-xl border border-zinc-700 text-zinc-300 hover:bg-zinc-800 text-xs font-bold transition cursor-pointer"
+                                className="h-8 px-3.5 rounded-md border border-[#e8eaec] bg-white text-[#131416] hover:bg-[#f4f6f8] text-xs font-medium transition-colors cursor-pointer"
                             >
                                 Đóng
                             </button>
@@ -603,10 +550,10 @@ export default function PricingManagementPage() {
                                     setPreviewBrand(null);
                                     handleOpenEditModal(b);
                                 }}
-                                className="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-black shadow-md shadow-violet-500/20 flex items-center gap-1.5 transition cursor-pointer"
+                                className="h-8 px-4 rounded-md bg-[#1d5fbf] hover:bg-[#174ca0] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                             >
                                 <EditOutlinedIcon sx={{ fontSize: 15 }} />
-                                <span>Chỉnh Sửa Biểu Giá</span>
+                                <span>Chỉnh sửa biểu giá</span>
                             </button>
                         </div>
                     </div>

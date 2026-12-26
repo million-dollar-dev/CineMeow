@@ -10,8 +10,8 @@ const RootLayout = () => {
         return state.snackbar;
     });
 
-    const { data: genres } = useGetAllGenresQuery();
-    const {data: brands} = useGetAllBrandsQuery();
+    useGetAllGenresQuery();
+    useGetAllBrandsQuery();
 
     const dispatch = useDispatch();
     return (

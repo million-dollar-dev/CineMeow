@@ -2,48 +2,51 @@
 
 @layer theme {
     @theme {
-        --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-        /* Unified Admin Light Palette */
-        --color-admin-bg: #F8FAFC;
-        --color-admin-surface: #FFFFFF;
-        --color-admin-card: #FFFFFF;
-        --color-admin-border: #E2E8F0;
-        --color-admin-border-subtle: #F1F5F9;
-        
+        /* Framed-sheet L-frame & operational canvas tokens */
+        --color-frame: #f5f7fb;
+        --color-sheet: #ffffff;
+        --color-raised: #f4f6f8;
+        --color-active: #ebedee;
+        --color-edge: #e8eaec;
+        --color-rule: #f0f1f2;
+        --color-control: #cdced1;
+
         /* Text hierarchy */
-        --color-admin-text: #0F172A;
-        --color-admin-text-muted: #64748B;
-        --color-admin-text-subtle: #94A3B8;
+        --color-ink: #131416;
+        --color-muted: #5d5f60;
 
-        /* Brand Colors (Aligned with CineMeow client #7f5af0 / #6366f1) */
-        --color-violet: #7F5AF0;
-        --color-violet-light: #9B7BF7;
-        --color-violet-dark: #6243D4;
-        
-        --color-admin-primary: #6366F1;
-        --color-admin-primary-hover: #4F46E5;
-        --color-admin-accent: #7F5AF0;
+        /* Data & primary action accent (CineMeow slate-teal, never violet/indigo) */
+        --color-accent: #1d5fbf;
+        --color-accent-hover: #174ca0;
+        --color-accent-soft: #eef4fc;
+        --color-data-secondary: #0e7490;
+        --color-data-amber: #a86f0c;
 
-        /* Status Colors */
-        --color-admin-success: #10B981;
-        --color-admin-warning: #F59E0B;
-        --color-admin-danger: #EF4444;
-        --color-admin-info: #0284C7;
-
-        /* Shadow system */
-        --shadow-admin-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-        --shadow-admin-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-        --shadow-admin-lg: 0 10px 25px -3px rgb(0 0 0 / 0.07), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-        --shadow-admin-card: 0 10px 30px -5px rgba(15, 23, 42, 0.06);
+        /* Semantic status tones */
+        --color-positive: #1e7b4f;
+        --color-positive-bg: #dcfae5;
+        --color-positive-text: #04250e;
+        --color-negative: #c4242a;
+        --color-negative-bg: #ffedea;
+        --color-negative-text: #831c1e;
+        --color-warning: #92400e;
+        --color-warning-bg: #fffbeb;
     }
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #f5f7fb;
+    color: #131416;
+}
+
+code,
+kbd,
+samp,
+.font-id {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import AdminModalLayout from "../AdminModalLayout.jsx";
-import { ADMIN_ROLES, ACCOUNT_STATUS_CONFIG, CINEMA_BRANCH_OPTIONS } from "../../constants/accountConstants.js";
+import { ADMIN_ROLES, CINEMA_BRANCH_OPTIONS } from "../../constants/accountConstants.js";
 
 // Icons
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
@@ -21,10 +21,11 @@ export default function AdminAccountModal({
     mode = "add",
     accountData,
     onSubmit,
+    onSave,
 }) {
     const isAdd = mode === "add";
+    const saveHandler = onSubmit || onSave;
 
-    // Form state
     const [formData, setFormData] = useState({
         fullName: "",
         username: "",
@@ -34,7 +35,6 @@ export default function AdminAccountModal({
         role: "CINEMA_MANAGER",
         assignedCinema: CINEMA_BRANCH_OPTIONS[0].name,
         status: "ACTIVE",
-        twoFactorEnabled: false,
         notes: "",
     });
 
@@ -42,7 +42,6 @@ export default function AdminAccountModal({
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    // Sync form state on open/edit
     useEffect(() => {
         if (accountData && !isAdd) {
             setFormData({
@@ -50,7 +49,7 @@ export default function AdminAccountModal({
                 username: accountData.username || "",
                 email: accountData.email || "",
                 phoneNumber: accountData.phoneNumber || "",
-                password: "", // Do not populate password on edit
+                password: "",
                 role: accountData.role || "CINEMA_MANAGER",
                 assignedCinema: accountData.assignedCinema || CINEMA_BRANCH_OPTIONS[0].name,
                 status: accountData.status || "ACTIVE",
@@ -87,7 +86,8 @@ export default function AdminAccountModal({
         else if (formData.username.length < 4) newErrors.username = "Tên đăng nhập tối thiểu 4 ký tự";
 
         if (!formData.email.trim()) newErrors.email = "Vui lòng nhập email";
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = "Email không đúng định dạng";
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
+            newErrors.email = "Email không đúng định dạng";
 
         if (!formData.phoneNumber.trim()) newErrors.phoneNumber = "Vui lòng nhập số điện thoại";
 
@@ -101,18 +101,20 @@ export default function AdminAccountModal({
     };
 
     const handleSubmit = (e) => {
-        e.preventDefault();
+        if (e) e.preventDefault();
         if (!validate()) return;
 
         setIsSubmitting(true);
         setTimeout(() => {
-            onSubmit({
-                ...(accountData || {}),
-                ...formData,
-                id: accountData?.id || `ADM-${String(Math.floor(Math.random() * 900) + 100)}`,
-                lastLogin: accountData?.lastLogin || new Date().toISOString(),
-                createdAt: accountData?.createdAt || new Date().toISOString(),
-            });
+            if (saveHandler) {
+                saveHandler({
+                    ...(accountData || {}),
+                    ...formData,
+                    id: accountData?.id || `ADM-${String(Math.floor(Math.random() * 900) + 100)}`,
+                    lastLogin: accountData?.lastLogin || new Date().toISOString(),
+                    createdAt: accountData?.createdAt || new Date().toISOString(),
+                });
+            }
             setIsSubmitting(false);
             onClose();
         }, 300);
@@ -127,7 +129,7 @@ export default function AdminAccountModal({
             maxWidth="md"
             mode={mode}
             icon={isAdd ? <PersonAddAlt1OutlinedIcon /> : <ManageAccountsOutlinedIcon />}
-            title={isAdd ? "Thêm Quản Trị Viên Mới" : "Cập Nhật Tài Khoản Quản Trị"}
+            title={isAdd ? "Thêm quản trị viên mới" : "Cập nhật tài khoản quản trị"}
             subtitle={
                 isAdd
                     ? "Cấp phát tài khoản nhân sự mới và phân quyền vai trò vận hành hệ thống CineMeow"
@@ -139,105 +141,118 @@ export default function AdminAccountModal({
             submitLabel={isAdd ? "Tạo tài khoản" : "Lưu thay đổi"}
             requiredHint="* Trường thông tin bắt buộc"
         >
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
+            <form onSubmit={handleSubmit} className="p-6 space-y-5 bg-white">
                 {/* 1. Basic Profile Section */}
                 <div className="space-y-4">
-                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <BadgeOutlinedIcon sx={{ fontSize: 16 }} className="text-violet-600" />
-                        <span>Thông tin cá nhân & Tài khoản</span>
+                    <h3 className="text-xs font-semibold text-[#131416] flex items-center gap-2 border-b border-[#f0f1f2] pb-2">
+                        <BadgeOutlinedIcon sx={{ fontSize: 16 }} className="text-[#1d5fbf]" />
+                        <span>Thông tin cá nhân &amp; Tài khoản</span>
                     </h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {/* Full Name */}
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                Họ và tên <span className="text-rose-500">*</span>
+                            <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                Họ và tên <span className="text-[#c4242a]">*</span>
                             </label>
                             <input
                                 type="text"
                                 placeholder="Ví dụ: Nguyễn Hoàng Tuấn"
                                 value={formData.fullName}
                                 onChange={(e) => handleChange("fullName", e.target.value)}
-                                className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border bg-slate-50/60 transition shadow-2xs ${
+                                className={`w-full px-3.5 py-2 text-xs font-medium rounded-lg border bg-[#f9fbfc] transition-colors ${
                                     errors.fullName
-                                        ? "border-rose-300 focus:border-rose-500 ring-2 ring-rose-500/10"
-                                        : "border-slate-200 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none"
+                                        ? "border-[#c4242a]"
+                                        : "border-[#e8eaec] focus:bg-white focus:border-[#1d5fbf] focus:outline-none"
                                 }`}
                             />
-                            {errors.fullName && <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.fullName}</p>}
+                            {errors.fullName && (
+                                <p className="text-[11px] text-[#c4242a] font-medium mt-1">{errors.fullName}</p>
+                            )}
                         </div>
 
-                        {/* Username */}
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                Tên đăng nhập (Username) <span className="text-rose-500">*</span>
+                            <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                Tên đăng nhập (Username) <span className="text-[#c4242a]">*</span>
                             </label>
                             <div className="relative">
-                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">@</span>
+                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#5d5f60]">
+                                    @
+                                </span>
                                 <input
                                     type="text"
                                     placeholder="tuan.admin"
                                     disabled={!isAdd}
                                     value={formData.username}
-                                    onChange={(e) => handleChange("username", e.target.value.toLowerCase().replace(/\s+/g, ""))}
-                                    className={`w-full pl-8 pr-3.5 py-2.5 text-xs font-medium rounded-xl border transition shadow-2xs ${
+                                    onChange={(e) =>
+                                        handleChange("username", e.target.value.toLowerCase().replace(/\s+/g, ""))
+                                    }
+                                    className={`w-full pl-8 pr-3.5 py-2 text-xs font-medium rounded-lg border transition-colors ${
                                         !isAdd
-                                            ? "bg-slate-100/80 border-slate-200 text-slate-500 cursor-not-allowed"
+                                            ? "bg-[#f4f6f8] border-[#e8eaec] text-[#5d5f60] cursor-not-allowed"
                                             : errors.username
-                                            ? "border-rose-300 focus:border-rose-500 ring-2 ring-rose-500/10 bg-slate-50/60"
-                                            : "border-slate-200 bg-slate-50/60 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none"
+                                            ? "border-[#c4242a] bg-[#f9fbfc]"
+                                            : "border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none"
                                     }`}
                                 />
                             </div>
-                            {errors.username && <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.username}</p>}
+                            {errors.username && (
+                                <p className="text-[11px] text-[#c4242a] font-medium mt-1">{errors.username}</p>
+                            )}
                         </div>
 
-                        {/* Email */}
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                                <EmailOutlinedIcon sx={{ fontSize: 15 }} className="text-slate-400" />
-                                <span>Email công vụ <span className="text-rose-500">*</span></span>
+                            <label className="text-xs font-semibold text-[#131416] mb-1.5 flex items-center gap-1.5">
+                                <EmailOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
+                                <span>
+                                    Email công vụ <span className="text-[#c4242a]">*</span>
+                                </span>
                             </label>
                             <input
                                 type="email"
                                 placeholder="tuan.nh@cinemeow.vn"
                                 value={formData.email}
                                 onChange={(e) => handleChange("email", e.target.value)}
-                                className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border bg-slate-50/60 transition shadow-2xs ${
+                                className={`w-full px-3.5 py-2 text-xs font-medium rounded-lg border bg-[#f9fbfc] transition-colors ${
                                     errors.email
-                                        ? "border-rose-300 focus:border-rose-500 ring-2 ring-rose-500/10"
-                                        : "border-slate-200 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none"
+                                        ? "border-[#c4242a]"
+                                        : "border-[#e8eaec] focus:bg-white focus:border-[#1d5fbf] focus:outline-none"
                                 }`}
                             />
-                            {errors.email && <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.email}</p>}
+                            {errors.email && (
+                                <p className="text-[11px] text-[#c4242a] font-medium mt-1">{errors.email}</p>
+                            )}
                         </div>
 
-                        {/* Phone Number */}
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                                <PhoneOutlinedIcon sx={{ fontSize: 15 }} className="text-slate-400" />
-                                <span>Số điện thoại liên hệ <span className="text-rose-500">*</span></span>
+                            <label className="text-xs font-semibold text-[#131416] mb-1.5 flex items-center gap-1.5">
+                                <PhoneOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
+                                <span>
+                                    Số điện thoại liên hệ <span className="text-[#c4242a]">*</span>
+                                </span>
                             </label>
                             <input
                                 type="tel"
                                 placeholder="0988 123 456"
                                 value={formData.phoneNumber}
                                 onChange={(e) => handleChange("phoneNumber", e.target.value)}
-                                className={`w-full px-3.5 py-2.5 text-xs font-medium rounded-xl border bg-slate-50/60 transition shadow-2xs ${
+                                className={`w-full px-3.5 py-2 text-xs font-medium rounded-lg border bg-[#f9fbfc] transition-colors tabular-nums ${
                                     errors.phoneNumber
-                                        ? "border-rose-300 focus:border-rose-500 ring-2 ring-rose-500/10"
-                                        : "border-slate-200 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none"
+                                        ? "border-[#c4242a]"
+                                        : "border-[#e8eaec] focus:bg-white focus:border-[#1d5fbf] focus:outline-none"
                                 }`}
                             />
-                            {errors.phoneNumber && <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.phoneNumber}</p>}
+                            {errors.phoneNumber && (
+                                <p className="text-[11px] text-[#c4242a] font-medium mt-1">{errors.phoneNumber}</p>
+                            )}
                         </div>
 
-                        {/* Initial Password (Only shown when adding new) */}
                         {isAdd && (
                             <div className="sm:col-span-2">
-                                <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                                    <LockOutlinedIcon sx={{ fontSize: 15 }} className="text-slate-400" />
-                                    <span>Mật khẩu khởi tạo <span className="text-rose-500">*</span></span>
+                                <label className="text-xs font-semibold text-[#131416] mb-1.5 flex items-center gap-1.5">
+                                    <LockOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
+                                    <span>
+                                        Mật khẩu khởi tạo <span className="text-[#c4242a]">*</span>
+                                    </span>
                                 </label>
                                 <div className="relative">
                                     <input
@@ -245,16 +260,16 @@ export default function AdminAccountModal({
                                         placeholder="Tối thiểu 6 ký tự bảo mật"
                                         value={formData.password}
                                         onChange={(e) => handleChange("password", e.target.value)}
-                                        className={`w-full pl-3.5 pr-10 py-2.5 text-xs font-medium rounded-xl border bg-slate-50/60 transition shadow-2xs ${
+                                        className={`w-full pl-3.5 pr-10 py-2 text-xs font-medium rounded-lg border bg-[#f9fbfc] transition-colors ${
                                             errors.password
-                                                ? "border-rose-300 focus:border-rose-500 ring-2 ring-rose-500/10"
-                                                : "border-slate-200 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none"
+                                                ? "border-[#c4242a]"
+                                                : "border-[#e8eaec] focus:bg-white focus:border-[#1d5fbf] focus:outline-none"
                                         }`}
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5d5f60] hover:text-[#131416] cursor-pointer"
                                     >
                                         {showPassword ? (
                                             <VisibilityOffOutlinedIcon sx={{ fontSize: 18 }} />
@@ -263,8 +278,10 @@ export default function AdminAccountModal({
                                         )}
                                     </button>
                                 </div>
-                                {errors.password && <p className="text-[11px] text-rose-500 font-medium mt-1">{errors.password}</p>}
-                                <p className="text-[11px] text-slate-400 mt-1">
+                                {errors.password && (
+                                    <p className="text-[11px] text-[#c4242a] font-medium mt-1">{errors.password}</p>
+                                )}
+                                <p className="text-[11px] text-[#5d5f60] mt-1">
                                     Nhân viên sẽ được yêu cầu đổi mật khẩu ở lần đăng nhập đầu tiên.
                                 </p>
                             </div>
@@ -273,22 +290,21 @@ export default function AdminAccountModal({
                 </div>
 
                 {/* 2. Role & Cinema Assignment */}
-                <div className="space-y-4 pt-2 border-t border-slate-100">
-                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <AdminPanelSettingsOutlinedIcon sx={{ fontSize: 16 }} className="text-indigo-600" />
-                        <span>Phân quyền vai trò & Cụm rạp phân công</span>
+                <div className="space-y-4 pt-2 border-t border-[#f0f1f2]">
+                    <h3 className="text-xs font-semibold text-[#131416] flex items-center gap-2">
+                        <AdminPanelSettingsOutlinedIcon sx={{ fontSize: 16 }} className="text-[#1d5fbf]" />
+                        <span>Phân quyền vai trò &amp; Cụm rạp phân công</span>
                     </h3>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {/* Role Selector */}
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                                Vai trò quản trị (Role) <span className="text-rose-500">*</span>
+                            <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                                Vai trò quản trị (Role) <span className="text-[#c4242a]">*</span>
                             </label>
                             <select
                                 value={formData.role}
                                 onChange={(e) => handleChange("role", e.target.value)}
-                                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition cursor-pointer shadow-2xs"
+                                className="w-full px-3.5 py-2 text-xs font-semibold text-[#131416] rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors cursor-pointer"
                             >
                                 {Object.values(ADMIN_ROLES).map((role) => (
                                     <option key={role.code} value={role.code}>
@@ -298,16 +314,15 @@ export default function AdminAccountModal({
                             </select>
                         </div>
 
-                        {/* Assigned Cinema */}
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                                <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-slate-400" />
+                            <label className="text-xs font-semibold text-[#131416] mb-1.5 flex items-center gap-1.5">
+                                <StorefrontOutlinedIcon sx={{ fontSize: 15 }} className="text-[#5d5f60]" />
                                 <span>Cụm rạp phụ trách</span>
                             </label>
                             <select
                                 value={formData.assignedCinema}
                                 onChange={(e) => handleChange("assignedCinema", e.target.value)}
-                                className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition cursor-pointer shadow-2xs"
+                                className="w-full px-3.5 py-2 text-xs font-semibold text-[#131416] rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors cursor-pointer"
                             >
                                 {CINEMA_BRANCH_OPTIONS.map((branch) => (
                                     <option key={branch.id} value={branch.name}>
@@ -318,50 +333,48 @@ export default function AdminAccountModal({
                         </div>
                     </div>
 
-                    {/* Role Description Card */}
                     <div
-                        className="p-3.5 rounded-xl border text-xs space-y-1"
+                        className="p-3.5 rounded-lg border text-xs space-y-1"
                         style={{
                             backgroundColor: selectedRoleInfo.bgColor,
                             borderColor: selectedRoleInfo.borderColor,
                             color: selectedRoleInfo.color,
                         }}
                     >
-                        <div className="flex items-center gap-2 font-bold">
+                        <div className="flex items-center gap-2 font-semibold">
                             <AdminPanelSettingsOutlinedIcon sx={{ fontSize: 16 }} />
                             <span>Phạm vi quyền hạn: {selectedRoleInfo.label}</span>
                         </div>
-                        <p className="text-[11px] leading-relaxed text-slate-600">
+                        <p className="text-[11px] leading-relaxed text-[#5d5f60]">
                             {selectedRoleInfo.description}
                         </p>
                     </div>
                 </div>
 
                 {/* 3. Account Status & Notes */}
-                <div className="space-y-4 pt-2 border-t border-slate-100">
-                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                        <SecurityOutlinedIcon sx={{ fontSize: 16 }} className="text-emerald-600" />
-                        <span>Trạng thái hoạt động & Ghi chú</span>
+                <div className="space-y-4 pt-2 border-t border-[#f0f1f2]">
+                    <h3 className="text-xs font-semibold text-[#131416] flex items-center gap-2">
+                        <SecurityOutlinedIcon sx={{ fontSize: 16 }} className="text-[#1e7b4f]" />
+                        <span>Trạng thái hoạt động &amp; Ghi chú</span>
                     </h3>
 
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                            Trạng thái tài khoản <span className="text-rose-500">*</span>
+                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
+                            Trạng thái tài khoản <span className="text-[#c4242a]">*</span>
                         </label>
                         <select
                             value={formData.status}
                             onChange={(e) => handleChange("status", e.target.value)}
-                            className="w-full px-3.5 py-2.5 text-xs font-bold text-slate-800 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition cursor-pointer shadow-2xs"
+                            className="w-full px-3.5 py-2 text-xs font-semibold text-[#131416] rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors cursor-pointer"
                         >
-                            <option value="ACTIVE">🟢 Đang hoạt động (ACTIVE) - Cho phép truy cập ca trực</option>
-                            <option value="INACTIVE">🟡 Tạm ngưng (INACTIVE) - Nghỉ phép hoặc tạm ngưng</option>
-                            <option value="SUSPENDED">🔴 Đã đình chỉ (SUSPENDED) - Thu hồi quyền truy cập</option>
+                            <option value="ACTIVE">Đang hoạt động (ACTIVE) - Cho phép truy cập ca trực</option>
+                            <option value="INACTIVE">Tạm ngưng (INACTIVE) - Nghỉ phép hoặc tạm ngưng</option>
+                            <option value="SUSPENDED">Đã đình chỉ (SUSPENDED) - Thu hồi quyền truy cập</option>
                         </select>
                     </div>
 
-                    {/* Notes */}
                     <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-semibold text-[#131416] mb-1.5">
                             Ghi chú nội bộ
                         </label>
                         <textarea
@@ -369,7 +382,7 @@ export default function AdminAccountModal({
                             placeholder="Ghi chú về phân công ca trực hoặc lý do cấp quyền..."
                             value={formData.notes}
                             onChange={(e) => handleChange("notes", e.target.value)}
-                            className="w-full p-3 text-xs font-medium rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:border-violet-500 focus:ring-2 focus:ring-violet-500/10 focus:outline-none transition shadow-2xs"
+                            className="w-full p-3 text-xs font-medium rounded-lg border border-[#e8eaec] bg-[#f9fbfc] focus:bg-white focus:border-[#1d5fbf] focus:outline-none transition-colors"
                         />
                     </div>
                 </div>
