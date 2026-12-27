@@ -45,6 +45,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000022  | Dynamic App Settings & Event-Driven Hot Reload (`core/setting`) | `core/setting`, `core-app`, `api-gateway`, `booking`, `payment`, `notification`, `frontend` | 🔵 Planned     | [Feature Specification](Feature-Dynamic-App-Settings-Hot-Reload) |
 | CM-000023  | Email Template System Refactoring & Shared Layout Fragments   | `notification-service`, `booking-service`, `auth-service`     | 🟢 Live        | [Feature Specification](Feature-Email-Template-System-Refactoring) |
 | CM-000024  | Admin Monitor Hub & Live Kafka Control Room                   | `admin-frontend`, `notification-service`, `booking-service`, `api-gateway` | 🟡 In Progress | [Feature Specification](Feature-Kafka-Control-Room-Monitor) |
+| CM-000026  | Pluggable Payment Gateway Strategy & Dynamic Config           | `payment-service`, `core/setting-service`, `admin-frontend`, `client-frontend` | 🔵 Planned     | [Feature Specification](Feature-Payment-Gateway-Strategy-And-Config) |
 
 ### 2.2 Frontend
 
