@@ -46,6 +46,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000023  | Email Template System Refactoring & Shared Layout Fragments   | `notification-service`, `booking-service`, `auth-service`     | 🟢 Live        | [Feature Specification](Feature-Email-Template-System-Refactoring) |
 | CM-000024  | Admin Monitor Hub & Live Kafka Control Room                   | `admin-frontend`, `notification-service`, `booking-service`, `api-gateway` | 🟡 In Progress | [Feature Specification](Feature-Kafka-Control-Room-Monitor) |
 | CM-000026  | Pluggable Payment Gateway Strategy & Dynamic Config           | `payment-service`, `core/setting-service`, `admin-frontend`, `client-frontend` | 🔵 Planned     | [Feature Specification](Feature-Payment-Gateway-Strategy-And-Config) |
+| CM-000027  | Observability Stack: Actuator, Prometheus & Grafana           | `all-backend`, `monitoring`                                   | 🔵 Planned     | [Feature Specification](Feature-Observability-Prometheus-Grafana) |
 
 ### 2.2 Frontend
 
