@@ -401,7 +401,7 @@ const KafkaControlRoomPage = () => {
                     worker.currentBooking = msg.msgKey;
                     worker.status = `P${picked.id} -> ${eng.provider}`;
 
-                    spawnParticle(picked.pos.x + 96, picked.pos.y, worker.pos.x, worker.pos.y, 260, "#1e7b4f", msg.msgKey, () => {
+                    spawnParticle(eng, picked.pos.x + 96, picked.pos.y, worker.pos.x, worker.pos.y, 260, "#1e7b4f", msg.msgKey, () => {
                         worker.finishAtSim = eng.simTime + eng.delayMs;
                     });
                 }
@@ -611,8 +611,13 @@ const KafkaControlRoomPage = () => {
             {/* Top Toolbar Card (Mode Switcher + Transport + Speed) */}
             <div className="bg-white border border-[#e8eaec] rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg bg-[#eef4fc] text-[#1d5fbf] flex items-center justify-center shrink-0">
-                        <HubOutlinedIcon sx={{ fontSize: 20 }} />
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-lg bg-[#eef4fc] text-[#1d5fbf] flex items-center justify-center shrink-0">
+                            <HubOutlinedIcon sx={{ fontSize: 20 }} />
+                        </div>
+                        <h1 className="text-sm font-bold text-[#131416] tracking-tight whitespace-nowrap">
+                            Kafka Control Room
+                        </h1>
                     </div>
                     <div className="flex items-center gap-1 bg-[#f4f6f8] p-1 rounded-lg border border-[#e8eaec] text-xs">
                         <button
