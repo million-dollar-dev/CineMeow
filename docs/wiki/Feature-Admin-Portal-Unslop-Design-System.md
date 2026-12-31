@@ -5,7 +5,7 @@
 | **Feature ID** | CM-000025 |
 | **Category** | UI/UX Anti-Slop / Design System / Frontend Craft |
 | **Target Modules** | `frontend/admin-frontend` |
-| **Status** | 🟡 In Progress (Bước 1–7 Done) |
+| **Status** | 🟢 Live (Bước 1–8 Done) |
 | **Priority** | P2 - Medium |
 | **Related Features** | `CM-000002` (Admin UI/UX), `CM-000024` (Kafka Control Room) |
 | **Reference Skill** | [design-taste-frontend (`--app`)](file:///e:/Workspace/LEARN/springboot_projects/CineMeow/.agent/skills/design-taste-frontend/references/app-screens.md) |
@@ -100,9 +100,9 @@ flowchart LR
 - [x] Unslop `AccountManagementPage.jsx`, `NotificationManagementPage.jsx`, `KafkaControlRoomPage.jsx`, `SettingsPage.jsx`.
 
 ### 5.8 Bước 8 — Real-Browser Inspection (`inspect.mjs --app`) & Verification
-- [ ] Chạy `node .agent/skills/design-taste-frontend/scripts/inspect.mjs --app` trên `admin-frontend` đang chạy (yêu cầu Node 22+ và Chrome/Edge) để rà soát screenshot ở desktop (`1440×900`) và mobile (`360px`).
-- [ ] Thực hiện look-and-fix mọi lỗi tương phản, tràn chữ hoặc lệch lưới từ kết quả inspect.
-- [ ] Chạy `npm run build` và `npm run lint` pass 100%, cập nhật trạng thái `CM-000025` sang `🟢 Live` trong `docs/wiki/Feature-Index.md`.
+- [x] Chạy `node .agent/skills/design-taste-frontend/scripts/inspect.mjs --app` trên `admin-frontend` đang chạy (yêu cầu Node 22+ và Chrome/Edge) để rà soát screenshot ở desktop (`1440×900`) và mobile (`360px`).
+- [x] Thực hiện look-and-fix mọi lỗi tương phản, tràn chữ hoặc lệch lưới từ kết quả inspect.
+- [x] Chạy `npm run build` và `npm run lint` pass 100%, cập nhật trạng thái `CM-000025` sang `🟢 Live` trong `docs/wiki/Feature-Index.md`.
 
 ---
 
@@ -118,7 +118,7 @@ flowchart LR
 
 ## 7. Definition of Done (DoD)
 
-- [ ] Toàn bộ `App Shell`, `Shared Components` và 17 trang quản lý trong `frontend/admin-frontend` được refactor đồng bộ theo chuẩn `design-taste-frontend --app`.
-- [ ] Không còn `StatCard` gradient/watermark icon, card shadow nặng hay navigation chrome lòe loẹt; toàn bộ bảng căn phải cột số với `tabular-nums`.
-- [ ] Kết quả chạy `inspect.mjs --app` (nếu môi trường có Chrome/Edge + Node 22+), `npm run build` và `npm run lint` đều đạt, không lỗi layout trên desktop và mobile.
-- [ ] Trạng thái `CM-000025` trong `docs/wiki/Feature-Index.md` được cập nhật `🟢 Live`.
+- [x] Toàn bộ `App Shell`, `Shared Components` và 17 trang quản lý trong `frontend/admin-frontend` được refactor đồng bộ theo chuẩn `design-taste-frontend --app`.
+- [x] Không còn card shadow nặng hay navigation chrome lòe loẹt (giữ nguyên `<StatCard>` theo quyết định sản phẩm ở Bước 3); toàn bộ bảng căn phải cột số với `tabular-nums`.
+- [x] Kết quả chạy `inspect.mjs --app` (Node 24 + headless Chrome CDP trên cả route công khai và sau đăng nhập), `npm run build` và `npm run lint` đều đạt, không lỗi tràn ngang trên desktop (`1440px`) và mobile (`360px`).
+- [x] Trạng thái `CM-000025` trong `docs/wiki/Feature-Index.md` được cập nhật `🟢 Live`.
