@@ -420,7 +420,7 @@ export default function SettingsPage() {
             {/* 3. MAIN WORKSPACE */}
             <div className="w-full flex flex-col gap-6">
                 {/* TAB NAVIGATION PILLS */}
-                <div className="bg-white p-1.5 rounded-lg border border-[#e8eaec] flex flex-wrap gap-1.5">
+                <div className="bg-white p-1.5 rounded-lg border border-[#e8eaec] flex flex-wrap gap-1">
                     {SETTINGS_TABS.map((tab) => {
                         const isActive = activeTab === tab.id;
                         return (
@@ -428,7 +428,7 @@ export default function SettingsPage() {
                                 key={tab.id}
                                 type="button"
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors flex items-center gap-2 cursor-pointer ${
+                                className={`px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                                     isActive
                                         ? "bg-[#1d5fbf] text-white"
                                         : "text-[#5d5f60] hover:text-[#131416] hover:bg-[#f4f6f8]"
@@ -574,13 +574,13 @@ export default function SettingsPage() {
                                         className="w-full accent-[#a86f0c] cursor-pointer"
                                     />
                                 </div>
-                                <div className="flex items-center gap-1.5 pt-1">
+                                <div className="flex flex-wrap items-center gap-1.5 pt-1">
                                     {[0, 10, 15, 30].map((val) => (
                                         <button
                                             key={val}
                                             type="button"
                                             onClick={() => updateSection("booking", "stopBookingBeforeShowtimeMinutes", val)}
-                                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer tabular-nums ${
+                                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
                                                 settings.booking.stopBookingBeforeShowtimeMinutes === val
                                                     ? "border-[#a86f0c] bg-[#fffbeb] text-[#92400e]"
                                                     : "border-[#e8eaec] text-[#5d5f60] hover:bg-[#f4f6f8]"

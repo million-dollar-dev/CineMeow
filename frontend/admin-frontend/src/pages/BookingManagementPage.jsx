@@ -399,7 +399,7 @@ export default function BookingManagementPage() {
                                     </Tooltip>
                                 </span>
                             </div>
-                            <span className="text-[10px] text-[#5d5f60] tabular-nums leading-none">
+                            <span className="text-[11px] text-[#5d5f60] tabular-nums leading-none">
                                 {dayjs(row.createdAt).format("HH:mm - DD/MM/YYYY")}
                             </span>
                         </div>
@@ -436,7 +436,7 @@ export default function BookingManagementPage() {
                                     <span className="text-xs font-semibold text-[#131416] truncate">
                                         {cust.name}
                                     </span>
-                                    <code className="text-[10px] font-semibold text-[#5d5f60] bg-[#f5f7fb] border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
+                                    <code className="text-[11px] font-semibold text-[#5d5f60] bg-[#f5f7fb] border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
                                         {cust.membershipCode || "MEM"}
                                     </code>
                                 </div>
@@ -476,7 +476,7 @@ export default function BookingManagementPage() {
                                 </div>
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                     <span
-                                        className="text-[10px] font-semibold text-[#1d5fbf] bg-[#eef4fc] px-1.5 py-0.5 rounded border border-[#1d5fbf]/20 shrink-0 tabular-nums"
+                                        className="text-[11px] font-semibold text-[#1d5fbf] bg-[#eef4fc] px-1.5 py-0.5 rounded border border-[#1d5fbf]/20 shrink-0 tabular-nums"
                                         style={{ height: "fit-content", lineHeight: "1.2" }}
                                     >
                                         {row.showtime?.startTime} ({dayjs(row.showtime?.date).format("DD/MM")})
@@ -485,7 +485,7 @@ export default function BookingManagementPage() {
                                         {row.seats?.map((s, idx) => (
                                             <code
                                                 key={idx}
-                                                className="px-1.5 py-0.5 rounded bg-[#f5f7fb] border border-[#e8eaec] text-[#131416] font-semibold text-[10px] shrink-0"
+                                                className="px-1.5 py-0.5 rounded bg-[#f5f7fb] border border-[#e8eaec] text-[#131416] font-semibold text-[11px] shrink-0"
                                                 style={{ height: "fit-content", lineHeight: "1.2" }}
                                             >
                                                 {s.code}
@@ -519,12 +519,12 @@ export default function BookingManagementPage() {
                             </span>
                             <div className="flex items-center gap-1.5">
                                 {row.discountAmount > 0 && (
-                                    <span className="text-[10px] text-[#1e7b4f] font-semibold leading-none tabular-nums">
+                                    <span className="text-[11px] text-[#1e7b4f] font-semibold leading-none tabular-nums">
                                         -{row.discountAmount.toLocaleString("vi-VN")}₫
                                     </span>
                                 )}
                                 <span
-                                    className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${method.bgLight} shrink-0`}
+                                    className={`px-1.5 py-0.5 rounded text-[11px] font-semibold border ${method.bgLight} shrink-0`}
                                     style={{ height: "fit-content", lineHeight: "1.2" }}
                                 >
                                     {method.shortLabel}
