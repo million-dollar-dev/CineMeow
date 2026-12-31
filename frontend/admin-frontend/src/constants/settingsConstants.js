@@ -69,7 +69,7 @@ export const DEFAULT_APP_SETTINGS = {
                 badge: "Thành viên",
                 feePercent: 0,
                 isSandbox: false,
-                color: "#7C3AED",
+                color: "#1d5fbf",
                 description: "Sử dụng trực tiếp điểm thưởng CineMeow Club để trừ tiền vé",
             },
         ],

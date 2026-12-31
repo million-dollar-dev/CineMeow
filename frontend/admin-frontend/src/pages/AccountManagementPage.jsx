@@ -506,7 +506,7 @@ export default function AccountManagementPage() {
                                     <span className="text-xs font-semibold text-[#131416] truncate">
                                         {acc.fullName}
                                     </span>
-                                    <code className="text-[10px] text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-1 py-0.5 rounded shrink-0">
+                                    <code className="text-[11px] text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
                                         {acc.id}
                                     </code>
                                 </div>
@@ -709,7 +709,7 @@ export default function AccountManagementPage() {
                                     <span className="text-xs font-semibold text-[#131416] truncate">
                                         {cust.fullName}
                                     </span>
-                                    <code className="text-[10px] font-medium text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
+                                    <code className="text-[11px] font-medium text-[#5d5f60] bg-[#f4f6f8] border border-[#e8eaec] px-1.5 py-0.5 rounded shrink-0">
                                         {cust.id}
                                     </code>
                                 </div>

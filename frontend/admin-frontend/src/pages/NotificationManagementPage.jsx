@@ -629,7 +629,7 @@ export default function NotificationManagementPage() {
                         <span>Danh sách thông báo ({filteredNotifications.length})</span>
                     </div>
 
-                    <span className="hidden sm:block text-[11px] font-medium text-[#787a7d] tabular-nums">
+                    <span className="hidden sm:block text-[11px] font-medium text-[#5d5f60] tabular-nums">
                         Trang {currentPage} / {totalPages}
                     </span>
                 </div>
@@ -730,7 +730,7 @@ export default function NotificationManagementPage() {
                                         </p>
 
                                         {/* Bottom Meta & Branch info */}
-                                        <div className="flex items-center gap-4 text-[11px] text-[#787a7d] font-medium flex-wrap pt-0.5 tabular-nums">
+                                        <div className="flex items-center gap-4 text-[11px] text-[#5d5f60] font-medium flex-wrap pt-0.5 tabular-nums">
                                             <span className="flex items-center gap-1">
                                                 <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} />
                                                 <span>{dayjs(item.createdAt).fromNow()}</span>
