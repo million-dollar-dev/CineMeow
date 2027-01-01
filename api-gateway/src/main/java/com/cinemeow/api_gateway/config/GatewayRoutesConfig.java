@@ -39,6 +39,9 @@ public class GatewayRoutesConfig {
     @Value("${app.services.notification-service:http://localhost:8087}")
     String notificationUrl;
 
+    @Value("${app.services.analytics-service:http://localhost:8089}")
+    String analyticsUrl;
+
     @Value("${app.services.promotion-service:http://localhost:8090}")
     String promotionUrl;
 
@@ -97,6 +100,11 @@ public class GatewayRoutesConfig {
                         .path(apiPrefix + "/review/**")
                         .filters(f -> f.stripPrefix(2))
                         .uri(reviewUrl))
+
+                .route("analytics-service", r -> r
+                        .path(apiPrefix + "/analytics/**")
+                        .filters(f -> f.stripPrefix(2))
+                        .uri(analyticsUrl))
 
                 .build();
     }
