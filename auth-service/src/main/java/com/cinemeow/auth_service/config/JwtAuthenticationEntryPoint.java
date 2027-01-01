@@ -23,7 +23,9 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
         BaseResponse<?> apiResponse = BaseResponse.builder()
-                .code(errorCode.getCode())
+                .status("Error")
+                .code(errorCode.getStatusCode().value())
+                .error(errorCode.name())
                 .message(errorCode.getMessage())
                 .build();
         ObjectMapper objectMapper = new ObjectMapper();

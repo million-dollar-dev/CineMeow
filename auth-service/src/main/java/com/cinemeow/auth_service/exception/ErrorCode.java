@@ -11,20 +11,21 @@ import org.springframework.http.HttpStatusCode;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum ErrorCode {
-    UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
-    USER_NOT_EXISTED(1001, "User not existed", HttpStatus.NOT_FOUND),
-    ROLE_NOT_EXISTED(1001, "Role not existed", HttpStatus.NOT_FOUND),
-    PERMISSION_NOT_EXISTED(1001, "Permission not existed", HttpStatus.NOT_FOUND),
-    REFRESH_TOKEN_INVALID(1002, "Refresh token is invalid", HttpStatus.BAD_REQUEST),
-    TOKEN_NOT_FOUND(1003, "Token is not found", HttpStatus.NOT_FOUND),
-    UNAUTHENTICATED(403, "Access denied", HttpStatus.UNAUTHORIZED),
-    DATA_INTEGRITY_VIOLATION(1011, "Request's data issue", HttpStatus.BAD_REQUEST),
-    INVALID_JWT(1012, "Invalid Token", HttpStatus.UNAUTHORIZED),
-    PARSE_ERROR(1013, "There's an issue in parsing", HttpStatus.BAD_REQUEST),
-    ACTIVE_CODE_INVALID(1014, "Active link has expired or been used", HttpStatus.BAD_REQUEST),
+    UNCATEGORIZED_EXCEPTION(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred"),
+    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Validation failed"),
+    USER_NOT_EXISTED(HttpStatus.NOT_FOUND, "User not found"),
+    ROLE_NOT_EXISTED(HttpStatus.NOT_FOUND, "Role not found"),
+    PERMISSION_NOT_EXISTED(HttpStatus.NOT_FOUND, "Permission not found"),
+    REFRESH_TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "Refresh token is invalid or expired"),
+    TOKEN_NOT_FOUND(HttpStatus.NOT_FOUND, "Token not found"),
+    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Authentication is required"),
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "You do not have permission to access this resource"),
+    DATA_INTEGRITY_VIOLATION(HttpStatus.BAD_REQUEST, "Data integrity violation"),
+    INVALID_JWT(HttpStatus.UNAUTHORIZED, "Invalid or expired access token"),
+    PARSE_ERROR(HttpStatus.BAD_REQUEST, "Malformed request payload"),
+    ACTIVE_CODE_INVALID(HttpStatus.BAD_REQUEST, "Activation link has expired or already been used"),
     ;
 
-    int code;
-    String message;
     HttpStatusCode statusCode;
+    String message;
 }
