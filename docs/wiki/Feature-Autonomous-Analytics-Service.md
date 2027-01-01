@@ -5,7 +5,7 @@
 | **Feature ID** | CM-000021 |
 | **Category** | Business Intelligence / CQRS Read-Model / New Service |
 | **Target Services** | `analytics-service` (New), `booking-service`, `payment-service`, `transaction-service`, `showtime-service`, `api-gateway`, `frontend/admin-frontend` |
-| **Status** | 🔵 Planned |
+| **Status** | 🟡 In Progress (Scaffold Only) |
 | **Priority** | P2 - Medium |
 | **Prerequisites** | `CM-000012`, `CM-000014`, `CM-000015`, `CM-000020` |
 | **Author / Tech Lead** | Core Engineering Team |
@@ -273,9 +273,9 @@ Tất cả endpoint phục vụ Admin Portal (`ROLE_ADMIN` / `ROLE_MANAGER`) và
 ## 5. Implementation Roadmap
 
 ### Phase 1: Khởi tạo Autonomous Service & Routing
-- [ ] Tạo module `analytics-service/` tại root và khai báo `<module>analytics-service</module>` trong [`pom.xml`](file:///e:/Workspace/LEARN/springboot_projects/CineMeow/pom.xml).
-- [ ] Cấu hình `application.yaml` (port `8089`, context-path `/analytics`, datasource `cinemeow_analytics`) và Flyway `V1__create_analytics_read_models.sql`.
-- [ ] Bổ sung route `analytics-service` (`/api/v1/analytics/**`) vào [`GatewayRoutesConfig.java`](file:///e:/Workspace/LEARN/springboot_projects/CineMeow/api-gateway/src/main/java/com/cinemeow/api_gateway/config/GatewayRoutesConfig.java).
+- [x] Tạo module `analytics-service/` tại root và khai báo `<module>analytics-service</module>` trong [`pom.xml`](file:///e:/Workspace/LEARN/springboot_projects/CineMeow/pom.xml).
+- [ ] Cấu hình datasource `cinemeow_analytics` và Flyway `V1__create_analytics_read_models.sql` *(tạm bỏ qua ở bước scaffold rỗng)*.
+- [x] Bổ sung route `analytics-service` (`/api/v1/analytics/**`) vào [`GatewayRoutesConfig.java`](file:///e:/Workspace/LEARN/springboot_projects/CineMeow/api-gateway/src/main/java/com/cinemeow/api_gateway/config/GatewayRoutesConfig.java).
 
 ### Phase 2: Kafka Event Enrichments & Idempotent Aggregation
 - [ ] Đảm bảo `BookingConfirmedEvent` / `BookingCancelledEvent` (`CM-000012`) và `ShowtimeScheduledEvent` mang đủ metadata (`cinemaId`, `cinemaName`, `movieId`, `movieTitle`, `roomFormat`, `ticketAmount`, `fnbAmount`, `seatCount`, `totalSeats`) để `analytics-service` **không phải gọi REST ngược về `core/` khi đang consume**.
