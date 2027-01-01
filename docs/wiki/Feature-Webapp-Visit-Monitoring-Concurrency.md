@@ -157,7 +157,7 @@ Ghi nhận một lượt truy cập trang từ user hoặc khách vãng lai.
 - **Response `200 OK` (Hợp lệ / Hoặc bị gộp bởi F5 Cooldown):**
   ```json
   {
-    "code": 1000,
+    "code": 200,
     "data": {
       "visitorKey": "sess-9f2a1c",
       "pagePath": "/movies/inception-imax",
@@ -171,7 +171,8 @@ Ghi nhận một lượt truy cập trang từ user hoặc khách vãng lai.
 - **Response `429 Too Many Requests` (Vượt ngưỡng Rate Limit):**
   ```json
   {
-    "code": 4290,
+    "code": 429,
+    "error": "RATE_LIMIT_EXCEEDED",
     "message": "Too many visit tracking requests. Please slow down."
   }
   ```
@@ -182,7 +183,7 @@ Lấy ảnh chụp (real-time snapshot) các bộ đếm đồng thời hiện t
 - **Response `200 OK`:**
   ```json
   {
-    "code": 1000,
+    "code": 200,
     "data": {
       "lifetimeVisits": 10420,
       "pendingVisitsDelta": 120,
@@ -207,7 +208,7 @@ Kích hoạt xả delta thủ công (`sumThenReset()`) để kiểm thử quá t
 - **Response `200 OK`:**
   ```json
   {
-    "code": 1000,
+    "code": 200,
     "data": {
       "batchId": 13,
       "flushedDelta": 120,

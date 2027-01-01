@@ -48,6 +48,7 @@ This page is the central index for tracking feature specifications, implementati
 | CM-000026  | Pluggable Payment Gateway Strategy & Dynamic Config           | `payment-service`, `core/setting-service`, `admin-frontend`, `client-frontend` | 🔵 Planned     | [Feature Specification](Feature-Payment-Gateway-Strategy-And-Config) |
 | CM-000027  | Observability Stack: Actuator, Prometheus & Grafana           | `all-backend`, `monitoring`                                   | 🔵 Planned     | [Feature Specification](Feature-Observability-Prometheus-Grafana) |
 | CM-000028  | Webapp Visit Monitoring & In-Memory Concurrency Lab (Level 1) | `analytics-service`, `api-gateway`                            | 🔵 Planned     | [Feature Specification](Feature-Webapp-Visit-Monitoring-Concurrency) |
+| CM-000029  | Unified Standard HTTP Status & Error Handling Refactoring     | `all-backend`, `api-gateway`, `frontend`                      | 🟢 Live        | [Feature Specification](Feature-Unified-Status-And-Error-Code-Standard) |
 
 ### 2.2 Frontend
 
