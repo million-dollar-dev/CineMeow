@@ -432,11 +432,17 @@ const BookingPage = () => {
                 } catch (backendError) {
                     console.warn("Backend booking failed:", backendError);
 
-                    const errorCode = backendError?.data?.code || backendError?.status;
+                    const httpStatus = backendError?.status || backendError?.data?.code;
+                    const errorKey = backendError?.data?.error;
                     const errorMessage = backendError?.data?.message || backendError?.message;
 
-                    // Code 1088: SEAT_SINGLE_GAP_VIOLATED or 1090: SEAT_COUPLE_PAIR_INCOMPLETE or seat constraint error
-                    if (errorCode === 1088 || errorCode === 1090 || (errorCode === 400 && errorMessage?.toLowerCase()?.includes("seat"))) {
+                    const isSeatConstraintError =
+                        errorKey === "SEAT_SINGLE_GAP_VIOLATED" ||
+                        errorKey === "SEAT_COUPLE_PAIR_INCOMPLETE" ||
+                        errorKey === "SEAT_NOT_AVAILABLE" ||
+                        ((httpStatus === 400 || httpStatus === 409) && errorMessage?.toLowerCase()?.includes("seat"));
+
+                    if (isSeatConstraintError) {
                         toast.error(errorMessage || "Không thể đặt vé do vi phạm quy tắc chọn ghế!", {
                             autoClose: 6000,
                         });
