@@ -58,12 +58,13 @@ Lộ trình này được thiết kế theo mô hình **4 Cấp độ phòng th�
 - **Khóa Tường Minh (Explicit Locks):** `ReentrantLock`, `ReentrantReadWriteLock` (cho phép nhiều luồng đọc đồng thời, chỉ khóa khi ghi).
 
 #### 1.2 Bài toán thực hành tại CineMeow
-> **Bài thực hành 1.1:** **Bộ đếm lượt xem phim thời gian thực (Real-time Movie View Counter) & Rate Limiter trong bộ nhớ**
-> - **Vấn đề:** Khi 1,000 khách hàng cùng bấm xem trang chi tiết phim Avatar trong cùng 1 giây, biến đếm `int viewCount` thông thường sẽ bị **Lost Update** (thực tế 1,000 view nhưng đếm chỉ được ~300).
+> **Bài thực hành 1.1:** **Bộ đếm lượng truy cập Webapp (Real-time User Visit Counter) & Rate Limiter trong bộ nhớ**
+> - **Vấn đề:** Khi 1,000 người dùng cùng truy cập vào `client-frontend` (gọi endpoint tracking `POST /visits/track`) trong cùng 1 giây, biến đếm `int totalVisits` hay `HashMap` thông thường sẽ bị **Lost Update** hoặc `ConcurrentModificationException` (thực tế 1,000 lượt nhưng đếm chỉ được ~300).
 > - **Nhiệm vụ:**
->   1. Xây dựng component `MovieViewMetrics` sử dụng `LongAdder` hoặc `AtomicLong`.
->   2. Xây dựng một Token Bucket Rate Limiter bằng `Semaphore` hoặc `ReentrantLock` chặn các IP spam request quá 20 req/s.
->   3. Viết Unit Test với `ExecutorService` (50 threads) chứng minh bộ đếm đạt độ chính xác 100%.
+>   1. Xây dựng component `WebappVisitMetrics` dùng `LongAdder` đếm tổng lượt truy cập toàn app và `ConcurrentHashMap<String, LongAdder>` (`computeIfAbsent`) đếm số lần truy cập theo từng `userId` / `sessionId`.
+>   2. Xây dựng bộ lọc chống F5 liên tiếp (cooldown window) & Token Bucket Rate Limiter bằng `Semaphore` hoặc `ReentrantLock` chặn spam quá 20 req/s theo IP/user.
+>   3. Định kỳ flush delta (`.sumThenReset()`) xuống bảng thống kê riêng (`webapp_daily_visits` / `webapp_user_visits`), không ghi trực tiếp vào bảng `user_profiles`.
+>   4. Viết Unit Test với `ExecutorService` (50 threads chạy đồng thời) chứng minh bộ đếm đạt độ chính xác 100% và Rate Limiter từ chối đúng ngưỡng.
 
 ---
 
