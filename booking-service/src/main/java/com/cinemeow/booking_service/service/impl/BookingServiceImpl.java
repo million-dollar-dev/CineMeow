@@ -144,7 +144,7 @@ public class BookingServiceImpl implements BookingService {
             for (Long seatId : request.getSeatIds()) {
                 GuardUtils.checkConditionAndRaise(
                         occupiedSeatMap.containsKey(seatId),
-                        ErrorCode.INVALID_SEAT,
+                        ErrorCode.SEAT_NOT_AVAILABLE,
                         () -> "Seat " + seatId + " is already reserved or booked"
                 );
             }

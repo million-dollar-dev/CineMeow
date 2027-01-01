@@ -11,19 +11,21 @@ import org.springframework.http.HttpStatusCode;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum ErrorCode {
-    UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
-    UNAUTHENTICATED(403, "Access denied", HttpStatus.UNAUTHORIZED),
-    VNPAY_SIGNING_FAILED(4004, "VnPay singing failure", HttpStatus.BAD_REQUEST),
-    PAYPAL_PAYMENT_FAILED(4044, "Payment failed", HttpStatus.BAD_REQUEST),
-    VNPAY_PAYMENT_FAILED(4044, "Payment failed", HttpStatus.BAD_REQUEST),
-    PAYMENT_UNKNOWN_ERROR(5005, "Unknown error in payment", HttpStatus.INTERNAL_SERVER_ERROR),
-    BOOKING_NOT_FOUND(4041, "Booking is not found", HttpStatus.BAD_REQUEST),
-    INVALID_PAYMENT_REQUEST(4040, "Invalid payment request", HttpStatus.BAD_REQUEST),
-    PAYMENT_METHOD_NOT_ALLOWED(4051, "Payment method is not allowed", HttpStatus.METHOD_NOT_ALLOWED);
-
+    UNCATEGORIZED_EXCEPTION(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred"),
+    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Validation failed"),
+    PARSE_ERROR(HttpStatus.BAD_REQUEST, "Malformed request payload"),
+    DATA_INTEGRITY_VIOLATION(HttpStatus.BAD_REQUEST, "Data integrity violation"),
+    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Authentication is required"),
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "You do not have permission to access this resource"),
+    VNPAY_SIGNING_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "VNPay signature generation failed"),
+    PAYPAL_PAYMENT_FAILED(HttpStatus.BAD_GATEWAY, "PayPal payment processing failed"),
+    VNPAY_PAYMENT_FAILED(HttpStatus.BAD_GATEWAY, "VNPay payment processing failed"),
+    PAYMENT_UNKNOWN_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected payment error occurred"),
+    BOOKING_NOT_FOUND(HttpStatus.NOT_FOUND, "Booking not found"),
+    INVALID_PAYMENT_REQUEST(HttpStatus.BAD_REQUEST, "Invalid payment request"),
+    PAYMENT_METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Payment method is not supported"),
     ;
 
-    int code;
-    String message;
     HttpStatusCode statusCode;
+    String message;
 }

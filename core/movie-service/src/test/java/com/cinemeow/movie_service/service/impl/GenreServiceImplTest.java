@@ -131,7 +131,8 @@ class GenreServiceImplTest {
         AppException exception = assertThrows(AppException.class,
                 () -> genreService.deleteById(id));
 
-        assertEquals(ErrorCode.GENRE_NOT_FOUND.getCode(), exception.getErrorCode().getCode());
+        assertEquals(ErrorCode.GENRE_NOT_FOUND, exception.getErrorCode());
+        assertEquals(ErrorCode.GENRE_NOT_FOUND.getStatusCode(), exception.getErrorCode().getStatusCode());
         assertEquals(ErrorCode.GENRE_NOT_FOUND.getMessage(), exception.getMessage());
         verify(genreRepository).findById(id);
         verify(genreRepository, never()).delete(any());

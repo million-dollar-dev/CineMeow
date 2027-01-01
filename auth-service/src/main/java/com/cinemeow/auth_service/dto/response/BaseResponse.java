@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.springframework.http.HttpStatus;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 
 @Builder
@@ -21,7 +21,8 @@ public class BaseResponse <T> {
     @Builder.Default
     String status = "Success";
     @Builder.Default
-    int code = 1000;
+    int code = HttpStatus.OK.value();
+    String error;
     T data;
     String message;
     @Builder.Default

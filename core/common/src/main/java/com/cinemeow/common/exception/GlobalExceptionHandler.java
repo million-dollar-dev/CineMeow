@@ -5,11 +5,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.nio.file.AccessDeniedException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,12 +21,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(value = Exception.class)
     public ResponseEntity<BaseResponse<?>> handleUncaughtException(Exception exception) {
         log.error("Unhandled exception caught: ", exception);
-        BaseResponse<?> baseResponse = BaseResponse.builder()
-                .status("Error")
-                .message(ErrorCode.UNCATEGORIZED_EXCEPTION.getMessage() + " - " + exception.getMessage())
-                .code(ErrorCode.UNCATEGORIZED_EXCEPTION.getCode())
-                .build();
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(baseResponse);
+        ErrorCode errorCode = ErrorCode.UNCATEGORIZED_EXCEPTION;
+        return buildErrorResponse(errorCode, errorCode.getMessage(), null);
     }
 
     @ExceptionHandler(value = AppException.class)
@@ -34,36 +31,22 @@ public class GlobalExceptionHandler {
         String message = exception.getMessage() != null && !exception.getMessage().isBlank()
                 ? exception.getMessage()
                 : errorCode.getMessage();
-        BaseResponse<?> baseResponse = BaseResponse.builder()
-                .status("Error")
-                .code(errorCode.getCode())
-                .message(message)
-                .build();
-        return ResponseEntity.status(errorCode.getStatusCode()).body(baseResponse);
+        return buildErrorResponse(errorCode, message, null);
     }
 
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
-    public ResponseEntity<BaseResponse<Map<String, String>>> handlingValidation(MethodArgumentNotValidException exception) {
+    public ResponseEntity<BaseResponse<?>> handlingValidation(MethodArgumentNotValidException exception) {
         Map<String, String> errors = new HashMap<>();
         exception.getBindingResult().getFieldErrors()
                 .forEach(error -> errors.put(error.getField(), error.getDefaultMessage()));
-        BaseResponse<Map<String, String>> baseResponse = BaseResponse.<Map<String, String>>builder()
-                .status("Error")
-                .code(400)
-                .message("Validation failed")
-                .data(errors)
-                .build();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(baseResponse);
+        ErrorCode errorCode = ErrorCode.VALIDATION_ERROR;
+        return buildErrorResponse(errorCode, errorCode.getMessage(), errors);
     }
 
-    @ExceptionHandler(value = AccessDeniedException.class)
-    public ResponseEntity<BaseResponse<?>> handlingAccessDenied(AccessDeniedException exception) {
-        BaseResponse<?> baseResponse = BaseResponse.builder()
-                .status("Error")
-                .message(ErrorCode.UNAUTHENTICATED.getMessage())
-                .code(ErrorCode.UNAUTHENTICATED.getCode())
-                .build();
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(baseResponse);
+    @ExceptionHandler(value = {HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<BaseResponse<?>> handlingParseError(Exception exception) {
+        ErrorCode errorCode = ErrorCode.PARSE_ERROR;
+        return buildErrorResponse(errorCode, errorCode.getMessage(), null);
     }
 
     @ExceptionHandler(value = DataIntegrityViolationException.class)
@@ -73,27 +56,32 @@ public class GlobalExceptionHandler {
         if (rootCause != null && rootCause.getMessage() != null) {
             String msg = rootCause.getMessage();
             if (msg.contains("exclude_overlapping_showtimes") || msg.contains("23P01")) {
-                BaseResponse<?> baseResponse = BaseResponse.builder()
-                        .status("Error")
-                        .code(ErrorCode.SHOWTIME_OVERLAPPED.getCode())
-                        .message(ErrorCode.SHOWTIME_OVERLAPPED.getMessage())
-                        .build();
-                return ResponseEntity.status(ErrorCode.SHOWTIME_OVERLAPPED.getStatusCode()).body(baseResponse);
+                return buildErrorResponse(ErrorCode.SHOWTIME_OVERLAPPED, ErrorCode.SHOWTIME_OVERLAPPED.getMessage(), null);
             }
             if (msg.contains("uq_reviews_user_movie")) {
+                return buildErrorResponse(ErrorCode.REVIEW_ALREADY_EXISTS, ErrorCode.REVIEW_ALREADY_EXISTS.getMessage(), null);
+            }
+            if (msg.contains("duplicate key") || msg.contains("23505")) {
                 BaseResponse<?> baseResponse = BaseResponse.builder()
                         .status("Error")
-                        .code(ErrorCode.REVIEW_ALREADY_EXISTS.getCode())
-                        .message(ErrorCode.REVIEW_ALREADY_EXISTS.getMessage())
+                        .code(HttpStatus.CONFLICT.value())
+                        .error(ErrorCode.DATA_INTEGRITY_VIOLATION.name())
+                        .message(ErrorCode.DATA_INTEGRITY_VIOLATION.getMessage())
                         .build();
-                return ResponseEntity.status(ErrorCode.REVIEW_ALREADY_EXISTS.getStatusCode()).body(baseResponse);
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(baseResponse);
             }
         }
-        BaseResponse<?> baseResponse = BaseResponse.builder()
+        return buildErrorResponse(ErrorCode.DATA_INTEGRITY_VIOLATION, ErrorCode.DATA_INTEGRITY_VIOLATION.getMessage(), null);
+    }
+
+    private ResponseEntity<BaseResponse<?>> buildErrorResponse(BaseErrorCode errorCode, String message, Object data) {
+        BaseResponse<Object> baseResponse = BaseResponse.builder()
                 .status("Error")
-                .code(ErrorCode.DATA_INTEGRITY_VIOLATION.getCode())
-                .message(ErrorCode.DATA_INTEGRITY_VIOLATION.getMessage())
+                .code(errorCode.getStatusCode().value())
+                .error(errorCode.name())
+                .message(message)
+                .data(data)
                 .build();
-        return ResponseEntity.status(ErrorCode.DATA_INTEGRITY_VIOLATION.getStatusCode()).body(baseResponse);
+        return ResponseEntity.status(errorCode.getStatusCode()).body(baseResponse);
     }
 }

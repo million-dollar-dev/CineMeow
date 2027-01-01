@@ -12,48 +12,49 @@ import org.springframework.http.HttpStatusCode;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum ErrorCode implements BaseErrorCode {
     // --- System & Common Errors ---
-    UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
-    UNAUTHENTICATED(403, "Access denied", HttpStatus.UNAUTHORIZED),
-    INVALID_KEY(1001, "Invalid message key", HttpStatus.BAD_REQUEST),
-    VALIDATION_ERROR(1002, "Validation failed", HttpStatus.BAD_REQUEST),
-    DATA_INTEGRITY_VIOLATION(1011, "Request's data issue", HttpStatus.BAD_REQUEST),
-    INVALID_JWT(1012, "Invalid Token", HttpStatus.UNAUTHORIZED),
-    PARSE_ERROR(1013, "There's an issue in parsing", HttpStatus.BAD_REQUEST),
+    UNCATEGORIZED_EXCEPTION(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected internal error occurred"),
+    UNAUTHENTICATED(HttpStatus.UNAUTHORIZED, "Authentication is required"),
+    ACCESS_DENIED(HttpStatus.FORBIDDEN, "You do not have permission to access this resource"),
+    INVALID_KEY(HttpStatus.BAD_REQUEST, "Invalid message key"),
+    VALIDATION_ERROR(HttpStatus.BAD_REQUEST, "Validation failed"),
+    DATA_INTEGRITY_VIOLATION(HttpStatus.BAD_REQUEST, "Data integrity violation"),
+    INVALID_JWT(HttpStatus.UNAUTHORIZED, "Invalid or expired access token"),
+    PARSE_ERROR(HttpStatus.BAD_REQUEST, "Malformed request payload"),
+    RATE_LIMIT_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests. Please try again later"),
 
     // --- Movie Service ---
-    MOVIE_NOT_FOUND(4041, "Movie not found", HttpStatus.NOT_FOUND),
-    GENRE_NOT_FOUND(4042, "Genre not found", HttpStatus.NOT_FOUND),
+    MOVIE_NOT_FOUND(HttpStatus.NOT_FOUND, "Movie not found"),
+    GENRE_NOT_FOUND(HttpStatus.NOT_FOUND, "Genre not found"),
 
     // --- Cinema & FnB Service ---
-    BRAND_NOT_EXISTED(1001, "Brand not existed", HttpStatus.NOT_FOUND),
-    CINEMA_NOT_EXISTED(1001, "Cinema not existed", HttpStatus.NOT_FOUND),
-    ROOM_NOT_EXISTED(1004, "Room not existed", HttpStatus.NOT_FOUND),
-    SEAT_NOT_EXISTED(10045, "Seat not existed", HttpStatus.NOT_FOUND),
-    SEAT_NOT_AVAILABLE(10045, "Seat not available", HttpStatus.BAD_REQUEST),
-    SEAT_NOT_LOCKED(10045, "Seat not lock", HttpStatus.BAD_REQUEST),
-    FNB_ITEM_NOT_EXISTED(10045, "Item not existed", HttpStatus.NOT_FOUND),
-    ROOM_CAPACITY_EXCEED(1011, "Cannot add more seats: capacity exceeded", HttpStatus.BAD_REQUEST),
-    SEAT_UPDATE_FAILED(1013, "Update status fail", HttpStatus.BAD_REQUEST),
+    BRAND_NOT_EXISTED(HttpStatus.NOT_FOUND, "Brand not found"),
+    CINEMA_NOT_EXISTED(HttpStatus.NOT_FOUND, "Cinema not found"),
+    ROOM_NOT_EXISTED(HttpStatus.NOT_FOUND, "Room not found"),
+    SEAT_NOT_EXISTED(HttpStatus.NOT_FOUND, "Seat not found"),
+    SEAT_NOT_AVAILABLE(HttpStatus.CONFLICT, "Seat is already reserved or booked"),
+    SEAT_NOT_LOCKED(HttpStatus.CONFLICT, "Seat hold has expired or is not locked"),
+    FNB_ITEM_NOT_EXISTED(HttpStatus.NOT_FOUND, "F&B item not found"),
+    ROOM_CAPACITY_EXCEED(HttpStatus.BAD_REQUEST, "Cannot add more seats: room capacity exceeded"),
+    SEAT_UPDATE_FAILED(HttpStatus.BAD_REQUEST, "Failed to update seat status"),
 
     // --- Showtime Service ---
-    SHOWTIME_NOT_EXISTED(10045, "Showtime not existed", HttpStatus.NOT_FOUND),
-    SEAT_SINGLE_GAP_VIOLATED(1088, "Cannot leave a single isolated empty seat", HttpStatus.BAD_REQUEST),
-    SHOWTIME_OVERLAPPED(1089, "Phòng chiếu đã có lịch chiếu khác trong khoảng thời gian này hoặc không đủ thời gian chuyển tiếp giữa 2 suất chiếu!", HttpStatus.CONFLICT),
+    SHOWTIME_NOT_EXISTED(HttpStatus.NOT_FOUND, "Showtime not found"),
+    SEAT_SINGLE_GAP_VIOLATED(HttpStatus.BAD_REQUEST, "Cannot leave a single isolated empty seat"),
+    SHOWTIME_OVERLAPPED(HttpStatus.CONFLICT, "Showtime overlaps with an existing screening or insufficient buffer time"),
 
     // --- Profile Service ---
-    PROFILE_NOT_FOUND(1001, "Profile is not found", HttpStatus.NOT_FOUND),
+    PROFILE_NOT_FOUND(HttpStatus.NOT_FOUND, "Profile not found"),
 
     // --- Promotion Service ---
-    PROMOTION_NOT_EXISTED(1001, "Promotion not existed", HttpStatus.NOT_FOUND),
+    PROMOTION_NOT_EXISTED(HttpStatus.NOT_FOUND, "Promotion not found"),
 
     // --- Review Service ---
-    REVIEW_NOT_EXISTED(4061, "Review not existed", HttpStatus.NOT_FOUND),
-    REVIEW_ALREADY_EXISTS(4062, "Bạn đã đánh giá bộ phim này rồi", HttpStatus.CONFLICT),
-    REVIEW_UNAUTHORIZED(4063, "Bạn không có quyền chỉnh sửa hoặc xóa đánh giá này", HttpStatus.FORBIDDEN),
-    REVIEW_INVALID_STATUS(4064, "Trạng thái kiểm duyệt không hợp lệ", HttpStatus.BAD_REQUEST)
+    REVIEW_NOT_EXISTED(HttpStatus.NOT_FOUND, "Review not found"),
+    REVIEW_ALREADY_EXISTS(HttpStatus.CONFLICT, "You have already reviewed this movie"),
+    REVIEW_UNAUTHORIZED(HttpStatus.FORBIDDEN, "You are not allowed to modify or delete this review"),
+    REVIEW_INVALID_STATUS(HttpStatus.BAD_REQUEST, "Invalid moderation status")
     ;
 
-    int code;
-    String message;
     HttpStatusCode statusCode;
+    String message;
 }
