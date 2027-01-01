@@ -59,6 +59,7 @@ Lộ trình này được thiết kế theo mô hình **4 Cấp độ phòng th�
 
 #### 1.2 Bài toán thực hành tại CineMeow
 > **Bài thực hành 1.1:** **Bộ đếm lượng truy cập Webapp (Real-time User Visit Counter) & Rate Limiter trong bộ nhớ**
+> - **Đặc tả chi tiết:** [`analytics-service`](../../analytics-service/pom.xml) — xem [CM-000028: Webapp Visit Monitoring & In-Memory Concurrency Lab](../wiki/Feature-Webapp-Visit-Monitoring-Concurrency)
 > - **Vấn đề:** Khi 1,000 người dùng cùng truy cập vào `client-frontend` (gọi endpoint tracking `POST /visits/track`) trong cùng 1 giây, biến đếm `int totalVisits` hay `HashMap` thông thường sẽ bị **Lost Update** hoặc `ConcurrentModificationException` (thực tế 1,000 lượt nhưng đếm chỉ được ~300).
 > - **Nhiệm vụ:**
 >   1. Xây dựng component `WebappVisitMetrics` dùng `LongAdder` đếm tổng lượt truy cập toàn app và `ConcurrentHashMap<String, LongAdder>` (`computeIfAbsent`) đếm số lần truy cập theo từng `userId` / `sessionId`.
