@@ -1,0 +1,24 @@
+server:
+  port: 8089
+  servlet:
+    context-path: /analytics
+
+spring:
+  application:
+    name: analytics-service
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v1/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui
+    operations-sorter: method
+
+openapi:
+  service:
+    api-docs: analytics-service
+    server: http://localhost:8089/analytics
+    title: Analytics Service
+    version: 1.0.0
